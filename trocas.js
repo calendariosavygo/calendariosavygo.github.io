@@ -100,9 +100,9 @@ window.Trocas = (() => {
       || `<p class="note">${w ? 'Ninguém tem nem procura isso ainda.' : 'Ninguém se cadastrou ainda. Crie a primeira lista!'}</p>`;
   }
   function form() {
-    const side = (k, t) => `<fieldset><legend>${t}</legend><input type="search" data-add="${k}" placeholder="Nome ou número da Pokédex" aria-label="${t}: buscar Pokémon por nome ou número" autocomplete="off"><div class="sug" id="s-${k}"></div><ul class="tl ed" id="l-${k}"></ul><div class="fp" id="fp-${k}"></div></fieldset>`;
+    const side = (k, t) => `<fieldset><legend>${t}</legend><input type="search" data-add="${k}" placeholder="Nome ou número (ex.: #151)" aria-label="${t}: buscar Pokémon por nome ou número" autocomplete="off"><div class="sug" id="s-${k}"></div><ul class="tl ed" id="l-${k}"></ul><div class="fp" id="fp-${k}"></div></fieldset>`;
     $('tform').innerHTML = `<form class="tf wide" data-f="save"><div class="t2"><p><label for="tn">Seu nick no jogo</label><input id="tn" maxlength="20" required value="${esc(draft.nick)}"></p><p><label for="tk">Código de treinador</label><input id="tk" inputmode="numeric" maxlength="16" placeholder="0000 0000 0000" required ${mine ? 'readonly' : ''} value="${draft.code.replace(/(\d{4})(?=\d)/g, '$1 ')}"></p></div>${mine ? '' : `<p style="margin-top:14px"><label for="tpin">Crie um PIN de 4 a 8 números</label><input id="tpin" inputmode="numeric" maxlength="8" autocomplete="off" required></p><p class="agn">Guarde o PIN. Com ele você edita sua lista em outro aparelho. Não use o do banco nem o do celular.</p>`}
-    <div class="t2">${side('have', 'Tenho para trocar')}${side('want', 'Estou procurando')}</div><p class="agn">Busque pelo nome, pelo traje (Pikachu chapéu, Eevee flores) ou pelo número da Pokédex (150 traz o Mewtwo; 52 traz o Meowth e os regionais). Toque na estrela para marcar Brilhante e no 📍 para marcar o fundo de localidade ou de evento. Míticos ficam de fora porque quase nenhum pode ser trocado no jogo.</p><p class="err" id="terr" role="alert"></p>
+    <div class="t2">${side('have', 'Tenho para trocar')}${side('want', 'Estou procurando')}</div><p class="agn">Busque pelo nome, pelo traje (Pikachu chapéu, Eevee flores) ou pelo número da Pokédex (#150 traz o Mewtwo; #52 traz o Meowth e os regionais). Toque na estrela para marcar Brilhante e no 📍 para marcar o fundo de localidade ou de evento. Míticos ficam de fora porque quase nenhum pode ser trocado no jogo.</p><p class="err" id="terr" role="alert"></p>
     <div class="act"><button class="wa">Salvar</button><button type="button" class="cp" data-t="cancel">Cancelar</button></div>${mine ? '<button type="button" class="link" data-t="remove">Apagar meu cadastro</button>' : ''}</form>`;
     chips();
   }
@@ -115,7 +115,7 @@ window.Trocas = (() => {
     const w = norm(v.trim()), n = num(v);
     $('s-' + k).innerHTML = !n && w.length < 2 ? '' : (n ? PK.filter(([, i]) => DEX.get(i) === n).sort((a, b) => (a[1] > 1025) - (b[1] > 1025) || !!a[2] - !!b[2])
       : PK.filter(([m]) => { m = norm(m); return w.split(/\s+/).every(y => m.includes(y)) }).sort((a, b) => norm(b[0]).startsWith(w) - norm(a[0]).startsWith(w) || !!a[2] - !!b[2])).slice(0, 120)
-      .map(([m, i]) => `<button type="button" data-t="add" data-k="${k}" data-i="${i}"><img src="${spr([i, 0])}" alt="" loading="lazy"><span>${esc(m)}<small>Nº ${DEX.get(i)}</small></span></button>`).join('') || `<p class="agn">${n ? 'Nenhum Pokémon trocável com esse número.' : 'Não achei. Confira o nome.'}</p>`;
+      .map(([m, i]) => `<button type="button" data-t="add" data-k="${k}" data-i="${i}"><img src="${spr([i, 0])}" alt="" loading="lazy"><span>${esc(m)}<small>#${DEX.get(i)}</small></span></button>`).join('') || `<p class="agn">${n ? 'Nenhum Pokémon trocável com esse número.' : 'Não achei. Confira o nome.'}</p>`;
   }
   /* escolher o fundo de um Pokémon já na lista */
   let pick = null;
