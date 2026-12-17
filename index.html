@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calendário SavyGO</title>
+<meta name="description" content="Todos os eventos do Pokémon GO do mês, com datas, horários e bônus.">
+<meta property="og:title" content="Calendário SavyGO">
+<meta property="og:description" content="Todos os eventos do Pokémon GO do mês, com datas, horários e bônus.">
+<meta property="og:image" content="https://calendariosavygo.github.io/img/fundo-inverno.jpg">
+<meta property="og:url" content="https://calendariosavygo.github.io/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE ocasião: guia de grupo, divertido, lido no celular
+   IDEA cartaz de inverno com o logotipo; cada evento com o rosto de quem aparece
+   PICTURE cenário de inverno; arte oficial nos destaques
+   COLOUR azul de inverno, azul claro de janeiro, pôr do sol de Alola; amarelo de acento
+   TYPE logotipo do jogo no cartaz, Baloo 2 + Nunito Sans no resto
+   LAYOUT cartaz, destaques com arte do evento, calendário e lista; no celular tudo empilhado */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c1a2b);--ink:light-dark(#10243a,#eaf2fb);--soft:light-dark(#4b5f75,#a5b8cc);--card:light-dark(#eef5fb,#15283e);--line:light-dark(#cfdeeb,#29405a);--main:#14406e;--sun:#ffd23f;--sky1:#0f2d57;--sky2:#2f6ea3;--near:#dcecf7}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+body[data-m="2027-01"]{--main:#0a5c8f;--sky1:#0b5c96;--sky2:#2b93c9;--near:#8fd66c}
+body[data-m="2027-02"]{--main:#8c2858;--sky1:#7a2157;--sky2:#d95a4e;--near:#f3cf86}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p,ul{margin:0}
+h1,h2,h3{font-family:"Baloo 2","Nunito Sans",sans-serif;font-weight:800;line-height:1.08;letter-spacing:-.01em;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;background:none;border:0}
+:focus-visible{outline:3px solid #f08a00;outline-offset:2px}
+.in{max-width:1180px;margin:0 auto;padding-inline:max(4vw,16px)}
+.top{position:sticky;top:0;z-index:5;background:var(--main);color:#fff}
+.top .in{display:flex;align-items:center;gap:8px;min-height:58px}
+.top strong{font:800 19px "Baloo 2",sans-serif;margin-right:auto}
+.tb{min-height:44px;padding:0 16px;border-radius:12px;font-weight:800;display:inline-flex;align-items:center;gap:8px}
+.tb.y{background:var(--sun);color:#10243a}
+.hero{position:relative;overflow:hidden;background:var(--sky1);height:clamp(280px,46vw,560px)}
+.hero .back{position:absolute;inset:-30px;width:calc(100% + 60px);height:calc(100% + 60px);object-fit:cover;filter:blur(18px)}
+.scene{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:106%;aspect-ratio:16/9}
+.scene img{position:absolute}
+.scene .bg{inset:0;width:100%;height:100%;object-fit:cover;-webkit-mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000);mask:linear-gradient(90deg,#0000,#000 14%,#000 86%,#0000)}
+h1{position:absolute;margin:0;left:50%;top:50%;width:41%;transform:translate(-50%,-50%);line-height:0}
+h1 img{position:static!important;width:100%;height:auto}
+[data-m="2027-01"] .scene .bg,[data-m="2027-01"] .hero .back{filter:hue-rotate(-32deg) saturate(1.25) brightness(1.04)}
+[data-m="2027-01"] .hero .back{filter:blur(18px) hue-rotate(-32deg) saturate(1.25)}
+[data-v=aves]{--main:#ffc400}
+[data-v=aves] .top{color:#2b1d00}[data-v=aves] .tb.y{background:#2b1d00;color:#ffd84a}
+[data-v=aves] footer,[data-v=aves] footer a{color:#2b1d00}
+[data-v=aves] .scene .bg{filter:sepia(.75) hue-rotate(-8deg) saturate(1.9)}
+[data-v=aves] .hero .back{filter:blur(18px) sepia(.75) hue-rotate(-8deg) saturate(1.9)}
+.tabs button[data-aves],.tabs button[data-aves][aria-selected=true]{background:linear-gradient(#ffe066,#ffbf00);border-color:#d99a00;color:#2b1d00}
+.tabs button[data-aves][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ffc400}
+.bird dd{color:light-dark(#8a5a00,#ffd23f)}
+.off{display:none!important}
+.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+#aves{padding-block:22px 56px}
+#aves h2{font-size:30px}
+#aves>p{max-width:68ch;margin-top:6px}
+.birds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin-top:18px}
+.bird{border-radius:20px;overflow:hidden;background:var(--card);border:2px solid var(--line)}
+.bird .two{display:grid;grid-template-columns:1fr 1fr;background:linear-gradient(90deg,color-mix(in srgb,var(--a) 34%,#fff) 50%,color-mix(in srgb,var(--z) 34%,#fff) 50%);color:#10243a;text-align:center;font-weight:800;font-size:14px;padding:12px 4px 10px}
+.bird .two img{width:100%;height:150px;object-fit:contain;padding:0 6px;display:block}
+.bird .tx{padding:14px 18px 8px}
+.bird h3{font-size:23px}
+.bird dl{display:grid;grid-template-columns:minmax(0,1fr) auto;margin:12px 0 0}
+.bird dt,.bird dd{margin:0;padding:8px 0;border-top:1px solid var(--line)}
+.bird dt small{display:block;font-size:14px;color:var(--soft)}
+.bird dd{font:800 28px/1.2 "Baloo 2",sans-serif;text-align:right}
+.bird summary{min-height:44px;font-weight:800;cursor:pointer;padding-top:10px;border-top:1px solid var(--line)}
+.bird .lv{padding-bottom:12px}.bird .lv span{background:var(--bg)}
+.how{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 40px;margin-top:26px}
+.how h3{font-size:20px;margin-bottom:6px}.how ul{padding-left:20px}.how li{margin:8px 0}#aves .note{margin-top:18px;max-width:none}.bar{background:var(--main);position:relative;z-index:4}
+.row{display:flex;flex-wrap:wrap;gap:12px 40px;align-items:center;justify-content:space-between;padding-block:16px}
+.row p{font:800 clamp(20px,3vw,26px)/1.15 "Baloo 2",sans-serif}
+.next{text-align:left;background:#fff;color:#10243a;border-radius:16px;padding:10px 16px;max-width:460px;display:grid;grid-template-columns:64px minmax(0,1fr);gap:12px;align-items:center}
+.next[hidden]{display:none}
+.next b{display:block;font:800 19px/1.15 "Baloo 2",sans-serif}
+.next span span{display:block;font-size:14px;font-weight:600;color:#3d5268}
+.hi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;padding-top:18px}
+.hi button{padding:0;border-radius:16px;overflow:hidden;text-align:left;background:var(--card);border:2px solid var(--line);display:flex;flex-direction:column}
+.hi button:hover{border-color:#f08a00}
+.hi img{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.hi span{padding:8px 12px 10px;font:800 17px/1.15 "Baloo 2",sans-serif}
+.hi small{display:block;font:600 14px/1.3 "Nunito Sans",sans-serif;color:var(--soft)}
+.ban{width:100%;aspect-ratio:16/9;object-fit:cover;display:block}
+.gal{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:8px}
+.pk{background:var(--card);border:2px solid var(--line);border-radius:14px;padding:10px 8px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px}
+
+.pk img{height:84px;width:100%;object-fit:contain}
+.pk b{font:800 15.5px/1.15 "Baloo 2",sans-serif;margin-top:4px}
+.pk small{font-size:13px;line-height:1.35;color:var(--soft)}
+.pk small strong{color:var(--ink);font-size:15px}
+.cpb{display:inline-block;margin-top:4px;font-weight:800;color:var(--ink)!important}
+.lv{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;text-align:center}
+.lv span{background:var(--card);border-radius:9px;padding:5px 2px;font-weight:800;font-variant-numeric:tabular-nums}
+.lv small{display:block;font-weight:600;font-size:13px;color:var(--soft)}
+.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-block:18px 0}
+.tabs button{min-height:52px;border-radius:14px;background:var(--card);border:2px solid var(--line);font:800 17px "Baloo 2",sans-serif}
+.tabs button[aria-selected=true]{background:var(--main);border-color:var(--main);color:#fff}
+.cols{display:grid;grid-template-columns:340px minmax(0,1fr);gap:36px;padding-block:22px 56px;align-items:start}
+.side{position:sticky;top:76px}
+.cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;text-align:center}
+.cal i{font-style:normal;font-size:13px;font-weight:800;color:var(--soft)}
+.cal button{min-height:46px;border-radius:10px;background:var(--card);font-weight:800;padding:4px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.cal button.past{opacity:.45}
+.cal button.today{box-shadow:inset 0 0 0 2px #f08a00}
+.cal button[aria-pressed=true]{background:var(--main);color:#fff}
+.dots{display:flex;gap:3px;height:7px}
+.dots u{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px}
+.chip::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lh{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:6px}
+.lh h2{font-size:30px}
+.link{min-height:44px;font-weight:800;text-decoration:underline;text-underline-offset:3px;padding:0}
+.note{background:var(--sun);color:#10243a;border-radius:12px;padding:10px 14px;font-weight:600;margin:8px 0}
+.g{font-size:20px;margin:24px 0 8px}
+.ev{display:grid;grid-template-columns:84px minmax(0,1fr) auto;gap:14px;align-items:center;width:100%;text-align:left;background:var(--card);border-radius:16px;padding:12px 14px;margin-bottom:8px;border:2px solid transparent}
+.ev:hover{border-color:var(--c)}
+.ic{width:100%;aspect-ratio:1;border-radius:14px;background:color-mix(in srgb,var(--c) 30%,#fff);display:flex;align-items:center;justify-content:center;overflow:hidden;padding:5px}
+.ic.s{background:var(--c)}.ic.p{padding:0}.ic.p img{width:100%;height:100%;object-fit:cover}
+.ic img{width:100%;height:100%;object-fit:contain}
+.ic.n2 img{width:58%;margin:0 -5%}.ic.n3 img{width:44%;margin:0 -6%}
+.ic svg{width:32px;height:32px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.ev b{display:block;font:800 18px/1.2 "Baloo 2",sans-serif}
+.ev span span{display:block;font-size:14.5px;color:var(--soft)}
+.st{font-size:13px;font-weight:800;white-space:nowrap;border-radius:8px;padding:3px 8px;background:var(--bg)}
+.st.on{background:#12734a;color:#fff}
+details.old{margin-top:24px}details.run{margin-top:8px}details.run summary{font-size:18px;display:list-item;padding:9px 14px;border:2px solid var(--line);border-radius:14px;margin-bottom:8px}details.old summary{min-height:44px;font-weight:800;cursor:pointer}
+dialog{border:0;padding:0;color:var(--ink);background:var(--bg);width:min(620px,100vw);max-width:100vw;max-height:88dvh;border-radius:22px;overflow:auto;overscroll-behavior:contain}
+dialog::backdrop{background:#06111ecc}
+.dh{background:var(--c,var(--main));color:#fff;padding:20px 22px;display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:12px;align-items:start;position:sticky;top:0;z-index:1}
+.dh h2{font-size:27px}
+.dh p{font-weight:600;font-size:15px}
+.x{width:44px;height:44px;border-radius:12px;background:#0003;font-size:24px;line-height:1;padding:0}
+.db{padding:18px 22px 26px}
+.when{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;background:var(--card);border-radius:14px;padding:12px 16px;margin-bottom:16px}
+.when b{font-weight:800}
+.db h3{font-size:19px;margin:18px 0 6px}
+.db ul{padding-left:20px}.db li{margin:4px 0}
+.act{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px}
+.act>*{min-height:48px;border-radius:14px;font-weight:800;display:grid;place-items:center;text-align:center;text-decoration:none;padding:6px 10px}
+.wa{background:#12734a;color:#fff}.cp{background:var(--card);border:2px solid var(--line)}
+.src{display:block;margin-top:16px;color:var(--soft);font-size:14px}
+#menu{margin:0 0 0 auto;height:100dvh;max-height:100dvh;border-radius:22px 0 0 22px;width:min(400px,92vw)}
+.mi{display:grid;grid-template-columns:12px minmax(0,1fr);gap:12px;align-items:center;width:100%;text-align:left;min-height:48px;padding:6px 0;border-bottom:1px solid var(--line)}
+.mi::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--c)}
+.mi b{display:block;line-height:1.25}.mi small{font-size:13.5px;color:var(--soft)}
+footer{background:var(--main);color:#fff;padding-block:28px}
+footer .in{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;font-size:15px}
+footer a{color:#fff;font-weight:800}
+@media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:26px}.side{position:static}}
+@media(max-width:600px){footer .in{grid-template-columns:minmax(0,1fr)}.next{width:100%;max-width:none}.ev{grid-template-columns:72px minmax(0,1fr);gap:12px}.hi{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.birds,.how{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.tb{padding:0 12px}.ev .st{grid-column:2;justify-self:start}.tabs button{font-size:15px}dialog:not(#menu){margin:auto 0 0;width:100vw;border-radius:22px 22px 0 0}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body data-m="2026-12">
+<div class="top"><div class="in"><strong>Calendário SavyGO</strong><button class="tb y" id="open">Menu</button></div></div>
+<header class="hero"><img class="back" src="img/fundo-inverno.jpg" alt=""><div class="scene"><img class="bg" src="img/fundo-inverno.jpg" alt=""><h1><img src="img/logo.png" alt="Pokémon GO, Calendário SavyGO"></h1></div></header><div class="bar" style="color:#fff"><div class="in row"><p id="count"></p><button class="next" id="next"></button></div></div>
+<main class="in">
+<div class="tabs" role="tablist" aria-label="Mês" id="tabs"></div>
+<div class="hi" id="hi"></div>
+<div class="cols"><div class="side"><div class="cal" id="cal"></div><div class="chips" id="chips" aria-label="Filtrar por tipo"></div></div>
+<section><div class="lh"><h2 id="lt"></h2><button class="link" id="share">Copiar resumo do mês</button><button class="link" id="clear" hidden>Limpar filtro</button></div><div id="list" aria-live="polite"></div></section></div>
+<section id="aves" class="off"></section>
+</main>
+<footer><div class="in"><p>Informações conferidas em 17 de dezembro de 2026 no <a href="https://pokemongo.com/pt_BR/news" target="_blank" rel="noopener">site oficial do Pokémon GO</a> (Scopely) e no <a href="https://leekduck.com/events/" target="_blank" rel="noopener">LeekDuck</a>. Os eventos podem mudar sem aviso. CP de 100% calculado com os atributos base publicados pelo PvPoke.</p><p>Página feita por fãs para o grupo, sem fins comerciais e sem vínculo com Scopely, Nintendo ou The Pokémon Company. Pokémon e imagens pertencem a seus donos. Horários no fuso do seu aparelho.</p></div></footer>
+<dialog id="dlg" aria-labelledby="dt"></dialog>
+
+<dialog id="menu" aria-label="Menu de eventos"></dialog>
+<script>
+{
+const BASE='https://calendariosavygo.github.io/';
+const OF='https://pokemongo.com/pt_BR/news/',LD='https://leekduck.com/events/';
+const CAT={ev:['Eventos','#1f6fd1','M16 4l3.6 7.6 8.4 1-6.2 5.7 1.7 8.2L16 22.400l-7.500 4.100 1.700-8.200L4 12.600l8.400-1z'],cd:['Dia Comunitário','#b3500b','M11 13a4 4 0 100-8 4 4 0 000 8zM21 14a3.500 3.500 0 100-7M4 26c0-5 3-8 7-8s7 3 7 8M21 18c4 0 7 3 7 8'],rd:['Reides','#c22f4b','M6 27h20M8 27V13l8-7 8 7v14M13 27v-7h6v7M16 6V3'],hr:['Hora em Destaque','#8a6100','M16 5a11 11 0 100 22 11 11 0 000-22zM16 10v6l4 3'],mx:['Batalhas Max','#a12c8c','M16 4v24M8 12l8-8 8 8M8 20l8-8 8 8'],ps:['Pesquisa e Passe','#12734a','M8 4h12l5 5v19H8zM12 14h9M12 19h9M12 24h5'],gb:['Liga de Batalha','#5a46c4','M6 5l16 16M26 5L10 21M6 21l6 6M20 27l6-6']};
+const E=[];
+const add=(id,c,t,s,e,d,sec=[],src=LD,o={})=>E.push({id,c,t,s,e,d,sec,src,...o});
+const br='Com sorte, pode aparecer Brilhante.';
+/* dias especiais e eventos */
+add('reides-clones','rd','Dia de Reides Especial: Clones','2026-12-19T00:00','2026-12-19T23:59','Mewtwo de Armadura e os Pokémon Clones voltam às Reides.',[['Reides',['5 estrelas, das 14h às 17h: Mewtwo de Armadura, com o ataque Golpe Psíquico','3 estrelas, das 6h às 14h e das 17h às 21h: Venusaur, Charizard e Blastoise clones','1 estrela, nos mesmos horários: Pikachu clone','Brilhantes não estarão disponíveis desta vez']],['Bônus',['Até 6 Passes de Reide grátis girando Ginásios no sábado','Limite de Reides à Distância sobe para 20, de sexta (18) às 7h até domingo (20) às 6h59, horário de Brasília']],['Ingresso opcional (US$ 4,99)',['Até 14 Passes de Reide em Ginásios','50% mais PE e 2× Poeira Estelar em Reides','Maior chance de Doce Raro GG']]],OF+'clone-special-raid-day-2026');
+add('festas','ev','Festas de fim de ano','2026-12-22T10:00','2026-12-28T20:00','Pokémon com traje festivo, estreia de Rolycoly Brilhante e Glalie no Super Nível Máximo.',[['Estreias',['Tangela, Tangrowth, Wooper de Paldea e Clodsire com traje festivo','Rolycoly Brilhante','Mega Glalie pode chegar ao Super Nível Máximo']],['Bônus pelo Passe GO do evento',['Ranque 1: metade da distância para chocar Ovos','Ranque 20: 1,5× PE em Reides','Deluxe: 2× Poeira Estelar em presentes e 1 Passe de Reide extra por dia','Sem limite diário de Pontos GO de 26/12 (0h) a 28/12 (20h)']],['Na natureza',['Delibird com laço festivo, Vanillite, Cryogonal, Tangela e Wooper de Paldea festivos']],['Reides',['1 estrela: Dedenne e Wooloo festivos, Rolycoly','3 estrelas: Sudowoodo, Tangrowth, Charjabug e Clodsire festivos']],['Pesquisa de campo',['Encontros com Swinub, Delibird festivo, Cetoddle e outros; algumas tarefas dão Megaenergia de Glalie']],['Fique de olho',['Resgate as recompensas do Passe até 30/12, às 20h','Passe GO Deluxe opcional: US$ 4,99 ou US$ 6,99 com 6 Ranques']]],OF+'winter-holiday-2026');
+add('presente-natal','ps','Pesquisa Presente de Natal','2026-12-25T00:00','2026-12-28T20:00','Entre no jogo no dia 25 para receber uma pesquisa temporária de presente.',[['Como funciona',['Faça login na sexta, 25/12','Conclua e resgate até segunda, 28/12, às 20h']],['Recompensas',['Encontros com Delibird e Sudowoodo festivos e Rolycoly','Ovo da Sorte, Doce Raro e passe de batalha premium']]],LD+'holiday-gift-timed-research/');
+add('chingling','ev','Dia de chocar: Chingling','2026-12-26T11:00','2026-12-26T17:00','Chingling choca muito mais de Ovos de 2 km, com chance maior de Brilhante.',[['Bônus',['2× doces ao chocar Ovos','Metade da distância para chocar','Mais chance de ganhar Ovos de 2 km em Poképaradas','Maior chance de Chingling Brilhante']],['Pesquisas',['Grátis: rende Incubadora e PE','Paga (US$ 1,99): 1/4 da distância para chocar, 1 Pedaço de Estrela e 2 Superincubadoras','As duas terminam às 17h do próprio dia']]],LD+'chingling-hatch-day-2026/');
+add('ano-novo','ev','Ano Novo 2027','2026-12-29T10:00','2027-01-04T20:00','Fogos no mapa, Pokémon fantasiados e mais trocas com sorte garantida.',[['Bônus',['Maior chance de Abra, Aipom e Popplio Brilhantes nas pesquisas','Trocas com sorte garantida sobem de 45 para 55, a partir de 29/12 às 15h de Brasília, para Pokémon capturados até 2021']],['Pesquisa temporária: escolha 1 de 3 caminhos',['Bolas curvas: Abra, Mr. Mime de Galar e mais','Girar Poképaradas: Aipom, Gardevoir e mais','Usar Frutas: Mamoswine, Popplio e mais','Também rende PE, Poeira Estelar, Doce Raro e Doce Raro GG']],['Reides de 1 estrela',['Pikachu com cartola, Jigglypuff com laço e Hoothoot de Ano Novo']],['Ovos de 2 km',['Pichu, Cleffa, Igglybuff, Togepi, Tyrogue, Smoochum, Elekid, Magby, Azurill, Wynaut, Budew, Chingling, Bonsly, Happiny, Munchlax, Riolu, Mantyke e Toxel']],['Pesquisa de campo',['2.027 de Poeira Estelar e encontros com Abra, Aipom ou Popplio']],['Grátis na loja',['Paletó e jaqueta curta de Ano-Novo 2027']]],OF+'new-years-2027');
+add('treecko','cd','Clássico do Dia Comunitário: Treecko','2027-01-02T14:00','2027-01-02T17:00','Treecko aparece muito mais, com chance de Brilhante e de Fundo Especial.',[['Ataque em destaque',['Evolua Grovyle até as 21h para ter Sceptile com Planta Mortal','Poder 100 em Batalhas de Treinador, Ginásios e Reides']],['Bônus',['3× PE por captura','Incenso dura 3 horas (não vale o Diário)','Módulo Atrair dura 1 hora e atrai Treecko, das 14h às 21h','Tire fotos para uma surpresa']],['Pesquisa especial opcional (US$ 1,99)',['3 Treecko com Fundo Especial, passe de batalha premium, Doce Raro GG e mais']]],OF+'communitydayclassic-treecko-jan-2027');
+add('maratona','ev','Maratona do Gelo: Aquecimento','2027-01-05T10:00','2027-01-11T20:00','Semana de lutadores, com estreia de Clobbopus Brilhante.',[['Bônus',['Maior chance de Machop e Scraggy Brilhantes','Passe GO, Ranque 10: 2× PE ao girar Poképaradas (3× no Deluxe)','Passe GO, Ranque 20: metade da distância para chocar Ovos (1/4 no Deluxe)','Sem limite diário de Pontos GO a partir de 9/1, às 10h']],['Na natureza',['Mankey, Machop, Makuhita, Scraggy e mais']],['Ovos de 5 km',["Farfetch'd de Galar, Tyrogue, Riolu e Clobbopus"]],['Pesquisa temporária grátis',['12.600 PE e 12.600 de Poeira Estelar','20 Doces Raros e 10 Doces Raros GG','Pikachu com viseira de maratona']],['Pesquisa de campo',['Mankey, Machop, Scraggy, Crabrawler, Clobbopus e Flamigo','A partir de 8/1, às 10h: Megaenergia de Medicham ou Lopunny, ou Clobbopus']],['Fique de olho',['Resgate as recompensas do Passe até 13/1, às 20h']]],OF+'winter-marathon-warming-up-2027');
+add('mega-dia-9','rd','Dia de Super Megarreides: Froslass','2027-01-09T14:00','2027-01-09T17:00','Mega Froslass estreia nas Super Megarreides, com chance de Brilhante e Super Nível Máximo.',[['Estreia',['Mega Froslass, com chance maior de Brilhante nas Super Megarreides','Pode chegar ao Super Nível Máximo, com o ataque carregado extra Esfera Climática+ (Gelo): 50 de poder em Batalhas de Treinador e 125 em Reides','Froslass capturados nas Super Megarreides vêm com o Meganível 1 liberado']],['Desafio global',['Das 22h de 8/1 à 1h de 10/1, horário de Brasília','Bônus para Mega Froslass de 11/1 às 17h até 24/1 às 17h, horário de Brasília: mais poder em Esfera Climática+ e mais PC no Super Nível Máximo','Os bônus não valem na Liga de Batalha GO']],['Bônus',['Até 6 Passes de Reide grátis girando Ginásios','Limite de Reides à Distância sobe para 20, das 21h de 8/1 à 1h de 10/1, horário de Brasília']],['Pesquisa temporária',['Rende passe de batalha premium e encontro com Houndoom']],['Ingresso opcional (US$ 4,99)',['Até 14 Passes de Reide em Ginásios','Maior chance de Doce Raro GG em Reides','5.000 PE e 5.000 de Poeira Estelar extras nas Super Megarreides','À venda até as 17h do dia 9/1']]],OF+'froslass-super-mega-raid-day-2027');
+add('charcadet','cd','Dia Comunitário: Charcadet','2027-01-16T14:00','2027-01-16T17:00','Charcadet aparece muito mais, com chance de Brilhante e de Fundo Especial.',[['Ataques em destaque',['Evolua durante o evento ou até as 21h','Armarouge com Canhão de Armadura: 90 em Batalhas de Treinador, 160 em Ginásios e Reides','Ceruledge com Lâmina Cruel: 60 em Batalhas de Treinador, 75 em Ginásios e Reides']],['Evolução facilitada até as 21h',['Armarouge: derrote 3 Pokémon Psíquicos com Charcadet como companheiro','Ceruledge: derrote 3 Pokémon Fantasmas com Charcadet como companheiro']],['Bônus',['3× Poeira Estelar e 2× doces por captura','2× chance de Doce GG a partir do nível 31','Incenso dura 3 horas (não vale o Diário)','Módulo Atrair de 1 hora, das 14h às 21h','1 troca especial extra e trocas com 50% menos Poeira, até as 21h']],['Pesquisa especial opcional (US$ 1,99)',['3 Charcadet com Fundo Especial, passe de batalha premium, Doce Raro GG e mais']]],OF+'communityday-january-2027-charcadet');
+add('fui-pescar','ev','Fui Pescar','2027-01-19T10:00','2027-01-25T20:00','Evento confirmado na atualização de janeiro. Os detalhes ainda não saíram e o horário é provisório.',[],LD+'gone-fishing-2027/',{tbc:1});
+add('max-dia-23','mx','Dia de Batalhas Max','2027-01-23T14:00','2027-01-23T17:00','Data oficial confirmada. O Pokémon em destaque ainda não foi divulgado.',[],LD+'max-battle-day-january-2027/',{tbc:1});
+add('mega-dia-30','rd','Dia de Super Megarreides','2027-01-30T14:00','2027-01-30T17:00','Data oficial confirmada. Pokémon e bônus ainda não foram divulgados.',[],LD+'super-mega-raid-day-january-30-2027/',{tbc:1});
+/* pesquisas e passes */
+add('tchibum','ps','Tchibum de Verão','2026-12-07T10:00','2027-01-31T20:00','Pesquisa temporária exclusiva de países do hemisfério sul, Brasil incluído.',[['Novas etapas, depois de concluir a anterior',['Primeiro Tchibum: 21/12, às 10h','Segundo Tchibum: 4/1, às 10h','Terceiro Tchibum: 18/1, às 10h']],['Recompensas',['Psyduck, Marill e outros do tipo Água','Squirtle com chapéu de festa','PE e Poeira Estelar']],['Explorar Juntos, no Rio de Janeiro',['Gire Ginásios e Poképaradas em pontos icônicos para ganhar outra pesquisa com Squirtle festivo','O site oficial ainda vai revelar o mapa exato']]],OF+'pokemon-go-summer-splash-2026');
+add('pe-diario','ps','Ganhe PE todo dia','2026-12-15T10:00','2027-01-03T10:00','Uma pesquisa nova por dia, valendo até 27.000 PE.',[['Tarefas de cada dia',['Pegar 5 Pokémon: 3.000 PE','Pegar 10: 6.000 PE','Pegar 15: 9.000 PE','Completar tudo: mais 9.000 PE']],['Fique de olho',['Fica na aba de eventos','Resgate antes das 10h do dia seguinte']]],LD+'earn-xp-every-day/');
+add('passe-dez','ps','Passe GO: dezembro','2026-12-01T10:00','2027-01-05T10:00','Trilha grátis de recompensas com encontro com Kyurem.',[['Recompensas',['Kyurem, Doce Raro GG, passe de batalha premium, Ovo da Sorte e mais']],['Bônus por Ranque',['1: mais PE por amizade e dobro do bônus de dano de amizade em Reides','25: abra até 40 presentes por dia','50: Incenso de Aventura Diário dura o dobro','75: mais PE e Poeira Estelar ao chocar Ovos']],['Fique de olho',['Sem limite de Pontos GO em 2 e 3 de janeiro','Resgate tudo até 7/1, às 10h','Deluxe opcional: US$ 7,99 ou US$ 9,99 com 10 Ranques']]],OF+'go-pass-december-2026');
+add('duolingo','ps','Pokémon GO e Duolingo','2026-11-17T10:00','2026-12-31T23:59','Faça lições no Duolingo e ganhe uma pesquisa temporária.',[['Como participar',['Entre na missão do Duolingo até 21/12, às 23h59','Faça lições em 7 dias diferentes até 29/12','Resgate o código na loja online do Pokémon GO e termine a pesquisa até 31/12']],['Encontros com Fundo Especial',['Pikachu, Meowth, Chatot e Lucario']]],OF+'duolingo-2026');
+add('adidas','ps','Pesquisa adidas × Pokémon','2026-09-25T10:00','2027-01-15T20:00','Pesquisa liberada em lojas adidas participantes.',[['Recompensas',['Lucario, Megaenergia e doces de Lucario, boné e jaqueta para o avatar']],['Código para o avatar',['ADIDASxPOKEMON, na loja online do jogo, até 15/1: um par de tênis']],['Fique de olho',['Veja no mapa do LeekDuck se há loja participante perto de você']]],LD+'pokemon-x-adidas-2026/');
+[['2026-12-15','2026-12-21'],['2027-01-12','2027-01-18'],['2027-01-26','2027-02-01'],['2027-02-16','2027-02-21']].forEach(([a,b],i)=>add('caminho-'+(i+1),'ps','Escolha Seu Caminho',a+'T10:00',b+'T20:00','Pesquisa temporária das semanas sem evento: Explorar, Capturar ou Batalhar.',[['Como funciona',['Escolha 1 dos 3 caminhos','A escolha define suas tarefas e bônus da semana','Conclua e resgate antes do fim do período']]],OF+'choose-your-path-daydream-destinations-2026'));
+/* chefes de reide */
+const boss=(id,t,a,b,kind,x,src,sh=1)=>add(id,'rd',t,a+'T06:00',b+'T22:00','Nas '+kind+' durante o período.',[['Detalhes',[...(x?[x]:[]),...(sh?[br]:[]),'A troca de chefes acontece às 6h']]],LD+src+'/');
+const R5='Reides de 5 estrelas',RM='Megarreides',RS='Reides Sombrosas de 5 estrelas',h=d=>'Hora de Reides: '+d+', das 18h às 19h';
+boss('ho-oh','Ho-Oh','2026-12-16','2026-12-22',R5,'','ho-oh-in-5-star-raid-battles-december-2026');
+boss('skarmory','Mega Skarmory','2026-12-16','2026-12-22',RM,'','mega-skarmory-in-mega-raids-december-2026');
+boss('lugia','Lugia','2026-12-23','2026-12-29',R5,h('23/12'),'lugia-in-5-star-raid-battles-december-2026');
+boss('glalie','Mega Glalie','2026-12-23','2026-12-29',RM,'','mega-glalie-in-mega-raids-december-2026');
+boss('trio-therian','Tornadus, Thundurus e Landorus (Forma Therian)','2026-12-30','2027-01-05',R5,h('30/12'),'tornadus-thundurus-landorus-therian-formes-in-5-star-raid-battles-december-2026');
+boss('falinks','Mega Falinks','2026-12-30','2027-01-05',RM,'','mega-falinks-in-mega-raids-december-2026');
+boss('dialga','Dialga Sombroso','2026-12-02','2027-01-05',RS,'','shadow-dialga-in-shadow-raids-december-2026');
+boss('latios','Mega Latios','2027-01-06','2027-01-12',RM,h('6/1'),'mega-latios-in-mega-raids-january-2027');
+boss('palkia','Palkia Sombroso','2027-01-06','2027-02-02',RS,'','shadow-palkia-in-shadow-raids-january-2027',0);
+boss('latias','Mega Latias','2027-01-13','2027-01-19',RM,h('13/1'),'mega-latias-in-mega-raids-january-2027');
+boss('caes','Raikou, Entei e Suicune','2027-01-20','2027-01-26',R5,h('20/1'),'raikou-entei-suicune-in-5-star-raid-battles-january-2027');
+boss('mawile','Mega Mawile','2027-01-20','2027-01-26',RM,'','mega-mawile-in-mega-raids-january-2027');
+boss('reshiram','Reshiram','2027-01-27','2027-02-02',R5,h('27/1'),'reshiram-in-5-star-raid-battles-january-2027');
+boss('steelix','Mega Steelix','2027-01-27','2027-02-02',RM,'','mega-steelix-in-mega-raids-january-2027');
+[['2026-12-23','Lugia'],['2026-12-30','Tornadus, Thundurus e Landorus'],['2027-01-06','Mega Latios'],['2027-01-13','Mega Latias'],['2027-01-20','Raikou, Entei e Suicune'],['2027-01-27','Reshiram']].forEach(([d,n])=>add('hora-reide-'+d,'rd','Hora de Reides: '+n,d+'T18:00',d+'T19:00','Uma hora com muito mais Reides nos Ginásios.',[['Dica',['Combine o ponto de encontro com o grupo antes das 18h']]],LD+'raidhour'+d.replace(/-/g,'')+'/'));
+[['2026-12-17','Bergmite','2× PE por evolução'],['2026-12-24','Delibird','2× PE por captura'],['2026-12-31','Plusle e Minun','2× doces por captura'],['2027-01-07','Machop','2× doces por transferência'],['2027-01-14','Shroomish','2× Poeira Estelar por captura'],['2027-01-21','Goldeen, Remoraid e Finneon','2× PE por evolução'],['2027-01-28','Stunky','2× PE por captura']].forEach(([d,n,b])=>add('destaque-'+d,'hr','Hora em Destaque: '+n,d+'T18:00',d+'T19:00','Bônus: '+b+'.',[['Detalhes',[n+' com mais frequência na natureza',b,br]]],LD+'pokemonspotlighthour'+d+'/'));
+[['2026-12-21','Sandshrew de Alola','27/12'],['2026-12-28','Magikarp','3/1'],['2027-01-04','Roggenrola','10/1'],['2027-01-11','Slowpoke','17/1'],['2027-01-18','Mareanie','24/1'],['2027-01-25','Trapinch','31/1']].forEach(([d,n,f])=>add('max-'+d,'mx','Segunda Max: '+n+' Dinamax',d+'T06:00',d+'T21:00','Mais Pontos de Poder ativos no mapa o dia todo.',[['Detalhes',[n+' pode continuar em Batalhas Max até '+f,'Pontos de Poder se renovam com mais frequência na segunda']]],LD+'max-mondays-'+d+'/'));
+const G='Grande Liga: Megaedição',U='Ultraliga: Megaedição',M='Liga Mestra: Megaedição',X=1;
+[['2026-12-15','2026-12-22',[U,'Copa Festiva (Grande Liga)']],['2026-12-22','2026-12-29',[M,'Copa Festiva (Grande Liga)'],X],['2026-12-29','2027-01-05',[G,U,M],X],['2027-01-05','2027-01-12',[G,'Copa dos Lutadores (Grande Liga)']],['2027-01-12','2027-01-19',[U,'Copa Selvagem (Grande Liga)']],['2027-01-19','2027-01-26',[M,'Liga Mestra'],X],['2027-01-26','2027-02-02',[G,U,M],X],['2027-02-02','2027-02-09',[G,'Liga Mestra']],['2027-02-09','2027-02-16',[U,'Copa do Amor (Grande Liga)','Copa EUIC de GO 2027']],['2027-02-16','2027-02-23',[M,'Mega Copa da Captura (Grande Liga)','Copa EUIC de GO 2027'],X],['2027-02-23','2027-03-02',[G,U,M,'Mega Copa da Captura (Grande Liga)'],X]].forEach(([a,b,l,x])=>add('liga-'+a,'gb','Liga de Batalha GO',a+'T18:00-03:00',b+'T18:00-03:00',l.join(' + ')+'.',[['Ligas da semana',l],['Bônus',[...(x?['4× Poeira Estelar nas recompensas por vitória']:[]),...(a==='2027-02-23'?[]:['Quinta de Batalhas GO: até 10 partidas e até 4× Poeira Estelar por vitória']),'Troca de ligas às 18h de Brasília']]],OF+'go-battle-league-daydream-destinations'));
+/* fevereiro */
+add('cd-fev','cd','Dia Comunitário de fevereiro','2027-02-06T14:00','2027-02-06T17:00','Data oficial confirmada. O Pokémon ainda não foi divulgado.',[],OF+'save-the-date-s25',{tbc:1});
+add('reide-fev','rd','Dia de Reides','2027-02-13T14:00','2027-02-13T17:00','Data oficial confirmada. Os detalhes ainda não saíram.',[],OF+'save-the-date-s25',{tbc:1});
+add('tour-presencial','ev','GO Tour: Alola em Kaohsiung e Los Angeles','2027-02-19T00:00','2027-02-21T23:59','Eventos presenciais, com ingresso. Horários no fuso de cada cidade.',[['Onde',['Kaohsiung, Taiwan','Los Angeles, Estados Unidos']]],'https://pokemongo.com/pt_BR/gotour');
+add('tour-global','ev','GO Tour: Alola – Global','2027-02-27T10:00','2027-02-28T18:00','A celebração de Alola para jogar de qualquer lugar, das 10h às 18h nos dois dias.',[['Pesquisas',['Nova pesquisa especial com encontro com Tipo Nulo, a partir de 22/2, às 10h','Pesquisa temporária: escolha Versão Sol ou Versão Lua']]],'https://pokemongo.com/pt_BR/gotour/global');
+
+/* Pokémon: chave|nome|número|ataque|defesa|vigor (Megas usam os atributos da forma que se captura) */
+const D={};`c-pikachu|Pikachu clone|25|112|96|111;c-venusaur|Venusaur clone|3|198|189|190;c-charizard|Charizard clone|6|223|173|186;c-blastoise|Blastoise clone|9|171|207|188;mewtwo|Mewtwo de Armadura|150|182|278|214;chingling|Chingling|433|114|94|128;pikachu|Pikachu|25|112|96|111;meowth|Meowth|52|92|78|120;chatot|Chatot|441|183|91|183;lucario|Lucario|448|236|144|172;ho-oh|Ho-Oh|250|239|244|214;lugia|Lugia|249|193|310|235;treecko|Treecko|252|124|94|120;grovyle|Grovyle|253|172|120|137;sceptile|Sceptile|254|223|169|172;vanillite|Vanillite|582|118|106|113;cryogonal|Cryogonal|615|190|218|190;swinub|Swinub|220|90|69|137;abra|Abra|63|195|82|93;aipom|Aipom|190|136|112|146;gardevoir|Gardevoir|282|237|195|169;mamoswine|Mamoswine|473|247|146|242;mankey|Mankey|56|148|82|120;machop|Machop|66|137|82|172;makuhita|Makuhita|296|99|54|176;scraggy|Scraggy|559|132|132|137;tyrogue|Tyrogue|236|64|64|111;riolu|Riolu|447|127|78|120;delibird|Delibird|225|128|90|128;delibird-f|Delibird festivo|225|128|90|128;plusle|Plusle|311|167|129|155;minun|Minun|312|147|150|155;shroomish|Shroomish|285|74|110|155;goldeen|Goldeen|118|123|110|128;remoraid|Remoraid|223|127|69|111;finneon|Finneon|456|96|116|135;stunky|Stunky|434|121|90|160;raikou|Raikou|243|241|195|207;entei|Entei|244|235|171|251;suicune|Suicune|245|180|235|225;reshiram|Reshiram|643|275|211|205;dialga|Dialga Sombroso|483|275|211|205;palkia|Palkia Sombroso|484|280|215|189;magikarp|Magikarp|129|29|85|85;roggenrola|Roggenrola|524|121|110|146;slowpoke|Slowpoke|79|109|98|207;trapinch|Trapinch|328|162|78|128;psyduck|Psyduck|54|122|95|137;marill|Marill|183|37|93|172;squirtle|Squirtle|7|94|121|127;sandshrew-a|Sandshrew de Alola|27|125|129|137;mr-mime-g|Mr. Mime de Galar|122|183|169|137;farfetchd-g|Farfetch'd de Galar|83|174|114|141;tornadus|Tornadus Therian|641|238|189|188;thundurus|Thundurus Therian|642|295|161|188;landorus|Landorus Therian|645|289|179|205;kyurem|Kyurem|646|246|170|245;m-mawile|Mega Mawile|303|155|141|137;m-skarmory|Mega Skarmory|227|148|226|163;m-falinks|Mega Falinks|870|193|170|163;m-glalie|Mega Glalie|362|162|162|190;m-latias|Mega Latias|380|228|246|190;m-latios|Mega Latios|381|268|212|190;m-steelix|Mega Steelix|208|148|272|181;m-froslass|Mega Froslass|478|171|150|172;mareanie|Mareanie|747|98|110|137;charcadet|Charcadet|935|92|74|120;armarouge|Armarouge|936|234|185|198;ceruledge|Ceruledge|937|239|189|181;rolycoly|Rolycoly|837|73|91|102;sudowoodo-f|Sudowoodo festivo|185|167|176|172;charjabug-f|Charjabug festivo|737|145|161|149;dedenne-f|Dedenne festivo|702|164|134|167;wooloo-f|Wooloo festivo|831|76|97|123;cetoddle|Cetoddle|974|119|80|239;pikachu-ny|Pikachu com cartola|25|112|96|111;jigglypuff-ny|Jigglypuff com laço|39|80|41|251;hoothoot-ny|Hoothoot de Ano Novo|163|67|88|155;popplio|Popplio|728|120|103|137;clobbopus|Clobbopus|852|121|103|137;crabrawler|Crabrawler|739|150|104|132;flamigo|Flamigo|973|227|145|193;pikachu-v|Pikachu com viseira|25|112|96|111;bergmite|Bergmite|712|117|120|146;pichu|Pichu|172|77|53|85;cleffa|Cleffa|173|75|79|137;igglybuff|Igglybuff|174|69|32|207;togepi|Togepi|175|67|116|111;smoochum|Smoochum|238|153|91|128;elekid|Elekid|239|135|101|128;magby|Magby|240|151|99|128;azurill|Azurill|298|36|71|137;wynaut|Wynaut|360|41|86|216;budew|Budew|406|91|109|120;bonsly|Bonsly|438|124|133|137;happiny|Happiny|440|25|77|225;munchlax|Munchlax|446|137|117|286;mantyke|Mantyke|458|105|179|128;toxel|Toxel|848|97|65|120;tangela|Tangela festivo|114|183|169|163;tangrowth|Tangrowth festivo|465|207|184|225;wooper-p|Wooper de Paldea festivo|194|75|66|146;clodsire|Clodsire festivo|980|127|151|277`.split(';').forEach(x=>{const [k,n,d,a,b,s]=x.split('|');D[k]={n,d:+d,a:+a,b:+b,s:+s}});
+const CPM=[.094,.16639787,.21573247,.25572005,.29024988,.3210876,.34921268,.37523559,.39956728,.42250001,.44310755,.46279839,.48168495,.49985844,.51739395,.53435433,.55079269,.56675452,.58227891,.59740001,.61215729,.62656713,.64065295,.65443563,.667934,.68116492,.69414365,.70688421,.71939909,.7317,.73776948,.74378943,.74976104,.75568551,.76156384];
+const cpv=(p,l,a=15,b=15,s=15)=>Math.max(10,Math.floor((p.a+a)*Math.sqrt(p.b+b)*Math.sqrt(p.s+s)*CPM[l-1]**2/10)),cp=(k,l)=>cpv(D[k],l);
+/* só reides (r) mostram CP de 100% */
+const KD={r:[['Sem clima',20],['Com clima',25]]};
+const P={'reides-clones':['b-clones',[['Reide de 5 estrelas','r','mewtwo'],['Reides de 3 estrelas','r','c-charizard c-venusaur c-blastoise'],['Reide de 1 estrela','r','c-pikachu']]],
+festas:['b-festas',[['Reides de 1 estrela','r','dedenne-f wooloo-f rolycoly'],['Reides de 3 estrelas','r','sudowoodo-f charjabug-f tangrowth clodsire'],['Na natureza','n','delibird-f vanillite cryogonal tangela wooper-p'],['Pesquisa de campo','q','swinub delibird-f cetoddle']],'Reides|Na natureza','delibird-f tangrowth wooloo-f'],
+'presente-natal':['b-inverno',[['Encontros da pesquisa','q','delibird-f sudowoodo-f rolycoly']]],
+chingling:['b-chingling',[['Ovos de 2 km','o','chingling']]],
+'ano-novo':['b-anonovo',[['Pesquisas','q','abra aipom popplio mr-mime-g gardevoir mamoswine'],['Reides de 1 estrela','r','pikachu-ny jigglypuff-ny hoothoot-ny'],['Ovos de 2 km','o','pichu cleffa igglybuff togepi tyrogue smoochum elekid magby azurill wynaut budew chingling bonsly happiny munchlax riolu mantyke toxel']],'Reides de 1 estrela|Ovos de 2 km','pikachu-ny jigglypuff-ny hoothoot-ny'],
+treecko:['b-treecko',[['Na natureza','n','treecko'],['Evoluções','n','grovyle sceptile']]],
+maratona:['b-maratona',[['Na natureza','n','mankey machop makuhita scraggy'],['Ovos de 5 km','o','clobbopus farfetchd-g tyrogue riolu'],['Pesquisas','q','pikachu-v clobbopus mankey machop scraggy crabrawler flamigo']],'Na natureza|Ovos de 5 km','clobbopus pikachu-v machop'],
+charcadet:['b-charcadet',[['Na natureza','n','charcadet'],['Evoluções','n','armarouge ceruledge']]],
+tchibum:['',[['Encontros da pesquisa','q','squirtle psyduck marill']]],'pe-diario':['b-inverno',[]],'passe-dez':['b-passe',[['Encontro do Passe GO','','kyurem']]],
+duolingo:['b-duolingo',[['Encontros da pesquisa','q','pikachu meowth chatot lucario']],'','pikachu lucario'],adidas:['b-adidas',[['Encontro da pesquisa','q','lucario']]],
+'tour-presencial':['b-tourla',[],'','b'],'tour-global':['b-tour',[],'','b']};
+for(let i=1;i<5;i++)P['caminho-'+i]=['b-caminho',[]];
+const one=(id,h,k,l)=>P[id]=['',[[h,k,l]]],RH='Chefe de reide',ME='Megarreide (CP da forma normal, a que você captura)';
+Object.entries({'ho-oh':'ho-oh',lugia:'lugia','trio-therian':'tornadus thundurus landorus',dialga:'dialga',palkia:'palkia',caes:'raikou entei suicune',reshiram:'reshiram','hora-reide-2026-12-23':'lugia','hora-reide-2026-12-30':'tornadus thundurus landorus','hora-reide-2027-01-20':'raikou entei suicune','hora-reide-2027-01-27':'reshiram'}).forEach(([i,l])=>one(i,RH,'r',l));
+Object.entries({skarmory:'m-skarmory',glalie:'m-glalie',falinks:'m-falinks',latios:'m-latios',latias:'m-latias',mawile:'m-mawile',steelix:'m-steelix','mega-dia-9':'m-froslass','hora-reide-2027-01-06':'m-latios','hora-reide-2027-01-13':'m-latias'}).forEach(([i,l])=>one(i,ME,'r',l));
+Object.entries({'2026-12-17':'bergmite','2026-12-24':'delibird','2026-12-31':'plusle minun','2027-01-07':'machop','2027-01-14':'shroomish','2027-01-21':'goldeen remoraid finneon','2027-01-28':'stunky'}).forEach(([i,l])=>one('destaque-'+i,'Na natureza','n',l));
+Object.entries({'2026-12-21':'sandshrew-a','2026-12-28':'magikarp','2027-01-04':'roggenrola','2027-01-11':'slowpoke','2027-01-18':'mareanie','2027-01-25':'trapinch'}).forEach(([i,l])=>one('max-'+i,'Batalhas Max','x',l));
+E.forEach(e=>{e.a=new Date(e.s);e.b=new Date(e.e);e.short=e.b-e.a<864e5;const p=P[e.id]||[];e.ban=p[0]||(e.c==='gb'?{G:'b-grande',U:'b-ultra',L:'b-mestra'}[e.d[0]]:'');e.gal=p[1]||[];e.hide=(p[2]||'').split('|');e.face=p[3]==='b'?[]:(p[3]||(e.gal[0]||[])[2]||'').split(' ').filter(Boolean).slice(0,3)});
+E.sort((x,y)=>x.a-y.a||x.b-y.b);
+const $=i=>document.getElementById(i),MS=['2026-12','2027-01','2027-02'],MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],WD=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const PINS={'2026-12':[['reides-clones','Clones'],['festas','Festas'],['chingling','Chingling'],['ano-novo','Ano Novo']],'2027-01':[['treecko','Treecko'],['maratona','Maratona'],['charcadet','Charcadet'],['fui-pescar','Fui Pescar']],'2027-02':[['cd-fev','Comunitário'],['reide-fev','Reides'],['tour-presencial','Tour presencial'],['tour-global','Tour Global']]};
+
+const cap=s=>s[0].toUpperCase()+s.slice(1),hm=d=>d.getHours()+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):''),dm=d=>d.getDate()+'/'+(d.getMonth()+1),day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),same=(a,b)=>+day0(a)===+day0(b),full=d=>WD[d.getDay()]+', '+d.getDate()+' de '+MN[d.getMonth()];
+const allDay=e=>hm(e.a)==='0h'&&hm(e.b)==='23h59';
+const when=e=>same(e.a,e.b)?`${cap(WD[e.a.getDay()])}, ${dm(e.a)}, ${allDay(e)?'o dia todo':`das ${hm(e.a)} às ${hm(e.b)}`}`:`De ${dm(e.a)}, ${hm(e.a)}, a ${dm(e.b)}, ${hm(e.b)}`;
+const left=ms=>{const m=Math.max(1,Math.round(ms/6e4)),H=Math.floor(m/60),D=Math.floor(H/24);return D?`${D} ${D>1?'dias':'dia'}`+(H%24&&D<3?` e ${H%24}h`:''):H?`${H}h`+(m%60?` ${m%60}min`:''):`${m} min`};
+const im=(k,n='')=>`<img src="img/${k}.${k.startsWith('b-')?'jpg':'png'}" alt="${n}" loading="lazy">`;
+const icon=e=>e.face.length?`<span class="ic n${e.face.length}">${e.face.map(k=>im(k)).join('')}</span>`:e.ban?`<span class="ic p">${im(e.ban)}</span>`:`<span class="ic s"><svg viewBox="0 0 32 32"><path d="${CAT[e.c][2]}"/></svg></span>`;
+const cpl=e=>{const g=e.gal.length===1&&e.gal[0];if(!g||!KD[g[1]]||g[1]==='n')return'';const l=g[2].split(' ');return l.map(k=>(l.length>1?D[k].n.replace(' Therian','')+' ':'')+cp(k,KD[g[1]][0][1])+(g[1]==='r'?' (clima '+cp(k,25)+')':'')).join(' · ')};
+let now=new Date(),month=MS.find(k=>{const [y,m]=k.split('-');return now<new Date(+y,+m,1)})||MS[2],cat='',day=0;
+const bounds=k=>{const [y,m]=k.split('-').map(Number);return[new Date(y,m-1,1),new Date(y,m,0,23,59,59)]};
+const inMonth=k=>{const [a,b]=bounds(k);return E.filter(e=>e.a<=b&&e.b>=a)};
+const range=k=>{const [a,b]=bounds(k),f=now>a&&now<b?now.getDate():1;return f===b.getDate()?`Dia ${f} de ${MN[b.getMonth()]}`:`De ${f} a ${b.getDate()} de ${MN[b.getMonth()]}`};
+const card=e=>{const on=now>=e.a&&now<=e.b,old=now>e.b,s=old?'Encerrado':on?'Rolando':e.tbc?'Detalhes em breve':e.a-now<2*864e5?'Em '+left(e.a-now):'';return`<button class="ev" data-e="${e.id}" style="--c:${CAT[e.c][1]}">${icon(e)}<span><b>${e.t}</b><span>${when(e)}</span><span>${e.d}</span>${cpl(e)?`<span class="cpb">CP 100%: ${cpl(e)}</span>`:''}</span>${s?`<em class="st${on?' on':''}" style="font-style:normal">${s}</em>`:''}</button>`};
+function list(){
+  const [a]=bounds(month);let L=inMonth(month);if(cat)L=L.filter(e=>e.c===cat);
+  let out='';
+  if(day){const d=new Date(a.getFullYear(),a.getMonth(),day),z=new Date(d.getFullYear(),d.getMonth(),day,23,59,59);L=L.filter(e=>e.a<=z&&e.b>=d);
+    const s=L.filter(e=>e.short||same(e.a,d)),o=L.filter(e=>!s.includes(e));
+    $('lt').textContent=cap(full(d));
+    out=(s.length?`<h3 class="g">Neste dia</h3>${s.map(card).join('')}`:'')+(o.length?`<h3 class="g">Também ativos</h3>${o.map(card).join('')}`:'');
+  }else{
+    $('lt').textContent=cat?CAT[cat][0]:'Todos os eventos';
+    const old=L.filter(e=>e.b<now),act=L.filter(e=>e.b>=now),run=act.filter(e=>e.a<=now||e.a<a),nx=act.filter(e=>!run.includes(e));
+    if(run.length)out+=`<details class="old run"${nx.length?'':' open'}><summary>${now<a?'Continuam do mês anterior':'Rolando agora'} (${run.length})</summary>${run.map(card).join('')}</details>`;
+    let p='';nx.forEach(e=>{const k=full(e.a);if(k!==p)out+=`<h3 class="g">${cap(k)}</h3>`;p=k;out+=card(e)});
+    if(old.length)out+=`<details class="old"><summary>Já encerrados (${old.length})</summary>${old.map(card).join('')}</details>`;
+  }
+  $('list').innerHTML=(month==='2027-02'?'<p class="note">Fevereiro ainda está sendo divulgado. Estas são as primeiras datas.</p>':'')+(out||'<p class="note">Nenhum evento com esse filtro. Limpe o filtro para ver o mês todo.</p>');
+  $('clear').hidden=!(cat||day);
+}
+function cal(){
+  const [a,b]=bounds(month),L=inMonth(month);let o=['D','S','T','Q','Q','S','S'].map(x=>`<i>${x}</i>`).join('')+'<i></i>'.repeat(a.getDay());
+  for(let n=1;n<=b.getDate();n++){const d=new Date(a.getFullYear(),a.getMonth(),n),c=[...new Set(L.filter(e=>same(e.a,d)).map(e=>e.c))].slice(0,4);
+    o+=`<button data-d="${n}" aria-pressed="${day===n}" aria-label="${full(d)}" class="${d<day0(now)?'past':same(d,now)?'today':''}">${n}<span class="dots">${c.map(k=>`<u style="--c:${CAT[k][1]}${day===n?';box-shadow:0 0 0 1px #fff':''}"></u>`).join('')}</span></button>`}
+  $('cal').innerHTML=o;
+  $('chips').innerHTML=Object.keys(CAT).filter(k=>L.some(e=>e.c===k)).map(k=>`<button class="chip" data-c="${k}" aria-pressed="${cat===k}" style="--c:${CAT[k][1]}">${CAT[k][0]}</button>`).join('');
+}
+const byId=i=>E.find(e=>e.id===i);
+function head(){
+  const n=inMonth(month).filter(e=>e.b>=now).length;$('count').textContent=`${range(month)}: ${n} ${n===1?'evento':'eventos'}`;
+  const on=E.filter(e=>e.short&&!allDay(e)&&e.a<=now&&e.b>now).sort((x,y)=>x.b-y.b)[0],e=on||E.find(x=>x.a>now);
+  $('next').hidden=!e;if(e){$('next').dataset.e=e.id;$('next').style.setProperty('--c',CAT[e.c][1]);$('next').innerHTML=`${icon(e)}<span><span>${on?'Acontecendo agora, termina em '+left(e.b-now):'Próximo, começa em '+left(e.a-now)}</span><b>${e.t}</b><span>${when(e)}</span></span>`}
+}
+function render(){
+  document.body.dataset.m=month;
+  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`;
+  document.body.dataset.v=aves?'aves':'mes';document.querySelector('.bar').classList.toggle('off',aves);$('hi').classList.toggle('off',aves);document.querySelector('.cols').classList.toggle('off',aves);$('aves').classList.toggle('off',!aves);if(aves)drawAves();
+  $('hi').innerHTML=PINS[month].map(([id])=>{const e=byId(id);return`<button data-e="${id}">${im(e.ban||'b-padrao')}<span>${e.t}<small>${when(e)}</small></span></button>`}).join('');
+  head();cal();list();
+}
+const url=i=>BASE?BASE+'#'+i:'',text=e=>`*${e.t}*\n${when(e)}\n${e.d}${cpl(e)?'\nCP 100%: '+cpl(e):''}${url(e.id)?'\n'+url(e.id):''}`;
+const slug=k=>MN[+k.slice(5)-1];
+const setHash=h=>{try{if(location.hash!=='#'+h)history.replaceState(null,'','#'+h)}catch(x){}};
+async function copy(t,b){const was=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado!'}catch(x){b.textContent='Não deu para copiar'}setTimeout(()=>b.textContent=was,1800)}
+function show(id){
+  const e=byId(id);if(!e)return;if($('menu').open)$('menu').close();
+  const D=$('dlg');D.style.setProperty('--c',CAT[e.c][1]);
+  const st=now>e.b?'Encerrado':now>=e.a?'Rolando, termina em '+left(e.b-now):'Começa em '+left(e.a-now);
+  D.innerHTML=`<div class="dh"><div><p>${CAT[e.c][0]}</p><h2 id="dt">${e.t}</h2></div><button class="x" data-x aria-label="Fechar">×</button></div>${e.ban?im(e.ban).replace('<img','<img class="ban"'):''}<div class="db"><div class="when"><b>Início</b><span>${cap(full(e.a))}, ${hm(e.a)}</span><b>Fim</b><span>${cap(full(e.b))}, ${hm(e.b)}</span><b>Agora</b><span>${st}</span></div><p>${e.d}</p>${e.gal.map(([h,k,l])=>`<h3>${h}</h3><div class="gal">${l.split(' ').map(x=>pk(x,k)).join('')}</div>`).join('')}${e.gal.some(g=>g[1]==='r')?'<p class="src">Os números são o CP de um Pokémon 100% na captura da reide.</p>':''}${e.sec.filter(x=>!e.hide.includes(x[0])).map(([h,l])=>`<h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<div class="act"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text(e))}">Enviar no WhatsApp</a><button class="cp" id="cp">Copiar texto</button></div><a class="src" target="_blank" rel="noopener" href="${e.src}">Ver fonte: ${e.src.includes('leekduck')?'LeekDuck':'site oficial'}</a></div>`;
+  $('cp').onclick=x=>copy(text(e),x.currentTarget);
+  if(!D.open)D.showModal();D.scrollTop=0;setHash(id);
+}
+const pk=(k,t)=>`<div class="pk">${im(k)}<b>${D[k].n}</b>${(KD[t]||[]).map(x=>`<small>${x[0]} <strong>${cp(k,x[1])}</strong></small>`).join('')}</div>`;
+/* aba das aves de Galar */
+let aves=false;
+const AV=[['articuno','Articuno de Galar','Psíquico e Voador','Ventania',250,197,207,'azul, como a Articuno comum','#8a6fc4','#3aa0dc'],['zapdos','Zapdos de Galar','Lutador e Voador','Nublado ou Ventania',252,189,207,'amarelo, como o Zapdos comum','#f0703a','#f3c13a'],['moltres','Moltres de Galar','Sombrio e Voador','Neblina ou Ventania',202,231,207,'laranja e amarelo, como o Moltres comum','#d8345f','#f59a2f']];
+const avt=()=>'*Aves de Galar no Incenso de Aventura Diário*\nCP de 100% (nível máximo do encontro)\n\n'+AV.map(x=>{const p={a:x[4],b:x[5],s:x[6]};return`• ${x[1]}: *${cpv(p,30)}* sem clima, *${cpv(p,35)}* com clima (${x[3]})`}).join('\n')+(BASE?'\n\n'+BASE+'#aves-de-galar':'');
+function drawAves(){
+  $('aves').innerHTML=`<h2>Aves de Galar</h2><p>Articuno, Zapdos e Moltres de Galar só aparecem com o Incenso de Aventura Diário. Veja a versão Brilhante e o CP de 100% de cada uma.</p><div class="birds">${AV.map(x=>{const p={a:x[4],b:x[5],s:x[6]};return`<article class="bird" style="--a:${x[8]};--z:${x[9]}"><div class="two"><div><img src="img/g-${x[0]}.png" alt="${x[1]}">Normal</div><div><img src="img/gs-${x[0]}.png" alt="${x[1]} Brilhante">Brilhante</div></div><div class="tx"><h3>${x[1]}</h3><p>${x[2]}</p><p>Brilhante: ${x[7]}.</p><dl><dt>CP 100% sem clima<small>Nível 30, o máximo</small></dt><dd>${cpv(p,30)}</dd><dt>CP 100% com clima<small>Nível 35, com ${x[3]}</small></dt><dd>${cpv(p,35)}</dd></dl><details><summary>CP 100% nos outros níveis</summary><div class="lv">${CPM.map((_,i)=>`<span><small>Nv. ${i+1}</small>${cpv(p,i+1)}</span>`).join('')}</div></details></div></article>`}).join('')}</div>
+  <div class="how"><div><h3>Como aumentar os encontros</h3><ul>
+  <li><b>Ative todo dia.</b> O Incenso de Aventura Diário é grátis, uma vez por dia, e dura 15 minutos.</li>
+  <li><b>Ande sem parar.</b> Os Pokémon só aparecem com frequência enquanto você se move. Vá em linha reta, de preferência.</li>
+  <li><b>Pause o tempo com Dialga Forma Origem.</b> O efeito Rugido do Tempo congela o cronômetro do incenso por 6 minutos, e dá para estender. Custa 5.000 de Poeira Estelar e 5 doces de Dialga a cada 6 minutos.</li>
+  <li><b>Prefira dias de Ventania.</b> As três são Voadoras, então o clima favorece todas e elas podem vir em nível mais alto.</li>
+  ${now<new Date('2027-01-05T10:00')?'<li><b>Suba no Passe GO de dezembro.</b> A partir do Ranque 50, ele dobra a duração do Incenso diário.</li>':''}</ul></div>
+  <div><h3>Como aumentar a chance de captura</h3><ul>
+  <li><b>Confira o CP primeiro.</b> Se bater com o valor sem clima ou com clima acima, você tem um 100%. Use a sua Master Ball!</li>
+  <li><b>Master Ball na versão normal.</b> Ela costuma fugir na primeira bola, e a Master Ball é a única captura garantida.</li>
+  <li><b>Sem Master Ball, vá de combo.</b> Fruta Frambo Dourada, Ultra Bola e arremesso curvo Excelente. Medalhas de tipo altas ajudam.</li>
+  <li><b>Use o efeito de Kyurem.</b> Com Kyurem Preto, o Pokémon fica parado. Com Kyurem Branco, o círculo do alvo se move mais devagar, o que facilita o Excelente. Cada um dura 10 minutos e custa 5.000 de Poeira Estelar e 5 doces de Kyurem.</li>
+  <li><b>Brilhante não foge.</b> Mas pode gastar dezenas de bolas, então leve bastante Ultra Bola.</li></ul></div></div>
+  <p class="note">Só um efeito de aventura funciona por vez: escolha entre Dialga, para ter mais encontros, e Kyurem, para capturar melhor.</p>
+  <div class="act"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(avt())}">Enviar no WhatsApp</a><button class="cp" id="ca">Copiar texto</button></div>`;
+  $('ca').onclick=x=>copy(avt(),x.currentTarget);
+}
+function menu(){
+  const L=inMonth(month).filter(e=>e.b>=now);
+  $('menu').innerHTML=`<div class="dh"><div><p>${cap(slug(month))}</p><h2>Menu de eventos</h2></div><button class="x" data-x aria-label="Fechar">×</button></div><div class="db" style="padding-top:2px">${Object.keys(CAT).map(k=>{const l=L.filter(e=>e.c===k);return l.length?`<h3>${CAT[k][0]}</h3>${l.map(e=>`<button class="mi" data-e="${e.id}" style="--c:${CAT[k][1]}"><span><b>${e.t}</b><small>${when(e)}${k==='gb'?'<br>'+e.d:''}</small></span></button>`).join('')}`:''}).join('')}</div>`;
+  $('menu').showModal();
+}
+document.addEventListener('click',ev=>{
+  const t=ev.target.closest('[data-e],[data-m],[data-d],[data-c],[data-x],[data-aves]');
+  if(ev.target.tagName==='DIALOG'){ev.target.close();return}
+  if(!t||t===document.body)return;const s=t.dataset;
+  if('x' in s)t.closest('dialog').close();
+  else if('aves' in s){aves=true;setHash('aves-de-galar');render()}
+  else if(s.e)show(s.e);
+  else if(s.m){aves=false;month=s.m;day=0;cat='';setHash(slug(month));render()}
+  else if(s.d){day=day===+s.d?0:+s.d;cal();list();if(innerWidth<861&&day)$('lt').scrollIntoView({block:'center'})}
+  else if(s.c){cat=cat===s.c?'':s.c;cal();list()}
+});
+$('dlg').addEventListener('close',()=>setHash(aves?'aves-de-galar':slug(month)));
+$('clear').onclick=()=>{cat='';day=0;cal();list()};
+$('open').onclick=menu;
+$('share').onclick=x=>{const L=inMonth(month).filter(e=>e.b>=now&&['ev','cd','rd','hr','mx'].includes(e.c)&&(e.short||e.c==='ev'));copy(`*Calendário SavyGO*\n${range(month)}\n\n`+L.map(e=>`• ${when(e)}: *${e.t}*`).join('\n')+(BASE?'\n\nTodos os detalhes: '+BASE+'#'+slug(month):''),x.currentTarget)};
+function route(){const h=location.hash.slice(1);aves=h==='aves-de-galar';const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
+addEventListener('hashchange',route);
+route();
+setInterval(()=>{now=new Date();head()},30000);
+}
+</script>
+</body>
+</html>
