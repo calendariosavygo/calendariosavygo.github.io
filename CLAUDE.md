@@ -1,0 +1,7 @@
+# Calendário SavyGO
+
+Site estático em index.html. Os eventos ficam no script dessa página.
+
+Sempre que mudar qualquer evento em index.html, rode `node gerar-agenda.js` e faça commit também de calendario.ics e principais.ics. São as agendas que as pessoas assinam no Google e na Apple.
+
+Nunca mude o id de um evento que já existe nem o nome desses dois arquivos: as assinaturas dependem deles.

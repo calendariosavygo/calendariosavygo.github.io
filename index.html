@@ -108,6 +108,11 @@ h1 img{position:static!important;width:100%;height:auto}
 .cal button[aria-pressed=true]{background:var(--main);color:#fff}
 .dots{display:flex;gap:3px;height:7px}
 .dots u{width:7px;height:7px;border-radius:50%;background:var(--c)}
+.agb{margin-top:20px}.agb h3{font-size:19px}.agd.all{background:var(--card);color:var(--ink);border:2px solid var(--line);margin-top:8px}
+.agd{display:flex;align-items:center;justify-content:center;gap:10px;min-height:50px;margin-top:10px;padding:6px 14px;border-radius:14px;background:var(--sun);color:#10243a;font-weight:800;text-decoration:none}
+.agd svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.agd.all{background:var(--card)}.act .one{grid-column:1/-1}
+.agn{margin-top:8px;font-size:14px;color:var(--soft)}.agn a{color:inherit;font-weight:800}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
 .chip{min-height:44px;padding:0 14px;border-radius:22px;border:2px solid var(--line);font-weight:800;font-size:14px;display:inline-flex;align-items:center;gap:8px}
 .chip::before{content:"";width:11px;height:11px;border-radius:50%;background:var(--c)}
@@ -162,7 +167,7 @@ footer a{color:#fff;font-weight:800}
 <main class="in">
 <div class="tabs" role="tablist" aria-label="Mês" id="tabs"></div>
 <div class="hi" id="hi"></div>
-<div class="cols"><div class="side"><div class="cal" id="cal"></div><div class="chips" id="chips" aria-label="Filtrar por tipo"></div></div>
+<div class="cols"><div class="side"><div class="cal" id="cal"></div><div class="agb"><h3>Receba na Google Agenda</h3><a class="agd" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fcalendariosavygo.github.io%2Fprincipais.ics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 12.500v5M9.500 15h5"/></svg>Adicionar os principais</a><a class="agd all" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fcalendariosavygo.github.io%2Fcalendario.ics">Adicionar todos os eventos</a><p class="agn">Principais são os dias especiais, Horas de Reides, Horas em Destaque e Segundas Max. Todos inclui também chefes de reide, passes, pesquisas e ligas. As novidades chegam sozinhas.</p><p class="agn">Use o computador para adicionar. No celular, abra um evento e toque em Adicionar à agenda.</p><p class="agn">No iPhone, assine no Calendário da Apple: <a href="webcal://calendariosavygo.github.io/principais.ics">principais</a> ou <a href="webcal://calendariosavygo.github.io/calendario.ics">todos</a>.</p></div><div class="chips" id="chips" aria-label="Filtrar por tipo"></div></div>
 <section><div class="lh"><h2 id="lt"></h2><button class="link" id="share">Copiar resumo do mês</button><button class="link" id="clear" hidden>Limpar filtro</button></div><div id="list" aria-live="polite"></div></section></div>
 <section id="aves" class="off"></section>
 </main>
@@ -304,6 +309,8 @@ function render(){
   head();cal();list();
 }
 const url=i=>BASE?BASE+'#'+i:'',text=e=>`*${e.t}*\n${when(e)}\n${e.d}${cpl(e)?'\nCP 100%: '+cpl(e):''}${url(e.id)?'\n'+url(e.id):''}`;
+/* abre o evento pronto na Google Agenda; a agenda inteira vem de gerar-agenda.js */
+const gcal=e=>{const z=d=>d.toISOString().replace(/[-:]|\.\d+/g,''),y=d=>d.getFullYear()+String(d.getMonth()+1).padStart(2,'0')+String(d.getDate()).padStart(2,'0'),n=new Date(e.b.getFullYear(),e.b.getMonth(),e.b.getDate()+1);return'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent((e.c==='rd'&&e.d.startsWith('Nas ')?'Reides: ':'')+e.t)+'&dates='+(allDay(e)?y(e.a)+'/'+y(n):z(e.a)+'/'+z(e.b))+'&details='+encodeURIComponent(e.d+'\n\n'+url(e.id))};
 const slug=k=>MN[+k.slice(5)-1];
 const setHash=h=>{try{if(location.hash!=='#'+h)history.replaceState(null,'','#'+h)}catch(x){}};
 async function copy(t,b){const was=b.textContent;try{await navigator.clipboard.writeText(t);b.textContent='Copiado!'}catch(x){b.textContent='Não deu para copiar'}setTimeout(()=>b.textContent=was,1800)}
@@ -311,7 +318,7 @@ function show(id){
   const e=byId(id);if(!e)return;if($('menu').open)$('menu').close();
   const D=$('dlg');D.style.setProperty('--c',CAT[e.c][1]);
   const st=now>e.b?'Encerrado':now>=e.a?'Rolando, termina em '+left(e.b-now):'Começa em '+left(e.a-now);
-  D.innerHTML=`<div class="dh"><div><p>${CAT[e.c][0]}</p><h2 id="dt">${e.t}</h2></div><button class="x" data-x aria-label="Fechar">×</button></div>${e.ban?im(e.ban).replace('<img','<img class="ban"'):''}<div class="db"><div class="when"><b>Início</b><span>${cap(full(e.a))}, ${hm(e.a)}</span><b>Fim</b><span>${cap(full(e.b))}, ${hm(e.b)}</span><b>Agora</b><span>${st}</span></div><p>${e.d}</p>${e.gal.map(([h,k,l])=>`<h3>${h}</h3><div class="gal">${l.split(' ').map(x=>pk(x,k)).join('')}</div>`).join('')}${e.gal.some(g=>g[1]==='r')?'<p class="src">Os números são o CP de um Pokémon 100% na captura da reide.</p>':''}${e.sec.filter(x=>!e.hide.includes(x[0])).map(([h,l])=>`<h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<div class="act"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text(e))}">Enviar no WhatsApp</a><button class="cp" id="cp">Copiar texto</button></div><a class="src" target="_blank" rel="noopener" href="${e.src}">Ver fonte: ${e.src.includes('leekduck')?'LeekDuck':'site oficial'}</a></div>`;
+  D.innerHTML=`<div class="dh"><div><p>${CAT[e.c][0]}</p><h2 id="dt">${e.t}</h2></div><button class="x" data-x aria-label="Fechar">×</button></div>${e.ban?im(e.ban).replace('<img','<img class="ban"'):''}<div class="db"><div class="when"><b>Início</b><span>${cap(full(e.a))}, ${hm(e.a)}</span><b>Fim</b><span>${cap(full(e.b))}, ${hm(e.b)}</span><b>Agora</b><span>${st}</span></div><p>${e.d}</p>${e.gal.map(([h,k,l])=>`<h3>${h}</h3><div class="gal">${l.split(' ').map(x=>pk(x,k)).join('')}</div>`).join('')}${e.gal.some(g=>g[1]==='r')?'<p class="src">Os números são o CP de um Pokémon 100% na captura da reide.</p>':''}${e.sec.filter(x=>!e.hide.includes(x[0])).map(([h,l])=>`<h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join('')}</ul>`).join('')}<div class="act"><a class="wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(text(e))}">Enviar no WhatsApp</a><button class="cp" id="cp">Copiar texto</button><a class="cp one" target="_blank" rel="noopener" href="${gcal(e)}">Adicionar à agenda</a></div><a class="src" target="_blank" rel="noopener" href="${e.src}">Ver fonte: ${e.src.includes('leekduck')?'LeekDuck':'site oficial'}</a></div>`;
   $('cp').onclick=x=>copy(text(e),x.currentTarget);
   if(!D.open)D.showModal();D.scrollTop=0;setHash(id);
 }

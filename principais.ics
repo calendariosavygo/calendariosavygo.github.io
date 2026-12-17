@@ -1,0 +1,512 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//SavyGO//Calendario//PT-BR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:SavyGO: principais
+X-WR-TIMEZONE:America/Sao_Paulo
+X-WR-CALDESC:Eventos do Pokémon GO\, horário de Brasília. https://calen
+ dariosavygo.github.io/
+REFRESH-INTERVAL;VALUE=DURATION:PT12H
+X-PUBLISHED-TTL:PT12H
+BEGIN:VEVENT
+UID:reides-clones@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART;VALUE=DATE:20261219
+DTEND;VALUE=DATE:20261220
+SUMMARY:Dia de Reides Especial: Clones
+DESCRIPTION:Mewtwo de Armadura e os Pokémon Clones voltam às Reides.\n\n
+ Reides:\n• 5 estrelas\, das 14h às 17h: Mewtwo de Armadura\, com o ata
+ que Golpe Psíquico\n• 3 estrelas\, das 6h às 14h e das 17h às 21h: V
+ enusaur\, Charizard e Blastoise clones\n• 1 estrela\, nos mesmos horár
+ ios: Pikachu clone\n• Brilhantes não estarão disponíveis desta vez\n
+ \nBônus:\n• Até 6 Passes de Reide grátis girando Ginásios no sábad
+ o\n• Limite de Reides à Distância sobe para 20\, de sexta (18) às 7h
+  até domingo (20) às 6h59\, horário de Brasília\n\nIngresso opcional 
+ (US$ 4\,99):\n• Até 14 Passes de Reide em Ginásios\n• 50% mais PE e
+  2× Poeira Estelar em Reides\n• Maior chance de Doce Raro GG\n\nVer no
+  site: https://calendariosavygo.github.io/#reides-clones
+URL:https://calendariosavygo.github.io/#reides-clones
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:festas@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261222T130000Z
+DTEND:20261228T230000Z
+SUMMARY:Festas de fim de ano
+DESCRIPTION:Pokémon com traje festivo\, estreia de Rolycoly Brilhante e G
+ lalie no Super Nível Máximo.\n\nEstreias:\n• Tangela\, Tangrowth\, Wo
+ oper de Paldea e Clodsire com traje festivo\n• Rolycoly Brilhante\n• 
+ Mega Glalie pode chegar ao Super Nível Máximo\n\nBônus pelo Passe GO d
+ o evento:\n• Ranque 1: metade da distância para chocar Ovos\n• Ranqu
+ e 20: 1\,5× PE em Reides\n• Deluxe: 2× Poeira Estelar em presentes e 
+ 1 Passe de Reide extra por dia\n• Sem limite diário de Pontos GO de 26
+ /12 (0h) a 28/12 (20h)\n\nNa natureza:\n• Delibird com laço festivo\, 
+ Vanillite\, Cryogonal\, Tangela e Wooper de Paldea festivos\n\nReides:\n
+ • 1 estrela: Dedenne e Wooloo festivos\, Rolycoly\n• 3 estrelas: Sudo
+ woodo\, Tangrowth\, Charjabug e Clodsire festivos\n\nPesquisa de campo:\n
+ • Encontros com Swinub\, Delibird festivo\, Cetoddle e outros\; algumas
+  tarefas dão Megaenergia de Glalie\n\nFique de olho:\n• Resgate as rec
+ ompensas do Passe até 30/12\, às 20h\n• Passe GO Deluxe opcional: US$
+  4\,99 ou US$ 6\,99 com 6 Ranques\n\nVer no site: https://calendariosavyg
+ o.github.io/#festas
+URL:https://calendariosavygo.github.io/#festas
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:chingling@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261226T140000Z
+DTEND:20261226T200000Z
+SUMMARY:Dia de chocar: Chingling
+DESCRIPTION:Chingling choca muito mais de Ovos de 2 km\, com chance maior 
+ de Brilhante.\n\nBônus:\n• 2× doces ao chocar Ovos\n• Metade da dis
+ tância para chocar\n• Mais chance de ganhar Ovos de 2 km em Poképarad
+ as\n• Maior chance de Chingling Brilhante\n\nPesquisas:\n• Grátis: r
+ ende Incubadora e PE\n• Paga (US$ 1\,99): 1/4 da distância para chocar
+ \, 1 Pedaço de Estrela e 2 Superincubadoras\n• As duas terminam às 17
+ h do próprio dia\n\nVer no site: https://calendariosavygo.github.io/#chi
+ ngling
+URL:https://calendariosavygo.github.io/#chingling
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:ano-novo@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261229T130000Z
+DTEND:20270104T230000Z
+SUMMARY:Ano Novo 2027
+DESCRIPTION:Fogos no mapa\, Pokémon fantasiados e mais trocas com sorte g
+ arantida.\n\nBônus:\n• Maior chance de Abra\, Aipom e Popplio Brilhant
+ es nas pesquisas\n• Trocas com sorte garantida sobem de 45 para 55\, a 
+ partir de 29/12 às 15h de Brasília\, para Pokémon capturados até 2021
+ \n\nPesquisa temporária: escolha 1 de 3 caminhos:\n• Bolas curvas: Abr
+ a\, Mr. Mime de Galar e mais\n• Girar Poképaradas: Aipom\, Gardevoir e
+  mais\n• Usar Frutas: Mamoswine\, Popplio e mais\n• Também rende PE\
+ , Poeira Estelar\, Doce Raro e Doce Raro GG\n\nReides de 1 estrela:\n• 
+ Pikachu com cartola\, Jigglypuff com laço e Hoothoot de Ano Novo\n\nOvos
+  de 2 km:\n• Pichu\, Cleffa\, Igglybuff\, Togepi\, Tyrogue\, Smoochum\,
+  Elekid\, Magby\, Azurill\, Wynaut\, Budew\, Chingling\, Bonsly\, Happiny
+ \, Munchlax\, Riolu\, Mantyke e Toxel\n\nPesquisa de campo:\n• 2.027 de
+  Poeira Estelar e encontros com Abra\, Aipom ou Popplio\n\nGrátis na loj
+ a:\n• Paletó e jaqueta curta de Ano-Novo 2027\n\nVer no site: https://
+ calendariosavygo.github.io/#ano-novo
+URL:https://calendariosavygo.github.io/#ano-novo
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:treecko@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270102T170000Z
+DTEND:20270102T200000Z
+SUMMARY:Clássico do Dia Comunitário: Treecko
+DESCRIPTION:Treecko aparece muito mais\, com chance de Brilhante e de Fund
+ o Especial.\n\nAtaque em destaque:\n• Evolua Grovyle até as 21h para t
+ er Sceptile com Planta Mortal\n• Poder 100 em Batalhas de Treinador\, G
+ inásios e Reides\n\nBônus:\n• 3× PE por captura\n• Incenso dura 3 
+ horas (não vale o Diário)\n• Módulo Atrair dura 1 hora e atrai Treec
+ ko\, das 14h às 21h\n• Tire fotos para uma surpresa\n\nPesquisa especi
+ al opcional (US$ 1\,99):\n• 3 Treecko com Fundo Especial\, passe de bat
+ alha premium\, Doce Raro GG e mais\n\nVer no site: https://calendariosavy
+ go.github.io/#treecko
+URL:https://calendariosavygo.github.io/#treecko
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:maratona@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270105T130000Z
+DTEND:20270111T230000Z
+SUMMARY:Maratona do Gelo: Aquecimento
+DESCRIPTION:Semana de lutadores\, com estreia de Clobbopus Brilhante.\n\nB
+ ônus:\n• Maior chance de Machop e Scraggy Brilhantes\n• Passe GO\, R
+ anque 10: 2× PE ao girar Poképaradas (3× no Deluxe)\n• Passe GO\, Ra
+ nque 20: metade da distância para chocar Ovos (1/4 no Deluxe)\n• Sem l
+ imite diário de Pontos GO a partir de 9/1\, às 10h\n\nNa natureza:\n•
+  Mankey\, Machop\, Makuhita\, Scraggy e mais\n\nOvos de 5 km:\n• Farfet
+ ch'd de Galar\, Tyrogue\, Riolu e Clobbopus\n\nPesquisa temporária grát
+ is:\n• 12.600 PE e 12.600 de Poeira Estelar\n• 20 Doces Raros e 10 Do
+ ces Raros GG\n• Pikachu com viseira de maratona\n\nPesquisa de campo:\n
+ • Mankey\, Machop\, Scraggy\, Crabrawler\, Clobbopus e Flamigo\n• A p
+ artir de 8/1\, às 10h: Megaenergia de Medicham ou Lopunny\, ou Clobbopus
+ \n\nFique de olho:\n• Resgate as recompensas do Passe até 13/1\, às 2
+ 0h\n\nVer no site: https://calendariosavygo.github.io/#maratona
+URL:https://calendariosavygo.github.io/#maratona
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:mega-dia-9@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270109T170000Z
+DTEND:20270109T200000Z
+SUMMARY:Dia de Super Megarreides: Froslass
+DESCRIPTION:Mega Froslass estreia nas Super Megarreides\, com chance de Br
+ ilhante e Super Nível Máximo.\n\nEstreia:\n• Mega Froslass\, com chan
+ ce maior de Brilhante nas Super Megarreides\n• Pode chegar ao Super Ní
+ vel Máximo\, com o ataque carregado extra Esfera Climática+ (Gelo): 50 
+ de poder em Batalhas de Treinador e 125 em Reides\n• Froslass capturado
+ s nas Super Megarreides vêm com o Meganível 1 liberado\n\nDesafio globa
+ l:\n• Das 22h de 8/1 à 1h de 10/1\, horário de Brasília\n• Bônus 
+ para Mega Froslass de 11/1 às 17h até 24/1 às 17h\, horário de Brasí
+ lia: mais poder em Esfera Climática+ e mais PC no Super Nível Máximo\n
+ • Os bônus não valem na Liga de Batalha GO\n\nBônus:\n• Até 6 Pas
+ ses de Reide grátis girando Ginásios\n• Limite de Reides à Distânci
+ a sobe para 20\, das 21h de 8/1 à 1h de 10/1\, horário de Brasília\n\n
+ Pesquisa temporária:\n• Rende passe de batalha premium e encontro com 
+ Houndoom\n\nIngresso opcional (US$ 4\,99):\n• Até 14 Passes de Reide e
+ m Ginásios\n• Maior chance de Doce Raro GG em Reides\n• 5.000 PE e 5
+ .000 de Poeira Estelar extras nas Super Megarreides\n• À venda até as
+  17h do dia 9/1\n\nVer no site: https://calendariosavygo.github.io/#mega-
+ dia-9
+URL:https://calendariosavygo.github.io/#mega-dia-9
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:charcadet@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270116T170000Z
+DTEND:20270116T200000Z
+SUMMARY:Dia Comunitário: Charcadet
+DESCRIPTION:Charcadet aparece muito mais\, com chance de Brilhante e de Fu
+ ndo Especial.\n\nAtaques em destaque:\n• Evolua durante o evento ou at
+ é as 21h\n• Armarouge com Canhão de Armadura: 90 em Batalhas de Trein
+ ador\, 160 em Ginásios e Reides\n• Ceruledge com Lâmina Cruel: 60 em 
+ Batalhas de Treinador\, 75 em Ginásios e Reides\n\nEvolução facilitada
+  até as 21h:\n• Armarouge: derrote 3 Pokémon Psíquicos com Charcadet
+  como companheiro\n• Ceruledge: derrote 3 Pokémon Fantasmas com Charca
+ det como companheiro\n\nBônus:\n• 3× Poeira Estelar e 2× doces por c
+ aptura\n• 2× chance de Doce GG a partir do nível 31\n• Incenso dura
+  3 horas (não vale o Diário)\n• Módulo Atrair de 1 hora\, das 14h à
+ s 21h\n• 1 troca especial extra e trocas com 50% menos Poeira\, até as
+  21h\n\nPesquisa especial opcional (US$ 1\,99):\n• 3 Charcadet com Fund
+ o Especial\, passe de batalha premium\, Doce Raro GG e mais\n\nVer no sit
+ e: https://calendariosavygo.github.io/#charcadet
+URL:https://calendariosavygo.github.io/#charcadet
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:fui-pescar@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270119T130000Z
+DTEND:20270125T230000Z
+SUMMARY:Fui Pescar
+DESCRIPTION:Evento confirmado na atualização de janeiro. Os detalhes ain
+ da não saíram e o horário é provisório.\n\nVer no site: https://cale
+ ndariosavygo.github.io/#fui-pescar
+URL:https://calendariosavygo.github.io/#fui-pescar
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:max-dia-23@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270123T170000Z
+DTEND:20270123T200000Z
+SUMMARY:Dia de Batalhas Max
+DESCRIPTION:Data oficial confirmada. O Pokémon em destaque ainda não foi
+  divulgado.\n\nVer no site: https://calendariosavygo.github.io/#max-dia-2
+ 3
+URL:https://calendariosavygo.github.io/#max-dia-23
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:mega-dia-30@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270130T170000Z
+DTEND:20270130T200000Z
+SUMMARY:Dia de Super Megarreides
+DESCRIPTION:Data oficial confirmada. Pokémon e bônus ainda não foram di
+ vulgados.\n\nVer no site: https://calendariosavygo.github.io/#mega-dia-30
+URL:https://calendariosavygo.github.io/#mega-dia-30
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:hora-reide-2026-12-23@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261223T210000Z
+DTEND:20261223T220000Z
+SUMMARY:Hora de Reides: Lugia
+DESCRIPTION:Uma hora com muito mais Reides nos Ginásios.\n\nDica:\n• Co
+ mbine o ponto de encontro com o grupo antes das 18h\n\nVer no site: https
+ ://calendariosavygo.github.io/#hora-reide-2026-12-23
+URL:https://calendariosavygo.github.io/#hora-reide-2026-12-23
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:hora-reide-2026-12-30@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261230T210000Z
+DTEND:20261230T220000Z
+SUMMARY:Hora de Reides: Tornadus\, Thundurus e Landorus
+DESCRIPTION:Uma hora com muito mais Reides nos Ginásios.\n\nDica:\n• Co
+ mbine o ponto de encontro com o grupo antes das 18h\n\nVer no site: https
+ ://calendariosavygo.github.io/#hora-reide-2026-12-30
+URL:https://calendariosavygo.github.io/#hora-reide-2026-12-30
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:hora-reide-2027-01-06@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270106T210000Z
+DTEND:20270106T220000Z
+SUMMARY:Hora de Reides: Mega Latios
+DESCRIPTION:Uma hora com muito mais Reides nos Ginásios.\n\nDica:\n• Co
+ mbine o ponto de encontro com o grupo antes das 18h\n\nVer no site: https
+ ://calendariosavygo.github.io/#hora-reide-2027-01-06
+URL:https://calendariosavygo.github.io/#hora-reide-2027-01-06
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:hora-reide-2027-01-13@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270113T210000Z
+DTEND:20270113T220000Z
+SUMMARY:Hora de Reides: Mega Latias
+DESCRIPTION:Uma hora com muito mais Reides nos Ginásios.\n\nDica:\n• Co
+ mbine o ponto de encontro com o grupo antes das 18h\n\nVer no site: https
+ ://calendariosavygo.github.io/#hora-reide-2027-01-13
+URL:https://calendariosavygo.github.io/#hora-reide-2027-01-13
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:hora-reide-2027-01-20@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270120T210000Z
+DTEND:20270120T220000Z
+SUMMARY:Hora de Reides: Raikou\, Entei e Suicune
+DESCRIPTION:Uma hora com muito mais Reides nos Ginásios.\n\nDica:\n• Co
+ mbine o ponto de encontro com o grupo antes das 18h\n\nVer no site: https
+ ://calendariosavygo.github.io/#hora-reide-2027-01-20
+URL:https://calendariosavygo.github.io/#hora-reide-2027-01-20
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:hora-reide-2027-01-27@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270127T210000Z
+DTEND:20270127T220000Z
+SUMMARY:Hora de Reides: Reshiram
+DESCRIPTION:Uma hora com muito mais Reides nos Ginásios.\n\nDica:\n• Co
+ mbine o ponto de encontro com o grupo antes das 18h\n\nVer no site: https
+ ://calendariosavygo.github.io/#hora-reide-2027-01-27
+URL:https://calendariosavygo.github.io/#hora-reide-2027-01-27
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:destaque-2026-12-17@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261217T210000Z
+DTEND:20261217T220000Z
+SUMMARY:Hora em Destaque: Bergmite
+DESCRIPTION:Bônus: 2× PE por evolução.\n\nDetalhes:\n• Bergmite com 
+ mais frequência na natureza\n• 2× PE por evolução\n• Com sorte\, 
+ pode aparecer Brilhante.\n\nVer no site: https://calendariosavygo.github.
+ io/#destaque-2026-12-17
+URL:https://calendariosavygo.github.io/#destaque-2026-12-17
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:destaque-2026-12-24@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261224T210000Z
+DTEND:20261224T220000Z
+SUMMARY:Hora em Destaque: Delibird
+DESCRIPTION:Bônus: 2× PE por captura.\n\nDetalhes:\n• Delibird com mai
+ s frequência na natureza\n• 2× PE por captura\n• Com sorte\, pode a
+ parecer Brilhante.\n\nVer no site: https://calendariosavygo.github.io/#de
+ staque-2026-12-24
+URL:https://calendariosavygo.github.io/#destaque-2026-12-24
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:destaque-2026-12-31@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261231T210000Z
+DTEND:20261231T220000Z
+SUMMARY:Hora em Destaque: Plusle e Minun
+DESCRIPTION:Bônus: 2× doces por captura.\n\nDetalhes:\n• Plusle e Minu
+ n com mais frequência na natureza\n• 2× doces por captura\n• Com so
+ rte\, pode aparecer Brilhante.\n\nVer no site: https://calendariosavygo.g
+ ithub.io/#destaque-2026-12-31
+URL:https://calendariosavygo.github.io/#destaque-2026-12-31
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:destaque-2027-01-07@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270107T210000Z
+DTEND:20270107T220000Z
+SUMMARY:Hora em Destaque: Machop
+DESCRIPTION:Bônus: 2× doces por transferência.\n\nDetalhes:\n• Machop
+  com mais frequência na natureza\n• 2× doces por transferência\n• 
+ Com sorte\, pode aparecer Brilhante.\n\nVer no site: https://calendariosa
+ vygo.github.io/#destaque-2027-01-07
+URL:https://calendariosavygo.github.io/#destaque-2027-01-07
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:destaque-2027-01-14@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270114T210000Z
+DTEND:20270114T220000Z
+SUMMARY:Hora em Destaque: Shroomish
+DESCRIPTION:Bônus: 2× Poeira Estelar por captura.\n\nDetalhes:\n• Shro
+ omish com mais frequência na natureza\n• 2× Poeira Estelar por captur
+ a\n• Com sorte\, pode aparecer Brilhante.\n\nVer no site: https://calen
+ dariosavygo.github.io/#destaque-2027-01-14
+URL:https://calendariosavygo.github.io/#destaque-2027-01-14
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:destaque-2027-01-21@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270121T210000Z
+DTEND:20270121T220000Z
+SUMMARY:Hora em Destaque: Goldeen\, Remoraid e Finneon
+DESCRIPTION:Bônus: 2× PE por evolução.\n\nDetalhes:\n• Goldeen\, Rem
+ oraid e Finneon com mais frequência na natureza\n• 2× PE por evoluç
+ ão\n• Com sorte\, pode aparecer Brilhante.\n\nVer no site: https://cal
+ endariosavygo.github.io/#destaque-2027-01-21
+URL:https://calendariosavygo.github.io/#destaque-2027-01-21
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:destaque-2027-01-28@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270128T210000Z
+DTEND:20270128T220000Z
+SUMMARY:Hora em Destaque: Stunky
+DESCRIPTION:Bônus: 2× PE por captura.\n\nDetalhes:\n• Stunky com mais 
+ frequência na natureza\n• 2× PE por captura\n• Com sorte\, pode apa
+ recer Brilhante.\n\nVer no site: https://calendariosavygo.github.io/#dest
+ aque-2027-01-28
+URL:https://calendariosavygo.github.io/#destaque-2027-01-28
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:max-2026-12-21@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261221T090000Z
+DTEND:20261222T000000Z
+SUMMARY:Segunda Max: Sandshrew de Alola Dinamax
+DESCRIPTION:Mais Pontos de Poder ativos no mapa o dia todo.\n\nDetalhes:\n
+ • Sandshrew de Alola pode continuar em Batalhas Max até 27/12\n• Pon
+ tos de Poder se renovam com mais frequência na segunda\n\nVer no site: h
+ ttps://calendariosavygo.github.io/#max-2026-12-21
+URL:https://calendariosavygo.github.io/#max-2026-12-21
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:max-2026-12-28@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20261228T090000Z
+DTEND:20261229T000000Z
+SUMMARY:Segunda Max: Magikarp Dinamax
+DESCRIPTION:Mais Pontos de Poder ativos no mapa o dia todo.\n\nDetalhes:\n
+ • Magikarp pode continuar em Batalhas Max até 3/1\n• Pontos de Poder
+  se renovam com mais frequência na segunda\n\nVer no site: https://calen
+ dariosavygo.github.io/#max-2026-12-28
+URL:https://calendariosavygo.github.io/#max-2026-12-28
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:max-2027-01-04@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270104T090000Z
+DTEND:20270105T000000Z
+SUMMARY:Segunda Max: Roggenrola Dinamax
+DESCRIPTION:Mais Pontos de Poder ativos no mapa o dia todo.\n\nDetalhes:\n
+ • Roggenrola pode continuar em Batalhas Max até 10/1\n• Pontos de Po
+ der se renovam com mais frequência na segunda\n\nVer no site: https://ca
+ lendariosavygo.github.io/#max-2027-01-04
+URL:https://calendariosavygo.github.io/#max-2027-01-04
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:max-2027-01-11@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270111T090000Z
+DTEND:20270112T000000Z
+SUMMARY:Segunda Max: Slowpoke Dinamax
+DESCRIPTION:Mais Pontos de Poder ativos no mapa o dia todo.\n\nDetalhes:\n
+ • Slowpoke pode continuar em Batalhas Max até 17/1\n• Pontos de Pode
+ r se renovam com mais frequência na segunda\n\nVer no site: https://cale
+ ndariosavygo.github.io/#max-2027-01-11
+URL:https://calendariosavygo.github.io/#max-2027-01-11
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:max-2027-01-18@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270118T090000Z
+DTEND:20270119T000000Z
+SUMMARY:Segunda Max: Mareanie Dinamax
+DESCRIPTION:Mais Pontos de Poder ativos no mapa o dia todo.\n\nDetalhes:\n
+ • Mareanie pode continuar em Batalhas Max até 24/1\n• Pontos de Pode
+ r se renovam com mais frequência na segunda\n\nVer no site: https://cale
+ ndariosavygo.github.io/#max-2027-01-18
+URL:https://calendariosavygo.github.io/#max-2027-01-18
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:max-2027-01-25@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270125T090000Z
+DTEND:20270126T000000Z
+SUMMARY:Segunda Max: Trapinch Dinamax
+DESCRIPTION:Mais Pontos de Poder ativos no mapa o dia todo.\n\nDetalhes:\n
+ • Trapinch pode continuar em Batalhas Max até 31/1\n• Pontos de Pode
+ r se renovam com mais frequência na segunda\n\nVer no site: https://cale
+ ndariosavygo.github.io/#max-2027-01-25
+URL:https://calendariosavygo.github.io/#max-2027-01-25
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:cd-fev@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270206T170000Z
+DTEND:20270206T200000Z
+SUMMARY:Dia Comunitário de fevereiro
+DESCRIPTION:Data oficial confirmada. O Pokémon ainda não foi divulgado.\
+ n\nVer no site: https://calendariosavygo.github.io/#cd-fev
+URL:https://calendariosavygo.github.io/#cd-fev
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:reide-fev@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270213T170000Z
+DTEND:20270213T200000Z
+SUMMARY:Dia de Reides
+DESCRIPTION:Data oficial confirmada. Os detalhes ainda não saíram.\n\nVe
+ r no site: https://calendariosavygo.github.io/#reide-fev
+URL:https://calendariosavygo.github.io/#reide-fev
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tour-presencial@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART;VALUE=DATE:20270219
+DTEND;VALUE=DATE:20270222
+SUMMARY:GO Tour: Alola em Kaohsiung e Los Angeles
+DESCRIPTION:Eventos presenciais\, com ingresso. Horários no fuso de cada 
+ cidade.\n\nOnde:\n• Kaohsiung\, Taiwan\n• Los Angeles\, Estados Unido
+ s\n\nVer no site: https://calendariosavygo.github.io/#tour-presencial
+URL:https://calendariosavygo.github.io/#tour-presencial
+TRANSP:TRANSPARENT
+END:VEVENT
+BEGIN:VEVENT
+UID:tour-global@calendariosavygo.github.io
+DTSTAMP:20261217T000000Z
+DTSTART:20270227T130000Z
+DTEND:20270228T210000Z
+SUMMARY:GO Tour: Alola – Global
+DESCRIPTION:A celebração de Alola para jogar de qualquer lugar\, das 10h
+  às 18h nos dois dias.\n\nPesquisas:\n• Nova pesquisa especial com enc
+ ontro com Tipo Nulo\, a partir de 22/2\, às 10h\n• Pesquisa temporári
+ a: escolha Versão Sol ou Versão Lua\n\nVer no site: https://calendarios
+ avygo.github.io/#tour-global
+URL:https://calendariosavygo.github.io/#tour-global
+TRANSP:TRANSPARENT
+END:VEVENT
+END:VCALENDAR
