@@ -53,7 +53,17 @@ h1 img{position:static!important;width:100%;height:auto}
 .tabs button[data-aves][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ffc400}
 .bird dd{color:light-dark(#8a5a00,#ffd23f)}
 .off{display:none!important}
-.tabs{grid-template-columns:repeat(4,minmax(0,1fr))!important}
+.tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
+#trocas{padding-block:22px 56px}#trocas h2{font-size:30px}#trocas .lh .agd{margin:0;padding:6px 20px}
+#trocas input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:6px 14px}
+#trocas label,#trocas legend{font-weight:800;display:block;margin-bottom:4px}.tsl{margin-top:18px}
+.tf{max-width:420px;margin-top:18px;background:var(--card);border-radius:18px;padding:18px}.tf.wide{max-width:none}.tf button.agd{width:100%}
+.err{color:light-dark(#b3261e,#ff9d94);font-weight:800;margin-top:8px}.err:empty{display:none}
+.t2{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}.tf fieldset{border:0;padding:0;margin:16px 0 0}
+.sug{display:grid;gap:4px;margin-top:6px}.sug button{display:flex;align-items:center;gap:8px;min-height:48px;text-align:left;font-weight:700;background:var(--bg);border-radius:12px;padding:0 10px}.sug img{width:44px;height:44px}
+.tl{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tl li{display:flex;align-items:center;gap:4px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:0 10px 0 2px;font-weight:700;font-size:14.5px}.tl img{width:44px;height:44px}.tl .hit{border-color:#f08a00}
+.tl.ed li{padding-right:0}.tl button{width:44px;height:44px;padding:0;font-size:20px;font-weight:800;color:var(--soft)}.tl button[aria-pressed=true]{color:light-dark(#a86400,#ffd23f)}
+.tc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px}.tc.me{border-color:var(--main)}.tc header{display:flex;justify-content:space-between;align-items:center;gap:12px}.tc h3{font-size:22px;overflow-wrap:anywhere}.tc h3 small{font-size:15px}.tc header p{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:700}.tc .cp{min-height:44px;border-radius:12px;padding:0 14px;font-weight:800;background:var(--bg);flex:none}.tc h4{margin:12px 0 0;font-size:15px}
 #aves{padding-block:22px 56px}
 #aves h2{font-size:30px}
 #aves>p{max-width:68ch;margin-top:6px}
@@ -157,7 +167,7 @@ footer{background:var(--main);color:#fff;padding-block:28px}
 footer .in{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;font-size:15px}
 footer a{color:#fff;font-weight:800}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:26px}.side{position:static}}
-@media(max-width:600px){footer .in{grid-template-columns:minmax(0,1fr)}.next{width:100%;max-width:none}.ev{grid-template-columns:72px minmax(0,1fr);gap:12px}.hi{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(2,minmax(0,1fr))!important}.birds,.how{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.tb{padding:0 12px}.ev .st{grid-column:2;justify-self:start}.tabs button{font-size:15px}dialog:not(#menu){margin:auto 0 0;width:100vw;border-radius:22px 22px 0 0}}
+@media(max-width:600px){footer .in{grid-template-columns:minmax(0,1fr)}.next{width:100%;max-width:none}.ev{grid-template-columns:72px minmax(0,1fr);gap:12px}.hi{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.tabs button{grid-column:span 2}.tabs button[data-aves],.tabs button[data-trocas]{grid-column:span 3}.t2{grid-template-columns:minmax(0,1fr)}.birds,.how{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.tb{padding:0 12px}.ev .st{grid-column:2;justify-self:start}.tabs button{font-size:15px}dialog:not(#menu){margin:auto 0 0;width:100vw;border-radius:22px 22px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -170,11 +180,14 @@ footer a{color:#fff;font-weight:800}
 <div class="cols"><div class="side"><div class="cal" id="cal"></div><div class="agb"><h3>Receba na Google Agenda</h3><a class="agd" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fcalendariosavygo.github.io%2Fprincipais.ics"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16v14H4zM4 10h16M8 3v4M16 3v4M12 12.500v5M9.500 15h5"/></svg>Adicionar os principais</a><a class="agd all" target="_blank" rel="noopener" href="https://calendar.google.com/calendar/render?cid=webcal%3A%2F%2Fcalendariosavygo.github.io%2Fcalendario.ics">Adicionar todos os eventos</a><p class="agn">Principais são os dias especiais, Horas de Reides, Horas em Destaque e Segundas Max. Todos inclui também chefes de reide, passes, pesquisas e ligas. As novidades chegam sozinhas.</p><p class="agn">Use o computador para adicionar. No celular, abra um evento e toque em Adicionar à agenda.</p><p class="agn">No iPhone, assine no Calendário da Apple: <a href="webcal://calendariosavygo.github.io/principais.ics">principais</a> ou <a href="webcal://calendariosavygo.github.io/calendario.ics">todos</a>.</p></div><div class="chips" id="chips" aria-label="Filtrar por tipo"></div></div>
 <section><div class="lh"><h2 id="lt"></h2><button class="link" id="share">Copiar resumo do mês</button><button class="link" id="clear" hidden>Limpar filtro</button></div><div id="list" aria-live="polite"></div></section></div>
 <section id="aves" class="off"></section>
+<section id="trocas" class="off"></section>
 </main>
 <footer><div class="in"><p>Informações conferidas em 17 de dezembro de 2026 no <a href="https://pokemongo.com/pt_BR/news" target="_blank" rel="noopener">site oficial do Pokémon GO</a> (Scopely) e no <a href="https://leekduck.com/events/" target="_blank" rel="noopener">LeekDuck</a>. Os eventos podem mudar sem aviso. CP de 100% calculado com os atributos base publicados pelo PvPoke.</p><p>Página feita por fãs para o grupo, sem fins comerciais e sem vínculo com Scopely, Nintendo ou The Pokémon Company. Pokémon e imagens pertencem a seus donos. Horários no fuso do seu aparelho.</p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 
 <dialog id="menu" aria-label="Menu de eventos"></dialog>
+<script src="pokemon-trocas.js"></script>
+<script src="trocas.js"></script>
 <script>
 {
 const BASE='https://calendariosavygo.github.io/';
@@ -303,8 +316,8 @@ function head(){
 }
 function render(){
   document.body.dataset.m=month;
-  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`;
-  document.body.dataset.v=aves?'aves':'mes';document.querySelector('.bar').classList.toggle('off',aves);$('hi').classList.toggle('off',aves);document.querySelector('.cols').classList.toggle('off',aves);$('aves').classList.toggle('off',!aves);if(aves)drawAves();
+  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&!tr&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`+(window.Trocas?`<button role="tab" data-trocas aria-selected="${tr}">Trocas</button>`:'');
+  document.body.dataset.v=aves?'aves':'mes';document.querySelector('.bar').classList.toggle('off',aves||tr);$('hi').classList.toggle('off',aves||tr);document.querySelector('.cols').classList.toggle('off',aves||tr);$('trocas').classList.toggle('off',!tr);if(tr)Trocas.draw();$('aves').classList.toggle('off',!aves);if(aves)drawAves();
   $('hi').innerHTML=PINS[month].map(([id])=>{const e=byId(id);return`<button data-e="${id}">${im(e.ban||'b-padrao')}<span>${e.t}<small>${when(e)}</small></span></button>`}).join('');
   head();cal();list();
 }
@@ -324,7 +337,7 @@ function show(id){
 }
 const pk=(k,t)=>`<div class="pk">${im(k)}<b>${D[k].n}</b>${(KD[t]||[]).map(x=>`<small>${x[0]} <strong>${cp(k,x[1])}</strong></small>`).join('')}</div>`;
 /* aba das aves de Galar */
-let aves=false;
+let aves=false,tr=false;
 const AV=[['articuno','Articuno de Galar','Psíquico e Voador','Ventania',250,197,207,'azul, como a Articuno comum','#8a6fc4','#3aa0dc'],['zapdos','Zapdos de Galar','Lutador e Voador','Nublado ou Ventania',252,189,207,'amarelo, como o Zapdos comum','#f0703a','#f3c13a'],['moltres','Moltres de Galar','Sombrio e Voador','Neblina ou Ventania',202,231,207,'laranja e amarelo, como o Moltres comum','#d8345f','#f59a2f']];
 const avt=()=>'*Aves de Galar no Incenso de Aventura Diário*\nCP de 100% (nível máximo do encontro)\n\n'+AV.map(x=>{const p={a:x[4],b:x[5],s:x[6]};return`• ${x[1]}: *${cpv(p,30)}* sem clima, *${cpv(p,35)}* com clima (${x[3]})`}).join('\n')+(BASE?'\n\n'+BASE+'#aves-de-galar':'');
 function drawAves(){
@@ -351,21 +364,22 @@ function menu(){
   $('menu').showModal();
 }
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-e],[data-m],[data-d],[data-c],[data-x],[data-aves]');
+  const t=ev.target.closest('[data-e],[data-m],[data-d],[data-c],[data-x],[data-aves],[data-trocas]');
   if(ev.target.tagName==='DIALOG'){ev.target.close();return}
   if(!t||t===document.body)return;const s=t.dataset;
   if('x' in s)t.closest('dialog').close();
-  else if('aves' in s){aves=true;setHash('aves-de-galar');render()}
+  else if('aves' in s){aves=true;tr=false;setHash('aves-de-galar');render()}
+  else if('trocas' in s){tr=true;aves=false;setHash('trocas');render()}
   else if(s.e)show(s.e);
-  else if(s.m){aves=false;month=s.m;day=0;cat='';setHash(slug(month));render()}
+  else if(s.m){aves=tr=false;month=s.m;day=0;cat='';setHash(slug(month));render()}
   else if(s.d){day=day===+s.d?0:+s.d;cal();list();if(innerWidth<861&&day)$('lt').scrollIntoView({block:'center'})}
   else if(s.c){cat=cat===s.c?'':s.c;cal();list()}
 });
-$('dlg').addEventListener('close',()=>setHash(aves?'aves-de-galar':slug(month)));
+$('dlg').addEventListener('close',()=>setHash(aves?'aves-de-galar':tr?'trocas':slug(month)));
 $('clear').onclick=()=>{cat='';day=0;cal();list()};
 $('open').onclick=menu;
 $('share').onclick=x=>{const L=inMonth(month).filter(e=>e.b>=now&&['ev','cd','rd','hr','mx'].includes(e.c)&&(e.short||e.c==='ev'));copy(`*Calendário SavyGO*\n${range(month)}\n\n`+L.map(e=>`• ${when(e)}: *${e.t}*`).join('\n')+(BASE?'\n\nTodos os detalhes: '+BASE+'#'+slug(month):''),x.currentTarget)};
-function route(){const h=location.hash.slice(1);aves=h==='aves-de-galar';const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
+function route(){const h=location.hash.slice(1);aves=h==='aves-de-galar';tr=h==='trocas'&&!!window.Trocas;const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
 addEventListener('hashchange',route);
 route();
 setInterval(()=>{now=new Date();head()},30000);
