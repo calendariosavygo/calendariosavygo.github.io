@@ -1,0 +1,4 @@
+Última conferência: 17/12/2026, 17h20 (Brasília)
+Fontes abertas: site oficial do Pokémon GO (pt_BR/news e notícias de cada evento), LeekDuck (events.json do ScrapedDuck e páginas dos eventos).
+Resultado: nenhuma mudança nos eventos de dezembro/2026 a fevereiro/2027. Datas e horários conferem com a página.
+Sem detalhes divulgados ainda (mantidos como "em breve"): Fui Pescar (19 a 25/1), Dia de Batalhas Max (23/1), Dia de Super Megarreides (30/1), Dia Comunitário de fevereiro (6/2), Dia de Reides (13/2).
