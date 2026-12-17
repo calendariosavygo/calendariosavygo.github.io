@@ -122,9 +122,14 @@ window.Trocas = (() => {
   function fundos(v = '') {
     const { side, k } = pick, w = norm(v.trim()), x = draft[side].find(y => key(y) === k); if (!x) return;
     const opt = (f, t, img) => `<button type="button" data-t="setbg" data-f="${f}"${String(x[2]) === String(f) ? ' aria-pressed="true"' : ''}>${img}<span>${esc(t)}</span></button>`;
-    const grp = (sp, t) => { const l = [...FUN.values()].filter(f => f[2] === sp && (!w || norm(f[1]).includes(w))); return l.length ? `<h5>${t}</h5>` + l.map(f => opt(f[0], f[1], `<img src="img/f/${f[0]}.jpg" alt="" loading="lazy" class="fi">`)).join('') : '' };
+    /* f[4]: números da Pokédex que podem ter o fundo; 0 = sem lista. Fundo de evento com lista é rígido;
+       o de localidade mostra primeiro os confirmados e deixa os outros embaixo, para não bloquear ninguém. */
+    const d = DEX.get(x[0]), ok = f => f[4] && f[4].includes(d), sp = esc(NAME.get(d) || NAME.get(x[0]));
+    const grp = (fl, t) => { const l = [...FUN.values()].filter(f => fl(f) && (!w || norm(f[1]).includes(w))); return l.length ? `<h5>${t}</h5>` + l.map(f => opt(f[0], f[1], `<img src="img/f/${f[0]}.jpg" alt="" loading="lazy" class="fi">`)).join('') : '' };
+    const all = grp(f => f[2] === 1 && ok(f), 'Fundos de evento de ' + sp) + grp(f => f[2] === 0 && ok(f), 'Fundos de localidade confirmados para ' + sp)
+      + grp(f => f[2] === 1 && !f[4], 'Fundos de evento sem lista confirmada') + grp(f => f[2] === 0 && !ok(f), 'Outros fundos de localidade (não confirmados para ' + sp + ')');
     $('fp-' + side).innerHTML = `<div class="fh"><b>Fundo de ${esc(NAME.get(x[0]))}${x[1] ? ' Brilhante' : ''}</b><button type="button" class="link" data-t="bgclose">Fechar</button></div><input type="search" data-fq="1" placeholder="Busque o local ou evento (ex.: Tóquio, GO Fest)" aria-label="Buscar fundo" autocomplete="off" value="${esc(v)}">
-      <div class="sug fl">${w ? '' : opt('n', 'Sem fundo', '<span class="fi none"></span>') + (side === 'want' ? opt('0', 'Qualquer fundo (de localidade ou de evento)', '<span class="fi any"></span>') : '')}${grp(0, 'Fundos de localidade') + grp(1, 'Fundos de evento') || '<p class="agn">Não achei esse fundo.</p>'}</div>`;
+      <div class="sug fl">${w ? '' : opt('n', 'Sem fundo', '<span class="fi none"></span>') + (side === 'want' ? opt('0', 'Qualquer fundo (de localidade ou de evento)', '<span class="fi any"></span>') : '')}${all || '<p class="agn">Não achei esse fundo para esse Pokémon.</p>'}</div>`;
   }
   async function draw() {
     if (!store.ready()) return gate();

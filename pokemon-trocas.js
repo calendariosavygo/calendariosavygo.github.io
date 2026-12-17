@@ -447,6 +447,7 @@ window.PKT=[
 ["Landorus",645],
 ["Lanturn",171],
 ["Lapras",131],
+["Ditto",132],
 ["Larvesta",636],
 ["Larvitar",246],
 ["Latias",380],
