@@ -6,4 +6,4 @@ Sempre que mudar qualquer evento em index.html, rode `node gerar-agenda.js` e fa
 
 Nunca mude o id de um evento que já existe nem o nome desses dois arquivos: as assinaturas dependem deles.
 
-Aba Trocas: trocas.js e pokemon-trocas.js, com dados no Firebase. Não mexa neles na atualização de eventos e não envie esses dois arquivos para a cópia no artifact: lá a aba some sozinha, porque o Firebase não funciona.
+Aba Trocas: trocas.js e pokemon-trocas.js, com dados no Firebase. Única mudança permitida neles na atualização semanal: quando um evento já iniciado estrear um traje que não está em pokemon-trocas.js, acrescente uma linha no fim da lista com o próximo id livre, por exemplo ["Tangela com traje festivo 2026",20999,"img/tangela",0], com a imagem em img/. Nunca mude nem reaproveite ids. Não envie esses dois arquivos para a cópia no artifact: lá a aba some sozinha, porque o Firebase não funciona.

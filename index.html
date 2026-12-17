@@ -51,6 +51,11 @@ h1 img{position:static!important;width:100%;height:auto}
 [data-v=aves] .hero .back{filter:blur(18px) sepia(.75) hue-rotate(-8deg) saturate(1.9)}
 .tabs button[data-aves],.tabs button[data-aves][aria-selected=true]{background:linear-gradient(#ffe066,#ffbf00);border-color:#d99a00;color:#2b1d00}
 .tabs button[data-aves][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ffc400}
+.tabs button[data-trocas],.tabs button[data-trocas][aria-selected=true]{background:linear-gradient(100deg,#6a26d9,#d81b7f);border-color:#ff7cc0;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
+.tabs button[data-trocas] svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.tabs button[data-trocas] em{font:800 13px/1 "Nunito Sans",sans-serif;background:var(--sun);color:#10243a;border-radius:8px;padding:4px 7px}
+.tabs button[data-trocas][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #d81b7f}
+[data-v=trocas]{--main:#6a26d9}
 .bird dd{color:light-dark(#8a5a00,#ffd23f)}
 .off{display:none!important}
 .tabs{grid-template-columns:repeat(5,minmax(0,1fr))!important}
@@ -60,8 +65,8 @@ h1 img{position:static!important;width:100%;height:auto}
 .tf{max-width:420px;margin-top:18px;background:var(--card);border-radius:18px;padding:18px}.tf.wide{max-width:none}.tf button.agd{width:100%}
 .err{color:light-dark(#b3261e,#ff9d94);font-weight:800;margin-top:8px}.err:empty{display:none}
 .t2{display:grid;grid-template-columns:1fr 1fr;gap:14px 24px}.tf fieldset{border:0;padding:0;margin:16px 0 0}
-.sug{display:grid;gap:4px;margin-top:6px}.sug button{display:flex;align-items:center;gap:8px;min-height:48px;text-align:left;font-weight:700;background:var(--bg);border-radius:12px;padding:0 10px}.sug img{width:44px;height:44px}
-.tl{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tl li{display:flex;align-items:center;gap:4px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:0 10px 0 2px;font-weight:700;font-size:14.5px}.tl img{width:44px;height:44px}.tl .hit{border-color:#f08a00}
+.sug{display:grid;gap:4px;margin-top:6px;max-height:330px;overflow:auto;overscroll-behavior:contain}.sug button{display:flex;align-items:center;gap:8px;min-height:48px;text-align:left;font-weight:700;background:var(--bg);border-radius:12px;padding:0 10px}.sug img{width:48px;height:48px;object-fit:contain;flex:none}
+.tl{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.tl li{display:flex;align-items:center;gap:4px;background:var(--bg);border:2px solid var(--line);border-radius:12px;padding:0 10px 0 2px;font-weight:700;font-size:14.5px}.tl img{width:44px;height:44px;object-fit:contain;flex:none}.tl .hit{border-color:#f08a00}
 .tl.ed li{padding-right:0}.tl button{width:44px;height:44px;padding:0;font-size:20px;font-weight:800;color:var(--soft)}.tl button[aria-pressed=true]{color:light-dark(#a86400,#ffd23f)}
 .tc{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:12px}.tc.me{border-color:var(--main)}.tc header{display:flex;justify-content:space-between;align-items:center;gap:12px}.tc h3{font-size:22px;overflow-wrap:anywhere}.tc h3 small{font-size:15px}.tc header p{font-variant-numeric:tabular-nums;color:var(--soft);font-weight:700}.tc .cp{min-height:44px;border-radius:12px;padding:0 14px;font-weight:800;background:var(--bg);flex:none}.tc h4{margin:12px 0 0;font-size:15px}
 #aves{padding-block:22px 56px}
@@ -316,8 +321,8 @@ function head(){
 }
 function render(){
   document.body.dataset.m=month;
-  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&!tr&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`+(window.Trocas?`<button role="tab" data-trocas aria-selected="${tr}">Trocas</button>`:'');
-  document.body.dataset.v=aves?'aves':'mes';document.querySelector('.bar').classList.toggle('off',aves||tr);$('hi').classList.toggle('off',aves||tr);document.querySelector('.cols').classList.toggle('off',aves||tr);$('trocas').classList.toggle('off',!tr);if(tr)Trocas.draw();$('aves').classList.toggle('off',!aves);if(aves)drawAves();
+  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&!tr&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`+(window.Trocas?`<button role="tab" data-trocas aria-selected="${tr}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>Trocas<em>Novo</em></button>`:'');
+  document.body.dataset.v=aves?'aves':tr?'trocas':'mes';document.querySelector('.bar').classList.toggle('off',aves||tr);$('hi').classList.toggle('off',aves||tr);document.querySelector('.cols').classList.toggle('off',aves||tr);$('trocas').classList.toggle('off',!tr);if(tr)Trocas.draw();$('aves').classList.toggle('off',!aves);if(aves)drawAves();
   $('hi').innerHTML=PINS[month].map(([id])=>{const e=byId(id);return`<button data-e="${id}">${im(e.ban||'b-padrao')}<span>${e.t}<small>${when(e)}</small></span></button>`}).join('');
   head();cal();list();
 }

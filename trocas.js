@@ -5,8 +5,9 @@ window.Trocas = (() => {
   const $ = i => document.getElementById(i), MAX = 40;
   const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
-  const PK = window.PKT || [], NAME = new Map(PK.map(([n, i]) => [i, n]));
-  const spr = ([i, s]) => `https://raw.githubusercontent.com/PokeAPI/sprites/master/sprites/pokemon/${s ? 'shiny/' : ''}${i}.png`;
+  const PK = window.PKT || [], NAME = new Map(PK.map(([n, i]) => [i, n])), PIC = new Map(PK.filter(x => x[2]).map(x => [x[1], x]));
+  /* trajes e formas usam os ícones do jogo; os outros, os do PokeAPI */
+  const spr = ([i, s]) => { const p = PIC.get(i); return p && p[2].startsWith('img/') ? p[2] + '.png' : `img/t/${i}${s && (!p || p[3]) ? 's' : ''}.png` };
   const label = ([i, s]) => NAME.get(i) + (s ? ' Brilhante' : '');
   const key = x => x[0] + (x[1] ? 's' : '');
 
@@ -88,7 +89,7 @@ window.Trocas = (() => {
   function form() {
     const side = (k, t) => `<fieldset><legend>${t}</legend><input type="search" data-add="${k}" placeholder="Digite o nome do Pokémon" aria-label="${t}: buscar Pokémon" autocomplete="off"><div class="sug" id="s-${k}"></div><ul class="tl ed" id="l-${k}"></ul></fieldset>`;
     $('tform').innerHTML = `<form class="tf wide" data-f="save"><div class="t2"><p><label for="tn">Seu nick no jogo</label><input id="tn" maxlength="20" required value="${esc(draft.nick)}"></p><p><label for="tk">Código de treinador</label><input id="tk" inputmode="numeric" maxlength="16" placeholder="0000 0000 0000" required ${mine ? 'readonly' : ''} value="${draft.code.replace(/(\d{4})(?=\d)/g, '$1 ')}"></p></div>${mine ? '' : `<p style="margin-top:14px"><label for="tpin">Crie um PIN de 4 a 8 números</label><input id="tpin" inputmode="numeric" maxlength="8" autocomplete="off" required></p><p class="agn">Guarde o PIN. Com ele você edita sua lista em outro aparelho. Não use o do banco nem o do celular.</p>`}
-    <div class="t2">${side('have', 'Tenho para trocar')}${side('want', 'Estou procurando')}</div><p class="agn">Toque na estrela para marcar como Brilhante. Míticos ficam de fora porque quase nenhum pode ser trocado no jogo.</p><p class="err" id="terr" role="alert"></p>
+    <div class="t2">${side('have', 'Tenho para trocar')}${side('want', 'Estou procurando')}</div><p class="agn">Busque também por traje: Pikachu chapéu, Eevee flores, natalino. Toque na estrela para marcar como Brilhante. Míticos ficam de fora porque quase nenhum pode ser trocado no jogo.</p><p class="err" id="terr" role="alert"></p>
     <div class="act"><button class="wa">Salvar</button><button type="button" class="cp" data-t="cancel">Cancelar</button></div>${mine ? '<button type="button" class="link" data-t="remove">Apagar meu cadastro</button>' : ''}</form>`;
     chips();
   }
@@ -99,8 +100,8 @@ window.Trocas = (() => {
   const chips = () => ['have', 'want'].forEach(k => $('l-' + k).innerHTML = draft[k].map(x => chip(x, 1)).join(''));
   function suggest(k, v) {
     const w = norm(v.trim());
-    $('s-' + k).innerHTML = w.length < 2 ? '' : PK.filter(([n]) => norm(n).includes(w)).sort((a, b) => norm(b[0]).startsWith(w) - norm(a[0]).startsWith(w)).slice(0, 6)
-      .map(([n, i]) => `<button type="button" data-t="add" data-k="${k}" data-i="${i}"><img src="${spr([i, 0])}" alt="">${esc(n)}</button>`).join('') || '<p class="agn">Não achei. Confira o nome.</p>';
+    $('s-' + k).innerHTML = w.length < 2 ? '' : PK.filter(([n]) => { const m = norm(n); return w.split(/\s+/).every(y => m.includes(y)) }).sort((a, b) => norm(b[0]).startsWith(w) - norm(a[0]).startsWith(w) || !!a[2] - !!b[2]).slice(0, 120)
+      .map(([n, i]) => `<button type="button" data-t="add" data-k="${k}" data-i="${i}"><img src="${spr([i, 0])}" alt="" loading="lazy">${esc(n)}</button>`).join('') || '<p class="agn">Não achei. Confira o nome.</p>';
   }
   async function draw() {
     if (!store.ready()) return gate();
