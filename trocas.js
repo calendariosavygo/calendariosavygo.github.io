@@ -72,7 +72,11 @@ window.Trocas = (() => {
     uid: p.uid, nick: String(p.nick || '').slice(0, 20), code: String(p.code || '').replace(/\D/g, '').slice(0, 12),
     ...Object.fromEntries(['have', 'want'].map(k => [k, (p[k] || []).filter(x => NAME.has(x[0]) && (x[2] == null || x[2] === 0 || FUN.has(x[2]))).slice(0, MAX)]))
   });
-  const load = async () => { all = (await store.list()).map(clean); mine = all.find(p => p.uid === store.me) || null };
+  const load = async () => {
+    all = (await store.list()).map(clean); mine = all.find(p => p.uid === store.me) || null;
+    if (store.me && !DX) try { const m = await store.dexGet(); DX = Object.fromEntries(MOD.map(([k]) => [k, unb(m[k])])) } catch (e) { }
+    selo();
+  };
 
   const pic = x => `<img src="${spr(x)}" alt="" loading="lazy"${x[2] ? ` class="bgi" style="background-image:url(img/f/${x[2]}.jpg)"` : x[2] === 0 ? ' class="bgi any"' : ''}>`;
   const chip = (x, ed, hit) => `<li class="${hit ? 'hit' : ''}">${pic(x)}<span>${esc(label(x))}</span>${ed ? `<button type="button" data-t="bg" data-k="${key(x)}" aria-pressed="${x[2] != null}" aria-label="Fundo de ${esc(NAME.get(x[0]))}">📍</button><button type="button" data-t="shiny" data-k="${key(x)}" aria-pressed="${!!x[1]}" aria-label="${esc(NAME.get(x[0]))} Brilhante">★</button><button type="button" data-t="del" data-k="${key(x)}" aria-label="Tirar ${esc(label(x))}">×</button>` : ''}</li>`;
@@ -94,6 +98,20 @@ window.Trocas = (() => {
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
   const tem = (u, b) => u[b >> 3] >> (b & 7) & 1;
   let view = 'mural', DX = null, dm = 'n', dq = '', dg = 0, dshow = 'todos', dtimer = 0, dsujo = false;
+  /* troca x Living Dex: quem tem para troca um Pokémon que falta na minha dex (normal ou brilhante).
+     A comparação é feita aqui no aparelho: ninguém vê a dex dos outros. */
+  const PIDX = new Map(PD.filter(r => r[5] !== 'r').map(r => [r[1], r]));
+  const pfalta = p => !DX ? [] : p.have.filter(x => { const r = PIDX.get(x[0]); return r && !tem(DX[x[1] ? 's' : 'n'], r[0]) });
+  const ofertas = () => !DX || !store.me ? [] : all.filter(p => p.code !== store.me).map(p => ({ p, l: pfalta(p) })).filter(o => o.l.length);
+  function selo() {
+    const n = ofertas().length; if (window.Trocas) window.Trocas.alerta = n;
+    document.querySelectorAll('.tabs [data-ld] .bdg').forEach(b => b.remove());
+    const b = document.querySelector('.tabs [data-ld]'); if (b && n) b.insertAdjacentHTML('beforeend', `<b class="bdg" title="${n} ${n > 1 ? 'pessoas têm' : 'pessoa tem'} Pokémon para a sua dex">${n}</b>`);
+  }
+  function dof() {
+    const el = $('dxof'); if (!el) return; const o = ofertas();
+    el.innerHTML = o.length ? `<div class="dxtroca"><h3>Tem Pokémon que falta na sua dex nas trocas do grupo</h3><ul>${o.map(({ p, l }) => `<li><span><b>${esc(p.nick)}</b> tem ${l.map(x => esc(label(x))).join(', ')}</span><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></li>`).join('')}</ul></div>` : '';
+  }
   function vbar() {
     return `<div class="tmodo" role="tablist"><button role="tab" data-trocas aria-selected="${view === 'mural'}">Mural de trocas</button><button role="tab" data-ld aria-selected="${view === 'dex'}">Minha Living Dex</button></div>`;
   }
@@ -114,13 +132,14 @@ window.Trocas = (() => {
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
       <select id="dxs" aria-label="Mostrar"><option value="todos">Todos</option><option value="falta"${dshow === 'falta' ? ' selected' : ''}>Só os que faltam</option><option value="tem"${dshow === 'tem' ? ' selected' : ''}>Só os que tenho</option></select></div>
-      <p class="agn">Toque nos Pokémon para marcar ou desmarcar, um atrás do outro. Para marcar vários de uma vez, digite os números ou nomes separados por vírgula (ex.: 1, 4, 7, 25) ou uma faixa (ex.: 1-151) e use o botão Marcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div class="dxacts" id="dxacts"></div><div class="dxg" id="dxgrid"></div>`;
+      <p class="agn">Toque nos Pokémon para marcar ou desmarcar, um atrás do outro. Para marcar vários de uma vez, digite os números ou nomes separados por vírgula (ex.: 1, 4, 7, 25) ou uma faixa (ex.: 1-151) e use o botão Marcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div id="dxof"></div><div class="dxacts" id="dxacts"></div><div class="dxg" id="dxgrid"></div>`;
     $('dxq').oninput = e => { dq = e.target.value; dgrid() };
     $('dxg').onchange = e => { dg = +e.target.value; dgrid() };
     $('dxs').onchange = e => { dshow = e.target.value; dgrid() };
-    dgrid();
+    dgrid(); dof(); selo();
   }
   function dcount() {
+    queueMicrotask(() => { dof(); selo() });
     const u = DX[dm], c = f => { const l = PD.filter(f); return [l.filter(r => tem(u, r[0])).length, l.length] };
     if (dm === 'r') { const n = PDR.filter(r => tem(u, r[0])).length; $('dxcnt').innerHTML = `<b>${n}</b> de ${PDR.length} regionais e variações`; $('dxpb').style.width = (n / PDR.length * 100).toFixed(1) + '%'; return }
     const [oks, ns] = c(r => typeof r[1] === 'number' && r[1] <= 1025), [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string' && r[5] !== 'r'), sp = { length: ns };
@@ -170,13 +189,14 @@ window.Trocas = (() => {
     const rows = all.map(p => {
       const me = mine && p.uid === mine.uid;
       const give = mine && !me ? p.have.filter(x => mine.want.some(y => fits(y, x))) : [], take = mine && !me ? p.want.filter(x => mine.have.some(y => fits(x, y))) : [];
-      return { p, me, give, take, n: me ? 9 : give.length && take.length ? 3 : give.length ? 2 : take.length ? 1 : 0 };
+      const dx = me ? [] : pfalta(p);
+      return { p, me, give, take, dx, n: (me ? 9 : give.length && take.length ? 3 : give.length ? 2 : take.length ? 1 : 0) + (dx.length ? .5 : 0) };
     }).filter(({ p }) => !w || !n && norm(p.nick).includes(w) || [...p.have, ...p.want].some(hit)).sort((a, b) => b.n - a.n);
     const names = l => l.map(x => esc(label(x))).join(', ');
     const list = (t, l, hits) => `<h4>${t}</h4>${l.length ? `<ul class="tl">${l.map(x => chip(x, 0, hits.includes(x) || hit(x))).join('')}</ul>` : '<p class="agn">Nada na lista.</p>'}`;
-    $('twall').innerHTML = rows.map(({ p, me, give, take }) => `<article class="tc${me ? ' me' : ''}">
+    $('twall').innerHTML = rows.map(({ p, me, give, take, dx }) => `<article class="tc${me ? ' me' : ''}">
       <header><div><h3>${esc(p.nick)}${me ? ' <small>(você)</small>' : ''}</h3><p>${p.code.replace(/(\d{4})(?=\d)/g, '$1 ')}</p></div><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></header>
-      ${give.length && take.length ? `<p class="note">Combina com você! Tem ${names(give)} e procura ${names(take)}.</p>` : give.length ? `<p class="note">Tem o que você procura: ${names(give)}.</p>` : take.length ? `<p class="note">Procura o que você tem: ${names(take)}.</p>` : ''}
+      ${give.length && take.length ? `<p class="note">Combina com você! Tem ${names(give)} e procura ${names(take)}.</p>` : give.length ? `<p class="note">Tem o que você procura: ${names(give)}.</p>` : take.length ? `<p class="note">Procura o que você tem: ${names(take)}.</p>` : ''}${dx.length ? `<p class="note dexn">Tem para a sua Living Dex: ${names(dx)}.</p>` : ''}
       <div class="t2"><div>${list('Tem para trocar', p.have, give)}</div><div>${list('Procura', p.want, take)}</div></div></article>`).join('')
       || `<p class="note">${w ? 'Ninguém tem nem procura isso ainda.' : 'Ninguém se cadastrou ainda. Crie a primeira lista!'}</p>`;
   }
@@ -304,5 +324,7 @@ window.Trocas = (() => {
     else if (t === 'copy') { try { await navigator.clipboard.writeText(code); b.textContent = 'Copiado!' } catch (x) { b.textContent = 'Não deu' } setTimeout(() => b.textContent = 'Copiar código', 1800) }
     else if (t === 'remove' && confirm('Apagar seu cadastro das Trocas?')) { try { await store.remove(); DX = null; draft = null; $('tform').innerHTML = ''; await load(); page() } catch (x) { $('terr').textContent = 'Não deu para apagar. Tente de novo.' } }
   });
+  /* ao abrir o site, já confere se tem troca para a dex (para o aviso no botão Living Dex) */
+  if (store.ready() && store.me) setTimeout(() => load().catch(() => { }), 1200);
   return { draw };
 })();
