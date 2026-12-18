@@ -200,6 +200,7 @@ window.Trocas = (() => {
     const l = dvis = linhas().filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (!bq || bq(r)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
     const falta = l.filter(r => !tem(u, r[0])).length, md = MOD.find(m => m[0] === dm)[1];
     $('dxacts').innerHTML = (bq || g) && l.length ? `<button type="button" class="wa" data-t="dxall" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === l.length ? 'os' : 'os que faltam dos'} ${l.length} em ${md}</button>${l.length - falta ? `<button type="button" class="cp" data-t="dxall" data-v="0">Desmarcar ${l.length - falta}</button>` : ''}` : '';
+    $('dxgrid').dataset.mod = dm;
     $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr([r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
     dcount();
   }
