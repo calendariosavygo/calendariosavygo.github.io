@@ -30,6 +30,8 @@ const GL = [[/Spotlight Hour/gi, 'Hora do Holofote'], [/Hora em destaque/gi, 'Ho
 GL.push([/academias?/gi, m => m.length > 8 ? 'ginásios' : 'ginásio'], [/\b(d?)os reides\b/g, '$1as reides'], [/\b(n?)os reides\b/g, '$1as reides'], [/\bdo reide\b/g, 'da reide']);
 const PRE = [[/Super Mega Raid Day/g, 'Dia de Super Mega Reides'], [/Raid Day/g, 'Dia de Reides'], [/Raid Pass(es)?/g, 'Passes de Reide'],
   [/Lucky Trades?/g, 'Trocas da Sorte'], [/Spotlight Hour/g, 'Hora do Holofote'], [/Raid Hour/g, 'Hora da Reide'], [/Community Day/g, 'Dia Comunitário']];
+GL.push([/\bbrilhantes? ([A-ZÀ-Ú][\w-]+)/g, '$1 brilhante'], [/\bDynamax\b/g, 'Dinamax']);
+const corta = s => s.length < 250 ? s : s.slice(0, 250).replace(/\s+\S*$/, '') + '…';
 const glos = s => GL.reduce((a, [r, v]) => a.replace(r, v), s);
 
 const FORA = /Pokémon Sleep|TCG|Pokémon Champions|Niantic Spatial|Story|Monopoly|Pokopia|Pokémon Legends/i;
@@ -69,7 +71,7 @@ async function noticias() {
     const lim = Date.now() - dias * 864e5, mapa = new Map((antigos || []).filter(n => n.pt && Date.parse(n.data) > lim).map(n => [n.link, n]));
     for (const i of novos) {
       if (mapa.has(i.l) || Date.parse(i.d) < lim) continue;
-      mapa.set(i.l, { titulo: await traduz(i.t), resumo: await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, '…')), link: i.l, pt: pt(i.l), data: i.d, fonte: i.f });
+      mapa.set(i.l, { titulo: await traduz(i.t), resumo: corta(await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, ''))), link: i.l, pt: pt(i.l), data: i.d, fonte: i.f });
     }
     return [...mapa.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, max);
   };
@@ -77,7 +79,7 @@ async function noticias() {
 }
 const PAL = { HALLOWEEN: 'Halloween', ANNIVERSARY: 'aniversário', GIGANTAMAX: 'Gigantamax', METEOR: 'meteoro', BLUE: 'azul', GREEN: 'verde', RED: 'vermelho',
   INDIGO: 'anil', ORANGE: 'laranja', VIOLET: 'violeta', YELLOW: 'amarelo', HOLIDAY: 'festivo', WINTER: 'inverno', SUMMER: 'verão', SPRING: 'primavera', FALL: 'outono',
-  NEW: 'novo', YEAR: 'ano', COSTUME: 'traje', SHADOW: 'sombroso', THAILAND: 'Tailândia', JAPAN: 'Japão', KOREA: 'Coreia', BRAZIL: 'Brasil', DYNAMAX: 'Dynamax', FEMALE: 'fêmea', MALE: 'macho' };
+  NEW: 'novo', YEAR: 'ano', SHADOW: 'sombroso', THAILAND: 'Tailândia', JAPAN: 'Japão', KOREA: 'Coreia', BRAZIL: 'Brasil', DYNAMAX: 'Dinamax', WILDAREA: 'Área Selvagem', GOGGLES: 'óculos', MEGA: 'Mega', COSTUME: 'traje', FEMALE: 'fêmea', MALE: 'macho' };
 const nomeForma = f => f.split('_').filter((w, i) => w && !/^\d{1,2}$/.test(w) && !(i === 0 && w.length === 1))
   .map(w => PAL[w] || w.toLowerCase()).join(' ');
 
