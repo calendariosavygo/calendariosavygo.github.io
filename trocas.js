@@ -59,7 +59,11 @@ window.Trocas = (() => {
         await fs.setDoc(ref('trocas', p.code), { nick: p.nick, have: p.have.map(key), want: p.want.map(key), at: fs.serverTimestamp() });
         set('eu', p.code);
       },
-      remove: async () => { await open(); const c = get('eu'); await fs.deleteDoc(ref('trocas', c)); await fs.deleteDoc(ref('donos', c)); set('eu', '') }
+      remove: async () => { await open(); const c = get('eu'); await fs.deleteDoc(ref('trocas', c)); await fs.deleteDoc(ref('dex', c)); await fs.deleteDoc(ref('donos', c)); set('eu', '') },
+      /* Living Dex: grupos/{g}/dex/{código} = { m: { modalidade: bits em base64url }, at }; só o dono lê e grava */
+      perfil: async (code, pin) => { await open(); await own(code, pin); set('eu', code) },
+      dexGet: async () => { await open(); const s = await fs.getDoc(ref('dex', get('eu'))); return s.exists() ? s.data().m || {} : {} },
+      dexSave: async m => { await open(); await fs.setDoc(ref('dex', get('eu')), { m, at: fs.serverTimestamp() }) }
     };
   })();
 
@@ -77,8 +81,62 @@ window.Trocas = (() => {
     $('trocas').innerHTML = `<h2>Trocas</h2><p>Veja quem do grupo quer trocar Pokémon e coloque a sua lista.</p>
     <form class="tf" data-f="gate"><label for="tp">Senha do grupo</label><input id="tp" type="text" autocomplete="off" autocapitalize="none" required><p class="err" role="alert">${msg}</p><button class="agd">Entrar</button><p class="agn">A senha está no grupo do WhatsApp. Você só digita uma vez neste aparelho.</p></form>`;
   }
+  /* ---------- Living Dex (individual, dentro do perfil) ---------- */
+  const PD = window.PKD || [], NB = PD.reduce((a, r) => Math.max(a, r[0] + 1), 0);
+  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['h', '100%'], ['b', 'Brilhante 100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS']];
+  const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
+  const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
+  const tem = (u, b) => u[b >> 3] >> (b & 7) & 1;
+  let view = 'mural', DX = null, dm = 'n', dq = '', dg = 0, dshow = 'todos', dtimer = 0, dsujo = false;
+  function vbar() {
+    return `<div class="tmodo" role="tablist"><button role="tab" data-t="vmural" aria-selected="${view === 'mural'}">Mural de trocas</button><button role="tab" data-t="vdex" aria-selected="${view === 'dex'}">Minha Living Dex</button></div>`;
+  }
+  async function dexPage() {
+    if (!store.me) {
+      $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p>Marque os Pokémon que você já tem: normal, brilhante, 100%, sombroso e outras modalidades. Só você vê a sua.</p>
+      <form class="tf" data-f="perfil"><label for="dk">Código de treinador</label><input id="dk" inputmode="numeric" maxlength="16" placeholder="0000 0000 0000" required><label for="dp" style="margin-top:12px">PIN de 4 a 8 números</label><input id="dp" inputmode="numeric" maxlength="8" autocomplete="off" required><p class="err" id="terr" role="alert"></p><div class="act"><button class="wa">Entrar</button></div><p class="agn">Já tem lista nas Trocas? Use o mesmo código e PIN. Primeira vez? O PIN que você digitar agora vira o seu. Guarde ele.</p></form>`;
+      return;
+    }
+    if (!DX) {
+      $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p>Carregando…</p>`;
+      try { const m = await store.dexGet(); DX = Object.fromEntries(MOD.map(([k]) => [k, unb(m[k])])) }
+      catch (e) { $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p class="note">${e.code === 'permission-denied' ? 'Este aparelho perdeu o acesso ao seu perfil. Entre de novo com seu código e PIN.' : 'Não deu para carregar. Tente de novo.'}</p>`; if (e.code === 'permission-denied') store.forget(); return }
+    }
+    $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><span class="dxst" id="dxst" aria-live="polite"></span></div>
+      <div class="dxmod" role="tablist">${MOD.map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === dm}">${t}</button>`).join('')}</div>
+      <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
+      <div class="dxf"><input id="dxq" type="search" placeholder="Nome ou #número" aria-label="Buscar na Living Dex" value="${esc(dq)}" autocomplete="off">
+      <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
+      <select id="dxs" aria-label="Mostrar"><option value="todos">Todos</option><option value="falta"${dshow === 'falta' ? ' selected' : ''}>Só os que faltam</option><option value="tem"${dshow === 'tem' ? ' selected' : ''}>Só os que tenho</option></select></div>
+      <p class="agn">Toque no Pokémon para marcar ou desmarcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div class="dxg" id="dxgrid"></div>`;
+    $('dxq').oninput = e => { dq = e.target.value; dgrid() };
+    $('dxg').onchange = e => { dg = +e.target.value; dgrid() };
+    $('dxs').onchange = e => { dshow = e.target.value; dgrid() };
+    dgrid();
+  }
+  function dcount() {
+    const u = DX[dm], ok = PD.filter(r => tem(u, r[0])).length, sp = PD.filter(r => r[1] <= 1025), oks = sp.filter(r => tem(u, r[0])).length;
+    $('dxcnt').innerHTML = `<b>${oks}</b> de ${sp.length} espécies${PD.length > sp.length ? ` · ${ok - oks} de ${PD.length - sp.length} regionais` : ''}`;
+    $('dxpb').style.width = (oks / sp.length * 100).toFixed(1) + '%';
+  }
+  function dgrid() {
+    const u = DX[dm], w = norm(dq.trim()), n = num(dq), sh = dm === 's' || dm === 'b', g = GEN[dg - 1];
+    const l = PD.filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (n ? r[3] === n : !w || norm(r[2]).includes(w)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
+    $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr([r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
+    dcount();
+  }
+  async function dsalva() {
+    clearTimeout(dtimer); if (!dsujo || !DX) return; dsujo = false;
+    const st = $('dxst'); if (st) st.textContent = 'Salvando…';
+    try { await store.dexSave(Object.fromEntries(MOD.map(([k]) => [k, b64(DX[k])]))); if ($('dxst')) $('dxst').textContent = 'Salvo ✓' }
+    catch (e) { dsujo = true; if ($('dxst')) $('dxst').textContent = e.code === 'permission-denied' ? 'Sem acesso: entre de novo com seu PIN' : 'Não salvou. Tentando de novo…'; if (e.code !== 'permission-denied') dtimer = setTimeout(dsalva, 5000) }
+  }
+  document.addEventListener('visibilitychange', () => { if (document.hidden) dsalva() });
+
   function page() {
-    $('trocas').innerHTML = `<div class="lh"><h2>Trocas</h2><button class="agd" data-t="edit">${mine ? 'Editar minha lista' : 'Criar minha lista'}</button></div>${mine ? '' : '<button class="link" data-t="rec">Já tenho cadastro em outro aparelho</button>'}
+    if (view === 'dex') return dexPage();
+    $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Trocas</h2><button class="agd" data-t="edit">${mine ? 'Editar minha lista' : 'Criar minha lista'}</button></div>${mine ? '' : '<button class="link" data-t="rec">Já tenho cadastro em outro aparelho</button>'}
     <div id="tform"></div>
     <label class="tsl" for="tq">Buscar Pokémon ou treinador</label><input id="tq" type="search" placeholder="Ex.: Lapras" value="${esc(q)}"><div id="twall" aria-live="polite"></div>`;
     $('tq').oninput = e => { q = e.target.value; wall() };
@@ -155,9 +213,18 @@ window.Trocas = (() => {
       try { if (await store.enter($('tp').value)) draw(); else gate('Senha errada. Confira no grupo.') } catch (x) { gate('Não deu para conectar. Tente de novo.') }
       return;
     }
+    if (f === 'perfil') {
+      const c = $('dk').value.replace(/\D/g, ''), p = $('dp').value.trim();
+      if (c.length !== 12) { $('terr').textContent = 'O código de treinador tem 12 números.'; return }
+      if (!/^\d{4,8}$/.test(p)) { $('terr').textContent = 'O PIN tem de 4 a 8 números.'; return }
+      b.disabled = true;
+      try { await store.perfil(c, p); DX = null; await load(); dexPage() }
+      catch (x) { b.disabled = false; $('terr').textContent = x.code === 'permission-denied' ? 'Esse código já tem cadastro com outro PIN.' : 'Não deu para entrar. Tente de novo.' }
+      return;
+    }
     if (f === 'rec') {
       b.disabled = true;
-      try { await store.recover($('rk').value.replace(/\D/g, ''), $('rp').value.trim()); $('tform').innerHTML = ''; await load(); page() }
+      try { await store.recover($('rk').value.replace(/\D/g, ''), $('rp').value.trim()); DX = null; $('tform').innerHTML = ''; await load(); page() }
       catch (x) { b.disabled = false; $('terr').textContent = 'Código ou PIN não confere.' }
       return;
     }
@@ -172,7 +239,15 @@ window.Trocas = (() => {
   root.addEventListener('click', async e => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     const { t, k, i, code } = b.dataset;
-    if (t === 'edit') { draft = JSON.parse(JSON.stringify(mine || { nick: '', code: '', have: [], want: [] })); delete draft.uid; form(); $('tn').focus() }
+    if (t === 'vmural' || t === 'vdex') { await dsalva(); view = t === 'vdex' ? 'dex' : 'mural'; draft = null; page() }
+    else if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
+    else if (t === 'dx') {
+      const n = +b.dataset.b, u = DX[dm]; u[n >> 3] ^= 1 << (n & 7); const on = !!tem(u, n);
+      b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); dcount();
+      if (dshow !== 'todos') b.remove();
+      dsujo = true; clearTimeout(dtimer); dtimer = setTimeout(dsalva, 1500); $('dxst').textContent = '…';
+    }
+    else if (t === 'edit') { draft = JSON.parse(JSON.stringify(mine || { nick: '', code: '', have: [], want: [] })); delete draft.uid; form(); $('tn').focus() }
     else if (t === 'rec') recover();
     else if (t === 'retry') draw();
     else if (t === 'cancel') { draft = null; $('tform').innerHTML = '' }
@@ -198,7 +273,7 @@ window.Trocas = (() => {
       $('fp-' + pick.side).innerHTML = ''; pick = null; chips();
     }
     else if (t === 'copy') { try { await navigator.clipboard.writeText(code); b.textContent = 'Copiado!' } catch (x) { b.textContent = 'Não deu' } setTimeout(() => b.textContent = 'Copiar código', 1800) }
-    else if (t === 'remove' && confirm('Apagar seu cadastro das Trocas?')) { try { await store.remove(); draft = null; $('tform').innerHTML = ''; await load(); page() } catch (x) { $('terr').textContent = 'Não deu para apagar. Tente de novo.' } }
+    else if (t === 'remove' && confirm('Apagar seu cadastro das Trocas?')) { try { await store.remove(); DX = null; draft = null; $('tform').innerHTML = ''; await load(); page() } catch (x) { $('terr').textContent = 'Não deu para apagar. Tente de novo.' } }
   });
   return { draw };
 })();
