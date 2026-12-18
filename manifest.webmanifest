@@ -1,0 +1,19 @@
+﻿{
+ "name": "Calendário SavyGO",
+ "short_name": "SavyGO",
+ "description": "Eventos do Pokémon GO, Trocas e Living Dex do grupo SavyGO.",
+ "lang": "pt-BR",
+ "start_url": "/?app=1",
+ "scope": "/",
+ "display": "standalone",
+ "background_color": "#0a1424",
+ "theme_color": "#6a26d9",
+ "icons": [
+  { "src": "img/app/icone-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable" },
+  { "src": "img/app/icone-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
+ ],
+ "shortcuts": [
+  { "name": "Living Dex", "url": "/#living-dex", "icons": [{ "src": "img/app/icone-192.png", "sizes": "192x192" }] },
+  { "name": "Trocas", "url": "/#trocas", "icons": [{ "src": "img/app/icone-192.png", "sizes": "192x192" }] }
+ ]
+}

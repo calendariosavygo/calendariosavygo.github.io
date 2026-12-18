@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendário SavyGO</title>
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/app/icone-32.png" sizes="32x32"><link rel="apple-touch-icon" href="img/app/icone-180.png"><meta name="theme-color" content="#6a26d9"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SavyGO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="Todos os eventos do Pokémon GO do mês, com datas, horários e bônus.">
 <meta property="og:title" content="Calendário SavyGO">
 <meta property="og:description" content="Todos os eventos do Pokémon GO do mês, com datas, horários e bônus.">
@@ -89,6 +90,9 @@ h1 img{position:static!important;width:100%;height:auto}
 .dx.on{opacity:1;filter:none;border-color:#d81b7f;background:light-dark(#fde8f3,#3a1030)}
 .dx.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#d81b7f;color:#fff;font:900 13px/20px sans-serif}
 .dx.nr{border-style:dashed}.dx.nr span::after{content:" · em breve";opacity:.7;font-weight:600}
+.inst{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--card);border:2px solid #6a26d9;box-shadow:0 10px 30px #0008}
+.inst img{width:52px;height:52px;border-radius:12px;flex:none}.inst p{margin:0;font-size:14px;line-height:1.35;flex:1}.inst b{display:block;font-size:16px}
+.inst .wa{flex:none;min-height:42px;padding:0 16px}.inst .x2{position:absolute;top:2px;right:6px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer;opacity:.7}
 #trocas{padding-block:22px 56px}#trocas h2{font-size:30px}#trocas .lh .agd{margin:0;padding:6px 20px}
 #trocas input{width:100%;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:6px 14px}
 #trocas label,#trocas legend{font-weight:800;display:block;margin-bottom:4px}.tsl{margin-top:18px}
@@ -218,7 +222,7 @@ footer a{color:#fff;font-weight:800}
 <section id="trocas" class="off"></section>
 <section id="vaz" class="off"></section>
 </main>
-<footer><div class="in"><p>Informações conferidas em 17 de dezembro de 2026 no <a href="https://pokemongo.com/pt_BR/news" target="_blank" rel="noopener">site oficial do Pokémon GO</a> (Scopely) e no <a href="https://leekduck.com/events/" target="_blank" rel="noopener">LeekDuck</a>. Os eventos podem mudar sem aviso. CP de 100% calculado com os atributos base publicados pelo PvPoke.</p><p>Página feita por fãs para o grupo, sem fins comerciais e sem vínculo com Scopely, Nintendo ou The Pokémon Company. Pokémon e imagens pertencem a seus donos. Horários no fuso do seu aparelho.</p></div></footer>
+<footer><div class="in"><p>Informações conferidas em 17 de dezembro de 2026 no <a href="https://pokemongo.com/pt_BR/news" target="_blank" rel="noopener">site oficial do Pokémon GO</a> (Scopely) e no <a href="https://leekduck.com/events/" target="_blank" rel="noopener">LeekDuck</a>. Os eventos podem mudar sem aviso. CP de 100% calculado com os atributos base publicados pelo PvPoke.</p><p>Página feita por fãs para o grupo, sem fins comerciais e sem vínculo com Scopely, Nintendo ou The Pokémon Company. Pokémon e imagens pertencem a seus donos. Horários no fuso do seu aparelho.</p><p><a href="#" data-instlink>📲 Instalar o app SavyGO no celular</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 
 <dialog id="menu" aria-label="Menu de eventos"></dialog>
@@ -374,6 +378,28 @@ function show(id){
   if(!D.open)D.showModal();D.scrollTop=0;setHash(id);
 }
 const pk=(k,t)=>`<div class="pk">${im(k)}<b>${D[k].n}</b>${(KD[t]||[]).map(x=>`<small>${x[0]} <strong>${cp(k,x[1])}</strong></small>`).join('')}</div>`;
+/* App no celular: instala pelo navegador (Android) ou mostra o passo a passo (iPhone) */
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+(()=>{
+  const app=matchMedia('(display-mode: standalone)').matches||navigator.standalone,ios=/iphone|ipad|ipod/i.test(navigator.userAgent),cel=/android|iphone|ipad|ipod/i.test(navigator.userAgent);
+  let ev=null;const k='savygo-inst';
+  const fecha=()=>{const b=document.querySelector('.inst');if(b)b.remove()};
+  const mostra=(forca)=>{
+    if(app||document.querySelector('.inst'))return;
+    if(!forca){try{if(localStorage.getItem(k))return}catch(x){}if(!cel||!ev&&!ios)return}
+    const b=document.createElement('div');b.className='inst';b.setAttribute('role','dialog');b.setAttribute('aria-label','Instalar o app');
+    b.innerHTML=`<img src="img/app/icone-192.png" alt=""><p><b>Instale o app SavyGO</b>${ev?'Abra o calendário, as Trocas e a Living Dex direto da tela do celular.':ios?'Toque em <b style="display:inline">Compartilhar</b> (o quadrado com a seta) e depois em <b style="display:inline">Adicionar à Tela de Início</b>.':'No menu do navegador (⋮), toque em <b style="display:inline">Instalar app</b> ou <b style="display:inline">Adicionar à tela inicial</b>.'}</p>${ev?'<button class="wa" data-inst>Instalar</button>':''}<button class="x2" data-instx aria-label="Fechar">×</button>`;
+    document.body.append(b);
+  };
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;setTimeout(()=>mostra(),4000)});
+  addEventListener('appinstalled',fecha);
+  if(ios)setTimeout(()=>mostra(),6000);
+  document.addEventListener('click',async e=>{
+    if(e.target.closest('[data-inst]')&&ev){ev.prompt();await ev.userChoice;ev=null;fecha()}
+    else if(e.target.closest('[data-instx]')){try{localStorage.setItem(k,'1')}catch(x){}fecha()}
+    else if(e.target.closest('[data-instlink]')){e.preventDefault();fecha();mostra(true)}
+  });
+})();
 /* aba de vazamentos: vazamentos.json é gerado pelo GitHub Actions (gerar-vazamentos.js) */
 let VZ=null;
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
