@@ -99,7 +99,7 @@ window.Trocas = (() => {
   /* Só as 1025 espécies: sem fêmeas, formas e variações (escolha guardada no aparelho) */
   const PESP = PDM.filter(r => typeof r[1] === 'number' && r[1] <= 1025);
   let desp = false; try { desp = localStorage.getItem('dex-esp') === '1' } catch (e) { }
-  const base = m => m === 'r' ? PDR : desp ? PESP : VM.has(m) ? PDV : PDM;
+  const base = m => m === 'r' ? (desp ? PESP.filter(r => PR.has(r[3])) : PDR) : desp ? PESP : VM.has(m) ? PDV : PDM;
   const linhas = () => base(dm).filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
   const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS'], ['r', 'Regionais']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
@@ -163,8 +163,8 @@ window.Trocas = (() => {
       try { const m = await store.dexGet(); DX = Object.fromEntries(MOD.map(([k]) => [k, unb(m[k])])) }
       catch (e) { $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p class="note">${e.code === 'permission-denied' ? 'Este aparelho perdeu o acesso ao seu perfil. Entre de novo com seu código e PIN.' : 'Não deu para carregar. Tente de novo.'}</p>`; if (e.code === 'permission-denied') store.forget(); return }
     }
-    $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><span class="dxst" id="dxst" aria-live="polite"></span></div>
-      <div class="dxmod" role="tablist">${MOD.map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === dm}">${t}</button>`).join('')}<button type="button" class="dxesp" id="dxesp" data-t="desp" aria-pressed="${desp}" title="Mostra só uma de cada espécie, sem fêmeas, formas e variações">Só as 1025 espécies</button></div>
+    $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><button type="button" class="dxesp" id="dxesp" data-t="desp" aria-pressed="${desp}" title="Mostra só uma de cada espécie, sem fêmeas, formas e variações">Só as 1025 espécies</button><span class="dxst" id="dxst" aria-live="polite"></span></div>
+      <div class="dxmod" role="tablist">${MOD.map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === dm}">${t}</button>`).join('')}</div>
       <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
@@ -327,7 +327,7 @@ window.Trocas = (() => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     const { t, k, i, code } = b.dataset;
     if (t === 'push') pushOn(b);
-    else if (t === 'desp') { desp = !desp; try { localStorage.setItem('dex-esp', desp ? '1' : '0') } catch (x) { } b.setAttribute('aria-pressed', desp); if (dm === 'r') { dm = 'n'; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x.dataset.k === 'n')) } dgrid() }
+    else if (t === 'desp') { desp = !desp; try { localStorage.setItem('dex-esp', desp ? '1' : '0') } catch (x) { } b.setAttribute('aria-pressed', desp); dgrid() }
     else if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
     else if (t === 'dxall') {
       const v = b.dataset.v === '1', u = DX[dm], l = dvis.filter(r => !!tem(u, r[0]) !== v);
