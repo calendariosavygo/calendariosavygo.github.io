@@ -28,10 +28,10 @@ window.Trocas = (() => {
     const CFG = { apiKey: 'AIzaSyDhVx6WtT-M--oFC86Qlouqr7p-BozvjSM', authDomain: 'calendariosavygo.firebaseapp.com', projectId: 'calendariosavygo', appId: '1:671764548792:web:4668e32ef277ab8551384d' };
     const get = k => { try { return localStorage.getItem('trocas-' + k) || '' } catch (e) { return '' } };
     const set = (k, v) => { try { v ? localStorage.setItem('trocas-' + k, v) : localStorage.removeItem('trocas-' + k) } catch (e) { } };
-    let g = get('grupo'), fs, db, uid, on;
+    let g = get('grupo'), fs, db, uid, on, APP;
     const open = () => on = on || (async () => {
       const [a, b, c] = await Promise.all(['app', 'auth', 'firestore-lite'].map(x => import(V + 'firebase-' + x + '.js')));
-      const app = a.initializeApp(CFG), auth = b.getAuth(app);
+      const app = APP = a.initializeApp(CFG), auth = b.getAuth(app);
       await auth.authStateReady();
       uid = (auth.currentUser || (await b.signInAnonymously(auth)).user).uid; fs = c; db = c.getFirestore(app);
     })().catch(e => { on = null; throw e });
@@ -63,7 +63,10 @@ window.Trocas = (() => {
       /* Living Dex: grupos/{g}/dex/{código} = { m: { modalidade: bits em base64url }, at }; só o dono lê e grava */
       perfil: async (code, pin) => { await open(); await own(code, pin); set('eu', code) },
       dexGet: async () => { await open(); const s = await fs.getDoc(ref('dex', get('eu'))); return s.exists() ? s.data().m || {} : {} },
-      dexSave: async m => { await open(); await fs.setDoc(ref('dex', get('eu')), { m, at: fs.serverTimestamp() }) }
+      dexSave: async m => { await open(); await fs.setDoc(ref('dex', get('eu')), { m, at: fs.serverTimestamp() }) },
+      /* avisos no celular: o token do aparelho fica em push/{código}; só o robô (GitHub Actions) lê */
+      pushSave: async tk => { await open(); await fs.setDoc(ref('push', get('eu')), { t: fs.arrayUnion(tk), at: fs.serverTimestamp() }, { merge: true }) },
+      app: async () => { await open(); return APP }
     };
   })();
 
@@ -112,7 +115,29 @@ window.Trocas = (() => {
     const el = $('dxof'); if (!el) return; const o = ofertas();
     el.innerHTML = o.length ? `<div class="dxtroca"><h3>Tem Pokémon que falta na sua dex nas trocas do grupo</h3><ul>${o.map(({ p, l }) => `<li><span><b>${esc(p.nick)}</b> tem ${l.map(x => esc(label(x))).join(', ')}</span><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></li>`).join('')}</ul></div>` : '';
   }
-  function vbar() {
+  /* avisos no celular (Firebase Cloud Messaging). VAPID = chave pública de "Certificados push da Web" no console. */
+  const VAPID = '';
+  const PUSHV = 'https://www.gstatic.com/firebasejs/12.0.0/firebase-messaging.js';
+  function avisoBox() {
+    const el = $('dxpush'); if (!el) return;
+    const ios = /iphone|ipad|ipod/i.test(navigator.userAgent), app = matchMedia('(display-mode: standalone)').matches || navigator.standalone;
+    if (!VAPID || !('serviceWorker' in navigator)) { el.innerHTML = ''; return }
+    if (ios && !app) { el.innerHTML = '<p class="agn">🔔 Para receber aviso no iPhone quando alguém colocar para troca um Pokémon que falta na sua dex, instale o app (botão Instalar app no banner) e abra por ele.</p>'; return }
+    if (!('Notification' in window)) { el.innerHTML = ''; return }
+    const ok = Notification.permission === 'granted' && localStorage.getItem('savygo-push') === store.me;
+    el.innerHTML = ok ? '<p class="agn">🔔 Avisos ligados neste aparelho.</p>' : Notification.permission === 'denied' ? '<p class="agn">🔕 As notificações estão bloqueadas para o site. Libere nas configurações do navegador para receber avisos.</p>'
+      : '<div class="dxtroca"><h3>🔔 Receber aviso no celular</h3><p class="agn" style="margin:0 0 8px">Quando alguém do grupo colocar para troca um Pokémon que falta na sua dex, chega uma notificação.</p><button type="button" class="wa" data-t="push">Ativar avisos</button></div>';
+  }
+  async function pushOn(b) {
+    b.disabled = true; b.textContent = 'Ativando…';
+    try {
+      if (await Notification.requestPermission() !== 'granted') throw new Error('negado');
+      const m = await import(PUSHV), reg = await navigator.serviceWorker.register('sw.js');
+      if (!(await m.isSupported())) throw new Error('sem suporte');
+      const tk = await m.getToken(m.getMessaging(await store.app()), { vapidKey: VAPID, serviceWorkerRegistration: await navigator.serviceWorker.ready || reg });
+      await store.pushSave(tk); localStorage.setItem('savygo-push', store.me); avisoBox();
+    } catch (e) { b.disabled = false; b.textContent = 'Tentar de novo'; const p = $('dxpush').querySelector('p'); if (p) p.textContent = e.message === 'negado' ? 'Você não permitiu as notificações. Para ativar, libere nas configurações do navegador.' : 'Este aparelho não aceitou os avisos. No iPhone, abra pelo app instalado.' }
+  }  function vbar() {
     return `<div class="tmodo" role="tablist"><button role="tab" data-trocas aria-selected="${view === 'mural'}">Mural de trocas</button><button role="tab" data-ld aria-selected="${view === 'dex'}">Minha Living Dex</button></div>`;
   }
   async function dexPage() {
@@ -132,11 +157,11 @@ window.Trocas = (() => {
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
       <select id="dxs" aria-label="Mostrar"><option value="todos">Todos</option><option value="falta"${dshow === 'falta' ? ' selected' : ''}>Só os que faltam</option><option value="tem"${dshow === 'tem' ? ' selected' : ''}>Só os que tenho</option></select></div>
-      <p class="agn">Toque nos Pokémon para marcar ou desmarcar, um atrás do outro. Para marcar vários de uma vez, digite os números ou nomes separados por vírgula (ex.: 1, 4, 7, 25) ou uma faixa (ex.: 1-151) e use o botão Marcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div id="dxof"></div><div class="dxacts" id="dxacts"></div><div class="dxg" id="dxgrid"></div>`;
+      <p class="agn">Toque nos Pokémon para marcar ou desmarcar, um atrás do outro. Para marcar vários de uma vez, digite os números ou nomes separados por vírgula (ex.: 1, 4, 7, 25) ou uma faixa (ex.: 1-151) e use o botão Marcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div id="dxof"></div><div id="dxpush"></div><div class="dxacts" id="dxacts"></div><div class="dxg" id="dxgrid"></div>`;
     $('dxq').oninput = e => { dq = e.target.value; dgrid() };
     $('dxg').onchange = e => { dg = +e.target.value; dgrid() };
     $('dxs').onchange = e => { dshow = e.target.value; dgrid() };
-    dgrid(); dof(); selo();
+    dgrid(); dof(); selo(); avisoBox();
   }
   function dcount() {
     queueMicrotask(() => { dof(); selo() });
@@ -283,7 +308,8 @@ window.Trocas = (() => {
   root.addEventListener('click', async e => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     const { t, k, i, code } = b.dataset;
-    if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
+    if (t === 'push') pushOn(b);
+    else if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
     else if (t === 'dxall') {
       const v = b.dataset.v === '1', u = DX[dm], l = dvis.filter(r => !!tem(u, r[0]) !== v);
       if (l.length > 30 && !confirm((v ? 'Marcar ' : 'Desmarcar ') + l.length + ' Pokémon?')) return;
