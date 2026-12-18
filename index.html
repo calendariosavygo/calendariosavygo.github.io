@@ -91,7 +91,7 @@ h1 img{position:static!important;width:100%;height:auto}
 .dx.on{opacity:1;filter:none;border-color:#d81b7f;background:light-dark(#fde8f3,#3a1030)}
 .dx.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#d81b7f;color:#fff;font:900 13px/20px sans-serif}
 .dx.nr{border-style:dashed}.dx.nr span::after{content:" · em breve";opacity:.7;font-weight:600}
-.inst{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--card);border:2px solid #6a26d9;box-shadow:0 10px 30px #0008}
+.instb{position:absolute;top:12px;right:12px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid #ffffff66;background:#0a1a3a55;backdrop-filter:blur(4px);color:#fff;font:800 13px "Nunito Sans",sans-serif;opacity:.85;cursor:pointer}.instb:hover{opacity:1}.instb[hidden]{display:none}.instb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--card);border:2px solid #6a26d9;box-shadow:0 10px 30px #0008}
 .inst img{width:52px;height:52px;border-radius:12px;flex:none}.inst p{margin:0;font-size:14px;line-height:1.35;flex:1}.inst b{display:block;font-size:16px}
 .inst .wa{flex:none;min-height:42px;padding:0 16px}.inst .x2{position:absolute;top:2px;right:6px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer;opacity:.7}
 #trocas{padding-block:22px 56px}#trocas h2{font-size:30px}#trocas .lh .agd{margin:0;padding:6px 20px}
@@ -213,7 +213,7 @@ footer a{color:#fff;font-weight:800}
 </head>
 <body data-m="2026-12">
 <div class="top"><div class="in"><strong>Calendário SavyGO</strong><button class="tb y" id="open">Menu</button></div></div>
-<header class="hero"><img class="back" src="img/fundo-inverno.jpg" alt=""><div class="scene"><img class="bg" src="img/fundo-inverno.jpg" alt=""><h1><img src="img/logo.png" alt="Pokémon GO, Calendário SavyGO"></h1></div><div class="cd" id="cd" role="timer" aria-live="off" hidden></div></header><div class="bar" style="color:#fff"><div class="in row"><p id="count"></p><button class="next" id="next"></button></div></div>
+<header class="hero"><img class="back" src="img/fundo-inverno.jpg" alt=""><div class="scene"><img class="bg" src="img/fundo-inverno.jpg" alt=""><h1><img src="img/logo.png" alt="Pokémon GO, Calendário SavyGO"></h1></div><div class="cd" id="cd" role="timer" aria-live="off" hidden></div><button class="instb" data-instlink hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg>Instalar app</button></header><div class="bar" style="color:#fff"><div class="in row"><p id="count"></p><button class="next" id="next"></button></div></div>
 <main class="in">
 <div class="tabs" role="tablist" aria-label="Mês" id="tabs"></div>
 <div class="hi" id="hi"></div>
@@ -229,8 +229,8 @@ footer a{color:#fff;font-weight:800}
 <dialog id="menu" aria-label="Menu de eventos"></dialog>
 <script src="pokemon-trocas.js?v=f9bf3e29"></script>
 <script src="fundos.js?v=8d958e8e"></script>
-<script src="livedex.js?v=56119205"></script>
-<script src="trocas.js?v=4bd48d25"></script>
+<script src="livedex.js?v=806e3809"></script>
+<script src="trocas.js?v=86dbc4a8"></script>
 <script>
 {
 const BASE='https://calendariosavygo.github.io/';
@@ -312,7 +312,7 @@ Object.entries({'2026-12-17':'bergmite','2026-12-24':'delibird','2026-12-31':'pl
 Object.entries({'2026-12-21':'sandshrew-a','2026-12-28':'magikarp','2027-01-04':'roggenrola','2027-01-11':'slowpoke','2027-01-18':'mareanie','2027-01-25':'trapinch'}).forEach(([i,l])=>one('max-'+i,'Batalhas Max','x',l));
 E.forEach(e=>{e.a=new Date(e.s);e.b=new Date(e.e);e.short=e.b-e.a<864e5;const p=P[e.id]||[];e.ban=p[0]||(e.c==='gb'?{G:'b-grande',U:'b-ultra',L:'b-mestra'}[e.d[0]]:'');e.gal=p[1]||[];e.hide=(p[2]||'').split('|');e.face=p[3]==='b'?[]:(p[3]||(e.gal[0]||[])[2]||'').split(' ').filter(Boolean).slice(0,3)});
 E.sort((x,y)=>x.a-y.a||x.b-y.b);
-const $=i=>document.getElementById(i),MS=['2026-12','2027-01','2027-02'],MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],WD=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const $=i=>document.getElementById(i),MS=[0,1,2].map(k=>{const d=new Date();d.setDate(1);d.setMonth(d.getMonth()+k);return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')}),MN=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'],WD=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
 const PINS={'2026-12':[['reides-clones','Clones'],['festas','Festas'],['chingling','Chingling'],['ano-novo','Ano Novo']],'2027-01':[['treecko','Treecko'],['maratona','Maratona'],['charcadet','Charcadet'],['fui-pescar','Fui Pescar']],'2027-02':[['cd-fev','Comunitário'],['reide-fev','Reides'],['tour-presencial','Tour presencial'],['tour-global','Tour Global']]};
 
 const cap=s=>s[0].toUpperCase()+s.slice(1),hm=d=>d.getHours()+'h'+(d.getMinutes()?String(d.getMinutes()).padStart(2,'0'):''),dm=d=>d.getDate()+'/'+(d.getMonth()+1),day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate()),same=(a,b)=>+day0(a)===+day0(b),full=d=>WD[d.getDay()]+', '+d.getDate()+' de '+MN[d.getMonth()];
@@ -392,13 +392,14 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
     b.innerHTML=`<img src="img/app/icone-192.png" alt=""><p><b>Instale o app SavyGO</b>${ev?'Abra o calendário, as Trocas e a Living Dex direto da tela do celular.':ios?'Toque em <b style="display:inline">Compartilhar</b> (o quadrado com a seta) e depois em <b style="display:inline">Adicionar à Tela de Início</b>.':'No menu do navegador (⋮), toque em <b style="display:inline">Instalar app</b> ou <b style="display:inline">Adicionar à tela inicial</b>.'}</p>${ev?'<button class="wa" data-inst>Instalar</button>':''}<button class="x2" data-instx aria-label="Fechar">×</button>`;
     document.body.append(b);
   };
+  const bt=document.querySelector('.instb');if(bt&&!app)bt.hidden=false;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;setTimeout(()=>mostra(),4000)});
-  addEventListener('appinstalled',fecha);
+  addEventListener('appinstalled',()=>{fecha();if(bt)bt.hidden=true});
   if(ios)setTimeout(()=>mostra(),6000);
   document.addEventListener('click',async e=>{
     if(e.target.closest('[data-inst]')&&ev){ev.prompt();await ev.userChoice;ev=null;fecha()}
     else if(e.target.closest('[data-instx]')){try{localStorage.setItem(k,'1')}catch(x){}fecha()}
-    else if(e.target.closest('[data-instlink]')){e.preventDefault();fecha();mostra(true)}
+    else if(e.target.closest('[data-instlink]')){e.preventDefault();if(ev){ev.prompt();await ev.userChoice;ev=null;fecha();return}fecha();mostra(true)}
   });
 })();
 /* aba de vazamentos: vazamentos.json é gerado pelo GitHub Actions (gerar-vazamentos.js) */

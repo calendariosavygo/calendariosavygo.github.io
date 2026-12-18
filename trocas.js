@@ -82,7 +82,8 @@ window.Trocas = (() => {
     <form class="tf" data-f="gate"><label for="tp">Senha do grupo</label><input id="tp" type="text" autocomplete="off" autocapitalize="none" required><p class="err" role="alert">${msg}</p><button class="agd">Entrar</button><p class="agn">A senha está no grupo do WhatsApp. Você só digita uma vez neste aparelho.</p></form>`;
   }
   /* ---------- Living Dex (individual, dentro do perfil) ---------- */
-  const PD = window.PKD || [], NB = PD.reduce((a, r) => Math.max(a, r[0] + 1), 0);
+  /* ordem na tela: número da Pokédex; dentro dele, a espécie, depois regionais e fêmeas (pelo bit) */
+  const PD = (window.PKD || []).slice().sort((a, b) => a[3] - b[3] || a[0] - b[0]), NB = PD.reduce((a, r) => Math.max(a, r[0] + 1), 0);
   const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['h', '100%'], ['b', 'Brilhante 100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -116,8 +117,9 @@ window.Trocas = (() => {
     dgrid();
   }
   function dcount() {
-    const u = DX[dm], ok = PD.filter(r => tem(u, r[0])).length, sp = PD.filter(r => r[1] <= 1025), oks = sp.filter(r => tem(u, r[0])).length;
-    $('dxcnt').innerHTML = `<b>${oks}</b> de ${sp.length} espécies${PD.length > sp.length ? ` · ${ok - oks} de ${PD.length - sp.length} regionais` : ''}`;
+    const u = DX[dm], c = f => { const l = PD.filter(f); return [l.filter(r => tem(u, r[0])).length, l.length] };
+    const [oks, ns] = c(r => typeof r[1] === 'number' && r[1] <= 1025), [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string'), sp = { length: ns };
+    $('dxcnt').innerHTML = `<b>${oks}</b> de ${ns} espécies${nr ? ` · ${okr} de ${nr} regionais` : ''}${nf ? ` · ${okf} de ${nf} fêmeas` : ''}`;
     $('dxpb').style.width = (oks / sp.length * 100).toFixed(1) + '%';
   }
   /* busca: "Pikachu", "#25", ou vários separados por vírgula: "1, 4, 7, mewtwo, 152-160".
