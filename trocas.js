@@ -84,7 +84,11 @@ window.Trocas = (() => {
   /* ---------- Living Dex (individual, dentro do perfil) ---------- */
   /* ordem na tela: número da Pokédex; dentro dele, a espécie, depois regionais e fêmeas (pelo bit) */
   const PD = (window.PKD || []).slice().sort((a, b) => a[3] - b[3] || a[0] - b[0]), NB = PD.reduce((a, r) => Math.max(a, r[0] + 1), 0);
-  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['h', '100%'], ['b', 'Brilhante 100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS']];
+  /* aba Regionais: exclusivos de região; quem tem variação (Vivillon, Flabébé...) aparece pelas variações */
+  const PR = new Set(window.PKR || []), PRV = new Set(PD.filter(r => r[5] === 'r').map(r => r[3]));
+  const PDR = PD.filter(r => r[5] === 'r' || r[1] === r[3] && PR.has(r[3]) && !PRV.has(r[3])), PDM = PD.filter(r => r[5] !== 'r');
+  const linhas = () => dm === 'r' ? PDR : PDM;
+  const MOD = [['n', 'Normal'], ['r', 'Regionais'], ['s', 'Brilhante'], ['h', '100%'], ['b', 'Brilhante 100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
@@ -118,8 +122,9 @@ window.Trocas = (() => {
   }
   function dcount() {
     const u = DX[dm], c = f => { const l = PD.filter(f); return [l.filter(r => tem(u, r[0])).length, l.length] };
-    const [oks, ns] = c(r => typeof r[1] === 'number' && r[1] <= 1025), [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string'), sp = { length: ns };
-    $('dxcnt').innerHTML = `<b>${oks}</b> de ${ns} espécies${nr ? ` · ${okr} de ${nr} regionais` : ''}${nf ? ` · ${okf} de ${nf} fêmeas` : ''}`;
+    if (dm === 'r') { const n = PDR.filter(r => tem(u, r[0])).length; $('dxcnt').innerHTML = `<b>${n}</b> de ${PDR.length} regionais e variações`; $('dxpb').style.width = (n / PDR.length * 100).toFixed(1) + '%'; return }
+    const [oks, ns] = c(r => typeof r[1] === 'number' && r[1] <= 1025), [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string' && r[5] !== 'r'), sp = { length: ns };
+    $('dxcnt').innerHTML = `<b>${oks}</b> de ${ns} espécies${nr ? ` · ${okr} de ${nr} formas regionais` : ''}${nf ? ` · ${okf} de ${nf} fêmeas` : ''}`;
     $('dxpb').style.width = (oks / sp.length * 100).toFixed(1) + '%';
   }
   /* busca: "Pikachu", "#25", ou vários separados por vírgula: "1, 4, 7, mewtwo, 152-160".
@@ -129,8 +134,8 @@ window.Trocas = (() => {
     if (!p.length) return null;
     const lista = p.length > 1 || /\d\s*-\s*#?\d/.test(s);
     const fs = p.map(t => {
-      const f = /^#?(\d{1,4})\s*-\s*#?(\d{1,4})$/.exec(t); if (f) { const a = Math.min(+f[1], +f[2]), b = Math.max(+f[1], +f[2]); return r => r[1] <= 1025 && r[3] >= a && r[3] <= b }
-      const n = num(t); if (n) return lista ? r => r[1] === n : r => r[3] === n;
+      const f = /^#?(\d{1,4})\s*-\s*#?(\d{1,4})$/.exec(t); if (f) { const a = Math.min(+f[1], +f[2]), b = Math.max(+f[1], +f[2]); return r => (typeof r[1] === 'number' ? r[1] <= 1025 : r[5] === 'r') && r[3] >= a && r[3] <= b }
+      const n = num(t); if (n) return lista ? r => r[1] === n || r[5] === 'r' && r[3] === n : r => r[3] === n;
       const w = norm(t); return r => norm(r[2]).includes(w);
     });
     return r => fs.some(f => f(r));
@@ -138,7 +143,7 @@ window.Trocas = (() => {
   let dvis = [];
   function dgrid() {
     const u = DX[dm], bq = dbusca(dq), sh = dm === 's' || dm === 'b', g = GEN[dg - 1];
-    const l = dvis = PD.filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (!bq || bq(r)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
+    const l = dvis = linhas().filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (!bq || bq(r)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
     const falta = l.filter(r => !tem(u, r[0])).length, md = MOD.find(m => m[0] === dm)[1];
     $('dxacts').innerHTML = (bq || g) && l.length ? `<button type="button" class="wa" data-t="dxall" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === l.length ? 'os' : 'os que faltam dos'} ${l.length} em ${md}</button>${l.length - falta ? `<button type="button" class="cp" data-t="dxall" data-v="0">Desmarcar ${l.length - falta}</button>` : ''}` : '';
     $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr([r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
