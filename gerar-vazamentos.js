@@ -33,25 +33,38 @@ const PRE = [[/Super Mega Raid Day/g, 'Dia de Super Mega Reides'], [/Raid Day/g,
 const glos = s => GL.reduce((a, [r, v]) => a.replace(r, v), s);
 
 const FORA = /Pokémon Sleep|TCG|Pokémon Champions|Niantic Spatial|Story|Monopoly|Pokopia|Pokémon Legends/i;
-const VAZ = /datamin|data min|leak|rumou?r|spotted in (the )?code|found in (the )?code|in the game code|apk|teardown|unreleased|coming soon|upcoming|hint|tease/i;
+// Só entra o que é vazamento ou rumor (anúncio oficial fica de fora)
+const VAZ = /datamin|data-min|\bleak|rumou?r|spotted in|found in (the )?(game )?(code|files)|code (reveals|suggests|hints)|files? reveal|unreleased|could be coming|may be coming|might be coming|tease/i;
+const FONTES = [
+  { nome: 'Pokémon GO Hub', url: 'https://pokemongohub.net/feed/', go: () => true },
+  { nome: 'Dexerto', url: 'https://www.dexerto.com/pokemon/feed/', go: i => /Pok[eé]mon Go\b/i.test(i.t) },
+  { nome: 'GamesRadar', url: 'https://www.gamesradar.com/feeds/tag/pokemon-go/', go: i => /Pok[eé]mon Go\b/i.test(i.t + i.r) },
+  { nome: 'TheGamer', url: 'https://www.thegamer.com/feed/tag/pokemon-go/', go: i => /Pok[eé]mon Go\b/i.test(i.t + i.r) },
+  { nome: 'Pokémon Blog', url: 'https://www.pokemonblog.com/feed/', go: i => /Pok[eé]mon Go\b/i.test(i.t) },
+];
+// Abre a matéria já traduzida para o português pelo Google Tradutor
+const pt = l => { const u = new URL(l); return `https://${u.hostname.replace(/-/g, '--').replace(/\./g, '-')}.translate.goog${u.pathname}?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR` };
 
 async function noticias() {
-  const r = await fetch('https://pokemongohub.net/feed/', { headers: UA });
-  if (!r.ok) throw new Error('Hub ' + r.status);
-  const xml = await r.text();
-  const itens = xml.split('<item>').slice(1).map(x => {
-    const cats = [...x.matchAll(/<category>([\s\S]*?)<\/category>/g)].map(m => ent(m[1]));
-    return { t: tag(x, 'title'), l: tag(x, 'link'), d: new Date(tag(x, 'pubDate')).toISOString(), c: cats, r: tag(x, 'description').replace(/The post .*$/, '').slice(0, 260) };
-  }).filter(i => i.t && !FORA.test(i.c[0] || '') && !FORA.test(i.t)).slice(0, 20);
-  const cache = new Map(old.noticias.map(n => [n.link, n]));
-  const out = [];
-  for (const i of itens) {
-    const c = cache.get(i.l);
-    const vaz = VAZ.test(i.t + ' ' + i.c.join(' ') + ' ' + i.r);
-    if (c) { out.push({ ...c, vazamento: vaz }); continue }
-    out.push({ titulo: await traduz(i.t), resumo: await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, '…')), link: i.l, data: i.d, vazamento: vaz, fonte: 'Pokémon GO Hub' });
+  const achados = [];
+  for (const f of FONTES) {
+    try {
+      const r = await fetch(f.url, { headers: UA });
+      if (!r.ok) throw new Error(r.status);
+      const xml = await r.text();
+      xml.split('<item>').slice(1).map(x => {
+        const cats = [...x.matchAll(/<category>([\s\S]*?)<\/category>/g)].map(m => ent(m[1]));
+        return { t: tag(x, 'title'), l: tag(x, 'link'), d: new Date(tag(x, 'pubDate')).toISOString(), c: cats, r: tag(x, 'description').replace(/The post .*$/, '').slice(0, 260), f: f.nome };
+      }).filter(i => i.t && f.go(i) && !FORA.test(i.c[0] || '') && !FORA.test(i.t) && VAZ.test(i.t + ' ' + i.c.join(' ') + ' ' + i.r)).forEach(i => achados.push(i));
+    } catch (e) { console.error(f.nome, e.message) }
   }
-  return out;
+  // Guarda os vazamentos dos últimos 120 dias, mesmo que já tenham saído do feed
+  const lim = Date.now() - 120 * 864e5, mapa = new Map(old.noticias.filter(n => n.pt && Date.parse(n.data) > lim).map(n => [n.link, n]));
+  for (const i of achados) {
+    if (mapa.has(i.l)) continue;
+    mapa.set(i.l, { titulo: await traduz(i.t), resumo: await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, '…')), link: i.l, pt: pt(i.l), data: i.d, fonte: i.f });
+  }
+  return [...mapa.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 30);
 }
 
 const PAL = { HALLOWEEN: 'Halloween', ANNIVERSARY: 'aniversário', GIGANTAMAX: 'Gigantamax', METEOR: 'meteoro', BLUE: 'azul', GREEN: 'verde', RED: 'vermelho',
