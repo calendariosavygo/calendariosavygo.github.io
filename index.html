@@ -55,14 +55,14 @@ h1 img{position:static!important;width:100%;height:auto}
 .tabs button[data-aves][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ffc400}
 .tabs button[data-trocas],.tabs button[data-trocas][aria-selected=true]{background:linear-gradient(100deg,#6a26d9,#d81b7f);border-color:#ff7cc0;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[data-trocas] svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.tabs button[data-ld],.tabs button[data-ld][aria-selected=true]{background:linear-gradient(100deg,#d4202c,#ff6a3d);border-color:#ffa58a;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}.tabs button[data-ld] svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4}.tabs button[data-ld]{white-space:nowrap}@media(min-width:561px){.tabs button[data-ld] svg{display:none}}.tabs button[data-ld][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ff6a3d}.tabs button[data-ld] em,.tabs button[data-trocas] em{font:800 13px/1 "Nunito Sans",sans-serif;background:var(--sun);color:#10243a;border-radius:8px;padding:4px 7px}
+.tabs button[data-ld],.tabs button[data-ld][aria-selected=true]{background:linear-gradient(100deg,#d4202c,#ff6a3d);border-color:#ffa58a;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}.tabs button[data-ld] svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4}.tabs button[data-ld]{white-space:nowrap}@media(min-width:561px){.tabs button{font-size:clamp(13px,1.2vw,17px);padding-inline:4px;gap:5px!important}.tabs button em{padding:3px 5px!important;font-size:11px!important}}@media(min-width:561px){.tabs button[data-ld] svg{display:none}}.tabs button[data-ld][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ff6a3d}.tabs button[data-ld] em,.tabs button[data-trocas] em{font:800 13px/1 "Nunito Sans",sans-serif;background:var(--sun);color:#10243a;border-radius:8px;padding:4px 7px}
 .tabs button[data-trocas][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #d81b7f}
 [data-v=trocas]{--main:#6a26d9}
 .tabs button[data-vaz],.tabs button[data-vaz][aria-selected=true]{background:linear-gradient(100deg,#0b6e4f,#14a37f);border-color:#5fe0b5;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[data-vaz] svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round}
 .tabs button[data-vaz][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #14a37f}
-[data-v=vaz]{--main:#0b6e4f}
-#vaz{padding-block:22px 56px}#vaz h2{font-size:30px}#vaz>p{max-width:68ch;margin-top:6px}#vaz h3{font-size:22px;margin:26px 0 10px}
+[data-v=vaz]{--main:#0b6e4f}[data-v=not]{--main:#1565c0}.tabs button[data-not],.tabs button[data-not][aria-selected=true]{background:linear-gradient(100deg,#1565c0,#29a0e8);border-color:#8fd0ff;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}.tabs button[data-not] svg{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.tabs button[data-not][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #29a0e8}
+#vaz,#not{padding-block:22px 56px}#vaz h2,#not h2{font-size:30px}#vaz>p,#not>p{max-width:68ch;margin-top:6px}#vaz h3,#not h3{font-size:22px;margin:26px 0 10px}
 .vzaviso{margin-top:14px;padding:10px 14px;border-radius:12px;background:light-dark(#fff6d6,#3a3000);border:1px solid light-dark(#f0d27a,#6b5a10);font-size:15px}
 .vzlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}.vzlinks a{padding:8px 14px;border-radius:999px;border:2px solid var(--line);font-weight:800;text-decoration:none;color:inherit;background:var(--card)}
 .vzarq{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:10px}
@@ -208,7 +208,7 @@ footer{background:var(--main);color:#fff;padding-block:28px}
 footer .in{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;font-size:15px}
 footer a{color:#fff;font-weight:800}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:26px}.side{position:static}}
-@media(max-width:600px){footer .in{grid-template-columns:minmax(0,1fr)}.next{width:100%;max-width:none}.ev{grid-template-columns:72px minmax(0,1fr);gap:12px}.hi{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.tabs button{grid-column:span 2}.tabs button[data-aves],.tabs button[data-trocas],.tabs button[data-ld],.tabs button[data-vaz]{grid-column:span 3}.t2{grid-template-columns:minmax(0,1fr)}.birds,.how{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.tb{padding:0 12px}.ev .st{grid-column:2;justify-self:start}.tabs button{font-size:15px}dialog:not(#menu){margin:auto 0 0;width:100vw;border-radius:22px 22px 0 0}}
+@media(max-width:600px){footer .in{grid-template-columns:minmax(0,1fr)}.next{width:100%;max-width:none}.ev{grid-template-columns:72px minmax(0,1fr);gap:12px}.hi{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.tabs button{grid-column:span 2}.tabs button[data-aves],.tabs button[data-trocas],.tabs button[data-ld],.tabs button[data-vaz]{grid-column:span 3}.tabs button[data-not]{grid-column:span 6}.t2{grid-template-columns:minmax(0,1fr)}.birds,.how{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.tb{padding:0 12px}.ev .st{grid-column:2;justify-self:start}.tabs button{font-size:15px}dialog:not(#menu){margin:auto 0 0;width:100vw;border-radius:22px 22px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -223,6 +223,7 @@ footer a{color:#fff;font-weight:800}
 <section id="aves" class="off"></section>
 <section id="trocas" class="off"></section>
 <section id="vaz" class="off"></section>
+<section id="not" class="off"></section>
 </main>
 <footer><div class="in"><p>Informações conferidas em 17 de dezembro de 2026 no <a href="https://pokemongo.com/pt_BR/news" target="_blank" rel="noopener">site oficial do Pokémon GO</a> (Scopely) e no <a href="https://leekduck.com/events/" target="_blank" rel="noopener">LeekDuck</a>. Os eventos podem mudar sem aviso. CP de 100% calculado com os atributos base publicados pelo PvPoke.</p><p>Página feita por fãs para o grupo, sem fins comerciais e sem vínculo com Scopely, Nintendo ou The Pokémon Company. Pokémon e imagens pertencem a seus donos. Horários no fuso do seu aparelho.</p><p><a href="#" data-instlink>📲 Instalar o app SavyGO no celular</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
@@ -360,8 +361,8 @@ function head(){
 }
 function render(){
   document.body.dataset.m=month;
-  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&!tr&&!ld&&!vz&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`+(window.Trocas?`<button role="tab" data-trocas aria-selected="${tr&&!ld}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>Trocas</button><button role="tab" data-ld aria-selected="${ld}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg>Living Dex<em>Novo</em></button>`:'')+`<button role="tab" data-vaz aria-selected="${vz}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Vazamentos</button>`;$('tabs').style.setProperty('--n',$('tabs').children.length);
-  const o=aves||tr||vz;document.body.dataset.v=aves?'aves':tr?'trocas':vz?'vaz':'mes';document.querySelector('.bar').classList.toggle('off',o);$('hi').classList.toggle('off',o);document.querySelector('.cols').classList.toggle('off',o);$('vaz').classList.toggle('off',!vz);if(vz)drawVaz();$('trocas').classList.toggle('off',!tr);if(tr)Trocas.draw(ld?'dex':'mural');$('aves').classList.toggle('off',!aves);if(aves)drawAves();
+  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&!tr&&!ld&&!vz&&!nt&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`+(window.Trocas?`<button role="tab" data-trocas aria-selected="${tr&&!ld}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>Trocas</button><button role="tab" data-ld aria-selected="${ld}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg>Living Dex<em>Novo</em></button>`:'')+`<button role="tab" data-vaz aria-selected="${vz}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Vazamentos</button><button role="tab" data-not aria-selected="${nt}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h13v14H6a2 2 0 0 1-2-2zM17 9h3v8a2 2 0 0 1-2 2M8 9h5M8 13h5M8 16h3"/></svg>Notícias</button>`;$('tabs').style.setProperty('--n',$('tabs').children.length);
+  const o=aves||tr||vz||nt;document.body.dataset.v=aves?'aves':tr?'trocas':vz?'vaz':nt?'not':'mes';$('not').classList.toggle('off',!nt);if(nt)drawNot();document.querySelector('.bar').classList.toggle('off',o);$('hi').classList.toggle('off',o);document.querySelector('.cols').classList.toggle('off',o);$('vaz').classList.toggle('off',!vz);if(vz)drawVaz();$('trocas').classList.toggle('off',!tr);if(tr)Trocas.draw(ld?'dex':'mural');$('aves').classList.toggle('off',!aves);if(aves)drawAves();
   $('hi').innerHTML=PINS[month].map(([id])=>{const e=byId(id);return`<button data-e="${id}">${im(e.ban||'b-padrao')}<span>${e.t}<small>${when(e)}</small></span></button>`}).join('');
   head();cal();list();
 }
@@ -410,17 +411,22 @@ const vzd=s=>new Date(s).toLocaleDateString('pt-BR',{day:'2-digit',month:'short'
 const vzn=d=>{const p=(window.PKT||[]).find(x=>x[1]===d);return p?p[0]:'Pokémon #'+d};
 function drawVaz(){
   const el=$('vaz');
-  const top=`<h2>Vazamentos</h2><p>O que pode chegar ao Pokémon GO, achado nos arquivos do jogo pelos data-miners. Atualiza sozinho a cada 3 horas.</p><p class="vzaviso">⚠️ Vazamento não é anúncio oficial: pode mudar, atrasar ou nunca sair. Os textos e as matérias abrem traduzidos automaticamente para o português.</p>`;
+  const top=`<h2>Vazamentos</h2><p>O que pode chegar ao Pokémon GO, achado no código e nos arquivos do jogo pelos data-miners. Notícias e anúncios ficam na aba Notícias. Atualiza sozinho a cada 3 horas.</p><p class="vzaviso">⚠️ Vazamento não é anúncio oficial: pode mudar, atrasar ou nunca sair. Os textos e as matérias abrem traduzidos automaticamente para o português.</p>`;
   const links=`<h3>Siga as fontes</h3><div class="vzlinks"><a href="https://x.com/PokeMiners" target="_blank" rel="noopener">PokeMiners no X</a><a href="https://x.com/thepokemodgroup" target="_blank" rel="noopener">Pokemod Group no X</a><a href="https://pokemongohub.net/" target="_blank" rel="noopener">Pokémon GO Hub</a><a href="https://github.com/PokeMiners/pogo_assets" target="_blank" rel="noopener">Arquivos dos PokeMiners</a></div>`;
   if(!VZ){el.innerHTML=top+'<p>Carregando…</p>'+links;
     fetch('vazamentos.json?t='+Math.floor(Date.now()/6e5)).then(r=>r.json()).then(j=>{VZ=j;if(vz)drawVaz()}).catch(()=>{VZ={noticias:[],arquivos:[],erro:1};if(vz)drawVaz()});return}
   const arq=VZ.arquivos.length?`<h3>Arquivos novos no jogo</h3><p>Visuais que os PokeMiners acharam nos arquivos do Pokémon GO. Geralmente são trajes e formas de eventos que ainda vão sair.</p><div class="vzarq">${VZ.arquivos.map(a=>`<figure><img src="${esc(a.img)}" alt="" loading="lazy"><b>${esc(vzn(a.dex))}</b>${a.forma?esc(a.forma)+'<br>':''}<small>${vzd(a.data)}</small></figure>`).join('')}</div>`:'';
   const not=`<h3>Vazamentos e rumores</h3>`+(VZ.noticias.length?`<div class="vznot">${VZ.noticias.map(n=>`<a href="${esc(n.pt||n.link)}" target="_blank" rel="noopener"><b>${esc(n.titulo)}</b>${n.resumo?`<p>${esc(n.resumo)}</p>`:''}<small>${vzd(n.data)} · ${esc(n.fonte)}, em português</small></a>`).join('')}</div>`:'<p>Nenhum vazamento novo nos últimos meses. Assim que aparecer, ele entra aqui.</p>');
-  const imp=(VZ.importantes||[]).length?`<h3>Notícias importantes</h3><p>Anúncios e novidades grandes do Pokémon GO. Os eventos do dia a dia ficam no calendário.</p><div class="vznot">${VZ.importantes.map(n=>`<a href="${esc(n.pt||n.link)}" target="_blank" rel="noopener"><b>${esc(n.titulo)}</b>${n.resumo?`<p>${esc(n.resumo)}</p>`:''}<small>${vzd(n.data)} · ${esc(n.fonte)}, em português</small></a>`).join('')}</div>`:'';
-  el.innerHTML=top+(VZ.erro?'<p>Não consegui carregar agora. Tente de novo daqui a pouco.</p>':'')+arq+not+imp+(VZ.atualizado?`<p><small>Atualizado em ${new Date(VZ.atualizado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></p>`:'')+links;
+  el.innerHTML=top+(VZ.erro?'<p>Não consegui carregar agora. Tente de novo daqui a pouco.</p>':'')+arq+not+(VZ.atualizado?`<p><small>Atualizado em ${new Date(VZ.atualizado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></p>`:'')+links;
+}
+function drawNot(){
+  const el=$('not'),top=`<h2>Notícias</h2><p>O que está acontecendo no mundo do Pokémon GO: anúncios, mudanças no jogo e negócios da Niantic e da Scopely. Os eventos do mês ficam no calendário. As matérias abrem traduzidas para o português.</p>`;
+  if(!VZ){el.innerHTML=top+'<p>Carregando…</p>';fetch('vazamentos.json?t='+Math.floor(Date.now()/6e5)).then(r=>r.json()).then(j=>{VZ=j;if(nt)drawNot()}).catch(()=>{VZ={noticias:[],arquivos:[],erro:1};if(nt)drawNot()});return}
+  const l=VZ.importantes||[];
+  el.innerHTML=top+(l.length?`<div class="vznot">${l.map(n=>`<a href="${esc(n.pt||n.link)}" target="_blank" rel="noopener"><b>${esc(n.titulo)}</b>${n.resumo?`<p>${esc(n.resumo)}</p>`:''}<small>${vzd(n.data)} · ${esc(n.fonte)}, em português</small></a>`).join('')}</div>`:`<p>${VZ.erro?'Não consegui carregar agora. Tente de novo daqui a pouco.':'Nenhuma notícia nova agora.'}</p>`)+(VZ.atualizado?`<p><small>Atualizado em ${new Date(VZ.atualizado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></p>`:'');
 }
 /* aba das aves de Galar */
-let aves=false,tr=false,vz=false,ld=false;
+let aves=false,tr=false,vz=false,ld=false,nt=false;
 const AV=[['articuno','Articuno de Galar','Psíquico e Voador','Ventania',250,197,207,'azul, como a Articuno comum','#8a6fc4','#3aa0dc'],['zapdos','Zapdos de Galar','Lutador e Voador','Nublado ou Ventania',252,189,207,'amarelo, como o Zapdos comum','#f0703a','#f3c13a'],['moltres','Moltres de Galar','Sombrio e Voador','Neblina ou Ventania',202,231,207,'laranja e amarelo, como o Moltres comum','#d8345f','#f59a2f']];
 const avt=()=>'*Aves de Galar no Incenso de Aventura Diário*\nCP de 100% (nível máximo do encontro)\n\n'+AV.map(x=>{const p={a:x[4],b:x[5],s:x[6]};return`• ${x[1]}: *${cpv(p,30)}* sem clima, *${cpv(p,35)}* com clima (${x[3]})`}).join('\n')+(BASE?'\n\n'+BASE+'#aves-de-galar':'');
 function drawAves(){
@@ -447,17 +453,18 @@ function menu(){
   $('menu').showModal();
 }
 document.addEventListener('click',ev=>{
-  if(ev.target.closest('[data-home]')&&!ev.target.closest('[data-instlink]')){ev.preventDefault();aves=tr=vz=ld=false;day=0;cat='';now=new Date();month=MS.find(k=>{const [y,m]=k.split('-');return now<new Date(+y,+m,1)})||MS[0];try{history.replaceState(null,'',location.pathname)}catch(x){}render();scrollTo({top:0,behavior:'smooth'});return}
-  const t=ev.target.closest('[data-e],[data-m],[data-d],[data-c],[data-x],[data-aves],[data-trocas],[data-ld],[data-vaz]');
+  if(ev.target.closest('[data-home]')&&!ev.target.closest('[data-instlink]')){ev.preventDefault();aves=tr=vz=ld=nt=false;day=0;cat='';now=new Date();month=MS.find(k=>{const [y,m]=k.split('-');return now<new Date(+y,+m,1)})||MS[0];try{history.replaceState(null,'',location.pathname)}catch(x){}render();scrollTo({top:0,behavior:'smooth'});return}
+  const t=ev.target.closest('[data-e],[data-m],[data-d],[data-c],[data-x],[data-aves],[data-trocas],[data-ld],[data-vaz],[data-not]');
   if(ev.target.tagName==='DIALOG'){ev.target.close();return}
   if(!t||t===document.body)return;const s=t.dataset;
   if('x' in s)t.closest('dialog').close();
-  else if('aves' in s){aves=true;tr=vz=ld=false;setHash('aves-de-galar');render()}
-  else if('trocas' in s){tr=true;aves=vz=ld=false;setHash('trocas');render()}
-  else if('ld' in s){tr=ld=true;aves=vz=false;setHash('living-dex');render()}
-  else if('vaz' in s){vz=true;aves=tr=ld=false;setHash('vazamentos');render()}
+  else if('aves' in s){aves=true;tr=vz=ld=nt=false;setHash('aves-de-galar');render()}
+  else if('trocas' in s){tr=true;aves=vz=ld=nt=false;setHash('trocas');render()}
+  else if('ld' in s){tr=ld=true;aves=vz=nt=false;setHash('living-dex');render()}
+  else if('vaz' in s){vz=true;aves=tr=ld=nt=false;setHash('vazamentos');render()}
+  else if('not' in s){nt=true;aves=tr=ld=vz=false;setHash('noticias');render()}
   else if(s.e)show(s.e);
-  else if(s.m){aves=tr=vz=ld=false;month=s.m;day=0;cat='';setHash(slug(month));render()}
+  else if(s.m){aves=tr=vz=ld=nt=false;month=s.m;day=0;cat='';setHash(slug(month));render()}
   else if(s.d){day=day===+s.d?0:+s.d;cal();list();if(innerWidth<861&&day)$('lt').scrollIntoView({block:'center'})}
   else if(s.c){cat=cat===s.c?'':s.c;cal();list()}
 });
@@ -465,7 +472,7 @@ $('dlg').addEventListener('close',()=>setHash(aves?'aves-de-galar':tr?'trocas':s
 $('clear').onclick=()=>{cat='';day=0;cal();list()};
 $('open').onclick=menu;
 $('share').onclick=x=>{const L=inMonth(month).filter(e=>e.b>=now&&['ev','cd','rd','hr','mx'].includes(e.c)&&(e.short||e.c==='ev'));copy(`*Calendário SavyGO*\n${range(month)}\n\n`+L.map(e=>`• ${when(e)}: *${e.t}*`).join('\n')+(BASE?'\n\nTodos os detalhes: '+BASE+'#'+slug(month):''),x.currentTarget)};
-function route(){const h=location.hash.slice(1);aves=h==='aves-de-galar';ld=h==='living-dex'&&!!window.Trocas;tr=ld||h==='trocas'&&!!window.Trocas;vz=h==='vazamentos';const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
+function route(){const h=location.hash.slice(1);aves=h==='aves-de-galar';ld=h==='living-dex'&&!!window.Trocas;tr=ld||h==='trocas'&&!!window.Trocas;vz=h==='vazamentos';nt=h==='noticias';const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
 addEventListener('hashchange',route);
 route();
 setInterval(()=>{now=new Date();head()},30000);
