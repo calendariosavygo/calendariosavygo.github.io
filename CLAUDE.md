@@ -12,3 +12,4 @@ Living Dex (livedex.js, lista [bit, id, nome, nº da Pokédex, 0 se ainda não c
 
 Os meses das abas (MS em index.html) andam sozinhos: sempre o mês atual e os dois seguintes. Garanta que haja eventos cadastrados para esses três meses.
 Aba Regionais da Living Dex: window.PKR em livedex.js lista os exclusivos de região do GO; variações (Vivillon, Flabébé, Shellos...) são linhas com "r" no fim e imagem img/t/ID.png. Se o jogo lançar um regional novo, acrescente o número em PKR (ou as variações no fim da lista, com o próximo bit).
+Totais da Living Dex por modalidade contam só o que já saiu no GO (window.PKA no fim de livedex.js). Na atualização semanal rode `node disponiveis.js` (busca Leek Duck e game master da PokeMiners) e depois `node versao.js`.

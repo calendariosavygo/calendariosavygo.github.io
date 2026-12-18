@@ -1231,7 +1231,15 @@ window.PKD=[
 [1227,"741-sensu","Oricorio Estilo Sensu",741,1,"r"],
 [1228,"978-curly","Tatsugiri Curvado",978,1,"r"],
 [1229,"978-droopy","Tatsugiri Caído",978,1,"r"],
-[1230,"978-stretchy","Tatsugiri Esticado",978,1,"r"]
+[1230,"978-stretchy","Tatsugiri Esticado",978,1,"r"],
+[1231,"128-kanto","Tauros de Kanto",128,1,"r"],
+[1232,"128-combat","Tauros de Paldea Raça Combatente",128,1,"r"],
+[1233,"128-blaze","Tauros de Paldea Raça Labareda",128,1,"r"],
+[1234,"128-aqua","Tauros de Paldea Raça Aquática",128,1,"r"],
+[1235,"931-green","Squawkabilly Plumagem Verde",931,1,"r"],
+[1236,"931-blue","Squawkabilly Plumagem Azul",931,1,"r"]
 ];
 /* Regionais (exclusivos de região no GO). Quem tem variação (linhas com "r" no fim) aparece pelas variações. */
-window.PKR=[83,115,122,128,214,222,313,314,324,335,336,337,338,357,369,417,422,423,441,455,480,481,482,511,512,513,514,515,516,538,539,550,556,561,626,631,632,666,669,670,671,676,701,707,741,764,874,978];
+window.PKR=[83,115,122,128,214,222,313,314,324,335,336,337,338,357,369,417,422,423,439,441,455,480,481,482,511,512,513,514,515,516,538,539,550,556,561,626,631,632,666,669,670,671,676,701,707,741,764,797,798,805,806,874,931,978];
+/* Disponíveis em cada modalidade (bits), gerado por disponiveis.js em 2026/12/18: n = já lançados (vale também para 100%, 0%, XXL, XXS), s = brilhante, o = sombroso (e purificado), l = sortudo */
+window.PKA={"n":"________________________________________________________________________________________2f__________________________________________v_____z__9_3__-f_____3QD_4_7______-Hf_bvDQAfgIPA________________BwAAAAAAAAA","s":"_______________________________________v____________________f______________PH_________9_if________--_3_9f_7_______8Z_P8b7_3____85f__nf___rj_-R_2_48ZcNDw_zQAAYzb__l9-DADfpavCQAfgIDA________________BQAAAAAAAAA","o":"__8_43-ez_________n__3_f893B_3__8wT8_Djv_XuG_gn-_f8BPofjy2fAb3_4f54--P_4_zkPAOcNOH54D3_4if_HAP_sGAdw4z_wDzwe4MdjAA4u_P8AAMDAD8BgAIBzAJgZAAAAAAAAAA4AAAAA7AAAAAAaAAAAAAAAAACAAAAAAADA83Pu_-8-Bu9z8M8fAAAAAAAAAAA","l":"_____________________________3___________________f_____v_______________5________________gf________________________9__P_9________4___v_____z_-Z_3__-f_____3QD_437______-Hf_bvDQAfgIPA________________BwAAAAAAAAA"};

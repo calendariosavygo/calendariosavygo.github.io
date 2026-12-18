@@ -85,6 +85,9 @@ h1 img{position:static!important;width:100%;height:auto}
 .dxf{display:grid;grid-template-columns:1fr auto auto;gap:8px}.dxf select{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:0 8px}
 @media(max-width:560px){.dxf{grid-template-columns:1fr 1fr}.dxf input{grid-column:1/-1}}
 .dxtroca{margin-top:12px;padding:12px 14px;border-radius:14px;background:light-dark(#fff6d6,#2f2600);border:2px solid #ffd23f}.dxtroca h3{font-size:18px;margin:0 0 6px}.dxtroca ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.dxtroca li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.dxtroca .cp{min-height:38px}
+.dxmod button.ok{background:linear-gradient(135deg,#ffe066,#f5b301);border-color:#d99a00;color:#2b1d00}.dxmod button.ok::after{content:" 🏆"}.dxmod button.ok[aria-selected=true]{box-shadow:0 0 0 3px #6a26d9}
+.dxbar.dxok .dxp i{background:linear-gradient(90deg,#ffe066,#f5b301,#ffe066);background-size:200% 100%;animation:ouro 2.5s linear infinite}@keyframes ouro{to{background-position:-200% 0}}.dxfim{margin:0 0 8px;padding:10px 14px;border-radius:14px;background:linear-gradient(135deg,#ffe066,#f5b301);color:#2b1d00;font:800 17px "Baloo 2",sans-serif;box-shadow:0 4px 16px #f5b30155}
+.dxok~.dxg .dx.on{border-color:#f5b301;background:light-dark(#fff6d6,#3a2c00)}.dxok~.dxg .dx.on::after{background:#f5b301;color:#2b1d00}
 .dxacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.dxacts:empty{display:none}.dxacts button{min-height:46px;padding:0 18px}.dxacts button:disabled{opacity:.5}
 .dxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}
 .dx{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:700 12px/1.2 "Nunito Sans",sans-serif;cursor:pointer;opacity:.55;filter:grayscale(.85)}
@@ -93,6 +96,10 @@ h1 img{position:static!important;width:100%;height:auto}
 .dx.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#d81b7f;color:#fff;font:900 13px/20px sans-serif}
 .dx.nr{border-style:dashed}.dx.nr span::after{content:" · em breve";opacity:.7;font-weight:600}
 .hero[data-home]{cursor:pointer}
+.instt{background:#ffffff26;color:#fff;border:1px solid #ffffff55}.instt[hidden]{display:none}.instt svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}@media(max-width:420px){.instt span{display:none}.instt{padding:0 12px}}
+#instd .iagora{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px;border-radius:14px;background:light-dark(#efe6ff,#24174a);margin-bottom:8px}#instd .iagora img{width:48px;height:48px;border-radius:12px}#instd .iagora p{flex:1;margin:0;min-width:160px}
+#instd .iso{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:8px 0 12px}#instd .iso button{min-height:44px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:800 16px "Baloo 2",sans-serif;cursor:pointer}#instd .iso button[aria-selected=true]{background:#6a26d9;border-color:#6a26d9;color:#fff}
+#instd .ipasso{list-style:none;padding:0;margin:0;display:grid;gap:10px}#instd .ipasso[hidden]{display:none}#instd .ipasso li{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--card);border:1px solid var(--line);line-height:1.35}#instd .ipn{flex:none;width:28px;height:28px;border-radius:50%;background:#6a26d9;color:#fff;font:900 15px/28px "Nunito Sans",sans-serif;text-align:center}#instd .ipi{flex:none;width:40px;height:40px;border-radius:10px;background:light-dark(#eef3ff,#13233f);display:grid;place-items:center}#instd .ipi svg{width:24px;height:24px;fill:none;stroke:#2f7df6;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}#instd .ipi .dt circle{fill:#2f7df6;stroke:none}
 .instb{position:absolute;top:12px;right:12px;z-index:6;display:flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid #ffffff66;background:#0a1a3a55;backdrop-filter:blur(4px);color:#fff;font:800 13px "Nunito Sans",sans-serif;opacity:.85;cursor:pointer}.instb:hover{opacity:1}.instb[hidden]{display:none}.instb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--card);border:2px solid #6a26d9;box-shadow:0 10px 30px #0008}
 .inst img{width:52px;height:52px;border-radius:12px;flex:none}.inst p{margin:0;font-size:14px;line-height:1.35;flex:1}.inst b{display:block;font-size:16px}
 .inst .wa{flex:none;min-height:42px;padding:0 16px}.inst .x2{position:absolute;top:2px;right:6px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer;opacity:.7}
@@ -214,8 +221,8 @@ footer a{color:#fff;font-weight:800}
 </style>
 </head>
 <body data-m="2026-12">
-<div class="top"><div class="in"><strong>Calendário SavyGO</strong><button class="tb y" id="open">Menu</button></div></div>
-<header class="hero" data-home title="Voltar ao início"><img class="back" src="img/fundo-inverno.jpg" alt=""><div class="scene"><img class="bg" src="img/fundo-inverno.jpg" alt=""><h1><img src="img/logo.png" alt="Pokémon GO, Calendário SavyGO"></h1></div><div class="cd" id="cd" role="timer" aria-live="off" hidden></div><button class="instb" data-instlink hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg>Instalar app</button></header><div class="bar" style="color:#fff"><div class="in row"><p id="count"></p><button class="next" id="next"></button></div></div>
+<div class="top"><div class="in"><strong>Calendário SavyGO</strong><button class="tb instt" data-instlink hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg><span>Instalar app</span></button><button class="tb y" id="open">Menu</button></div></div>
+<header class="hero" data-home title="Voltar ao início"><img class="back" src="img/fundo-inverno.jpg" alt=""><div class="scene"><img class="bg" src="img/fundo-inverno.jpg" alt=""><h1><img src="img/logo.png" alt="Pokémon GO, Calendário SavyGO"></h1></div><div class="cd" id="cd" role="timer" aria-live="off" hidden></div></header><div class="bar" style="color:#fff"><div class="in row"><p id="count"></p><button class="next" id="next"></button></div></div>
 <main class="in">
 <div class="tabs" role="tablist" aria-label="Mês" id="tabs"></div>
 <div class="hi" id="hi"></div>
@@ -232,8 +239,8 @@ footer a{color:#fff;font-weight:800}
 <dialog id="menu" aria-label="Menu de eventos"></dialog>
 <script src="pokemon-trocas.js?v=f9bf3e29"></script>
 <script src="fundos.js?v=8d958e8e"></script>
-<script src="livedex.js?v=0c7f4a27"></script>
-<script src="trocas.js?v=3d031a73"></script>
+<script src="livedex.js?v=84273e82"></script>
+<script src="trocas.js?v=43ac3bfa"></script>
 <script>
 {
 const BASE='https://calendariosavygo.github.io/';
@@ -395,14 +402,30 @@ if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWor
     b.innerHTML=`<img src="img/app/icone-192.png" alt=""><p><b>Instale o app SavyGO</b>${ev?'Abra o calendário, as Trocas e a Living Dex direto da tela do celular.':ios?'Toque em <b style="display:inline">Compartilhar</b> (o quadrado com a seta) e depois em <b style="display:inline">Adicionar à Tela de Início</b>.':'No menu do navegador (⋮), toque em <b style="display:inline">Instalar app</b> ou <b style="display:inline">Adicionar à tela inicial</b>.'}</p>${ev?'<button class="wa" data-inst>Instalar</button>':''}<button class="x2" data-instx aria-label="Fechar">×</button>`;
     document.body.append(b);
   };
-  const bt=document.querySelector('.instb');if(bt&&!app)bt.hidden=false;
+  const IC={share:'<svg viewBox="0 0 24 24"><path d="M12 3v12M8 7l4-4 4 4"/><path d="M6 11H5v10h14V11h-1"/></svg>',add:'<svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8v8M8 12h8"/></svg>',dots:'<svg class="dt" viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="12" cy="19" r="1.6"/></svg>',web:'<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg>',ok:'<svg viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg>'};
+  const passo=(n,ic,t)=>`<li><span class="ipn">${n}</span><span class="ipi">${IC[ic]}</span><span>${t}</span></li>`;
+  function tutorial(){
+    let d=document.getElementById('instd');
+    if(!d){d=document.createElement('dialog');d.id='instd';d.setAttribute('aria-label','Como instalar o app');document.body.append(d)}
+    const so=ios?'ios':'and';
+    d.innerHTML=`<div class="dh"><div><p>App no celular</p><h2>Instalar o SavyGO</h2></div><button class="x" data-x aria-label="Fechar">×</button></div><div class="db">
+      ${app?'<p class="note">O app já está instalado neste aparelho. 🎉</p>':''}
+      ${ev?'<div class="iagora"><img src="img/app/icone-192.png" alt=""><p>Seu celular já pode instalar direto. É só tocar no botão.</p><button class="wa" data-inst>Instalar agora</button></div><p class="agn">Ou faça pelo passo a passo:</p>':''}
+      <div class="iso" role="tablist"><button role="tab" data-instso="ios" aria-selected="${so==='ios'}">iPhone</button><button role="tab" data-instso="and" aria-selected="${so==='and'}">Android</button></div>
+      <ol class="ipasso" data-so="ios"${so==='ios'?'':' hidden'}>${passo(1,'web','Abra o site no <b>Safari</b>. Se abriu pelo WhatsApp, toque nos <b>⋯</b> e em <b>Abrir no Safari</b>.')}${passo(2,'share','Toque em <b>Compartilhar</b>, o quadrado com a seta para cima, na barra de baixo.')}${passo(3,'add','Role a lista e toque em <b>Adicionar à Tela de Início</b>.')}${passo(4,'ok','Toque em <b>Adicionar</b>. Pronto: o ícone do SavyGO aparece na sua tela, igual a um app.')}</ol>
+      <ol class="ipasso" data-so="and"${so==='and'?'':' hidden'}>${passo(1,'web','Abra o site no <b>Chrome</b>. Se abriu pelo WhatsApp, toque nos <b>⋮</b> e em <b>Abrir no Chrome</b>.')}${passo(2,'dots','Toque nos <b>três pontinhos ⋮</b>, no canto de cima.')}${passo(3,'add','Toque em <b>Instalar app</b> ou <b>Adicionar à tela inicial</b>.')}${passo(4,'ok','Confirme em <b>Instalar</b>. Pronto: o ícone do SavyGO aparece na sua tela, igual a um app.')}</ol>
+      <p class="agn">Pelo app você abre o calendário, as Trocas e a Living Dex com um toque e pode receber avisos de troca.</p></div>`;
+    d.showModal();
+  }
+  const bt=document.querySelector('.instt');if(bt&&!app)bt.hidden=false;
   addEventListener('beforeinstallprompt',e=>{e.preventDefault();ev=e;setTimeout(()=>mostra(),4000)});
   addEventListener('appinstalled',()=>{fecha();if(bt)bt.hidden=true});
   if(ios)setTimeout(()=>mostra(),6000);
   document.addEventListener('click',async e=>{
-    if(e.target.closest('[data-inst]')&&ev){ev.prompt();await ev.userChoice;ev=null;fecha()}
+    if(e.target.closest('[data-inst]')&&ev){ev.prompt();await ev.userChoice;ev=null;fecha();const d=document.getElementById('instd');if(d&&d.open)d.close()}
     else if(e.target.closest('[data-instx]')){try{localStorage.setItem(k,'1')}catch(x){}fecha()}
-    else if(e.target.closest('[data-instlink]')){e.preventDefault();if(ev){ev.prompt();await ev.userChoice;ev=null;fecha();return}fecha();mostra(true)}
+    else if(e.target.closest('[data-instlink]')){e.preventDefault();fecha();tutorial()}
+    else if(e.target.closest('[data-instso]')){const s=e.target.closest('[data-instso]').dataset.instso;document.querySelectorAll('#instd [data-instso]').forEach(b=>b.setAttribute('aria-selected',b.dataset.instso===s));document.querySelectorAll('#instd .ipasso').forEach(p=>p.hidden=p.dataset.so!==s)}
   });
 })();
 /* aba de vazamentos: vazamentos.json é gerado pelo GitHub Actions (gerar-vazamentos.js) */
