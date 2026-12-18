@@ -129,10 +129,36 @@
    "forma": "",
    "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm943.icon.png",
    "data": "2026-08-27T11:25:13Z"
+  },
+  {
+   "dex": 652,
+   "forma": "Mega",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm652.fMEGA.icon.png",
+   "data": "2026-08-05T06:00:29Z"
+  },
+  {
+   "dex": 655,
+   "forma": "Mega",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm655.fMEGA.icon.png",
+   "data": "2026-08-05T06:00:29Z"
+  },
+  {
+   "dex": 658,
+   "forma": "Mega",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm658.fMEGA.icon.png",
+   "data": "2026-08-05T06:00:29Z"
   }
  ],
- "atualizado": "2026-12-18T01:54:31.563Z",
+ "atualizado": "2026-12-18T01:54:34.323Z",
  "importantes": [
+  {
+   "titulo": "A fusão do Pokémon Go com a EA e os fãs não estão felizes",
+   "resumo": "O Fundo de Investimento Público da Arábia Saudita está lançando a Savvy Entertainment para abrigar a EA e a Scopely.",
+   "link": "https://www.thegamer.com/pokemon-go-fans-devastated-by-scopelys-ea-merger/",
+   "pt": "https://www-thegamer-com.translate.goog/pokemon-go-fans-devastated-by-scopelys-ea-merger/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR",
+   "data": "2026-12-17T09:26:25.000Z",
+   "fonte": "TheGamer"
+  },
   {
    "titulo": "CEO da EA assume o comando do grupo-mãe do Pokémon GO como Scopely e EA Unite",
    "resumo": "O Fundo de Investimento Público (PIF) da Arábia Saudita anunciou a formação da Savvy Entertainment, um novo grupo de jogos e entretenimento que pretende reunir a Electronic Arts (EA), a Scopely, a empresa por trás do Pokémon GO, e o ESL FACEIT Group…",
