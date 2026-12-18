@@ -116,7 +116,7 @@ window.Trocas = (() => {
     el.innerHTML = o.length ? `<div class="dxtroca"><h3>Tem Pokémon que falta na sua dex nas trocas do grupo</h3><ul>${o.map(({ p, l }) => `<li><span><b>${esc(p.nick)}</b> tem ${l.map(x => esc(label(x))).join(', ')}</span><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></li>`).join('')}</ul></div>` : '';
   }
   /* avisos no celular (Firebase Cloud Messaging). VAPID = chave pública de "Certificados push da Web" no console. */
-  const VAPID = '';
+  const VAPID = 'BM83A8bvtivmBVJljgbBz3Bqxya81U3QSDmMSr6yB9XtLIefv0uaCJhBpHvO61QOo3mMFbuB8WTih6_u4SfAntI';
   const PUSHV = 'https://www.gstatic.com/firebasejs/12.0.0/firebase-messaging.js';
   function avisoBox() {
     const el = $('dxpush'); if (!el) return;
