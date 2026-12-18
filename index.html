@@ -54,7 +54,7 @@ h1 img{position:static!important;width:100%;height:auto}
 .tabs button[data-aves][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ffc400}
 .tabs button[data-trocas],.tabs button[data-trocas][aria-selected=true]{background:linear-gradient(100deg,#6a26d9,#d81b7f);border-color:#ff7cc0;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
 .tabs button[data-trocas] svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
-.tabs button[data-trocas] em{font:800 13px/1 "Nunito Sans",sans-serif;background:var(--sun);color:#10243a;border-radius:8px;padding:4px 7px}
+.tabs button[data-ld],.tabs button[data-ld][aria-selected=true]{background:linear-gradient(100deg,#d4202c,#ff6a3d);border-color:#ffa58a;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}.tabs button[data-ld] svg{width:22px;height:22px;flex:none;fill:none;stroke:currentColor;stroke-width:2.4}.tabs button[data-ld]{white-space:nowrap}@media(min-width:561px){.tabs button[data-ld] svg{display:none}}.tabs button[data-ld][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #ff6a3d}.tabs button[data-ld] em,.tabs button[data-trocas] em{font:800 13px/1 "Nunito Sans",sans-serif;background:var(--sun);color:#10243a;border-radius:8px;padding:4px 7px}
 .tabs button[data-trocas][aria-selected=true]{box-shadow:0 0 0 3px var(--bg),0 0 0 6px #d81b7f}
 [data-v=trocas]{--main:#6a26d9}
 .tabs button[data-vaz],.tabs button[data-vaz][aria-selected=true]{background:linear-gradient(100deg,#0b6e4f,#14a37f);border-color:#5fe0b5;color:#fff;display:flex;align-items:center;justify-content:center;gap:8px}
@@ -202,7 +202,7 @@ footer{background:var(--main);color:#fff;padding-block:28px}
 footer .in{display:grid;grid-template-columns:1fr 1fr;gap:12px 40px;font-size:15px}
 footer a{color:#fff;font-weight:800}
 @media(max-width:860px){.cols{grid-template-columns:minmax(0,1fr);gap:26px}.side{position:static}}
-@media(max-width:600px){footer .in{grid-template-columns:minmax(0,1fr)}.next{width:100%;max-width:none}.ev{grid-template-columns:72px minmax(0,1fr);gap:12px}.hi{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.tabs button{grid-column:span 2}.tabs button[data-aves],.tabs button[data-trocas]{grid-column:span 3}.t2{grid-template-columns:minmax(0,1fr)}.birds,.how{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.tb{padding:0 12px}.ev .st{grid-column:2;justify-self:start}.tabs button{font-size:15px}dialog:not(#menu){margin:auto 0 0;width:100vw;border-radius:22px 22px 0 0}}
+@media(max-width:600px){footer .in{grid-template-columns:minmax(0,1fr)}.next{width:100%;max-width:none}.ev{grid-template-columns:72px minmax(0,1fr);gap:12px}.hi{grid-template-columns:repeat(2,minmax(0,1fr))}.tabs{grid-template-columns:repeat(6,minmax(0,1fr))!important}.tabs button{grid-column:span 2}.tabs button[data-aves],.tabs button[data-trocas],.tabs button[data-ld],.tabs button[data-vaz]{grid-column:span 3}.t2{grid-template-columns:minmax(0,1fr)}.birds,.how{grid-template-columns:minmax(0,1fr)}.gal{grid-template-columns:repeat(2,minmax(0,1fr))}.tb{padding:0 12px}.ev .st{grid-column:2;justify-self:start}.tabs button{font-size:15px}dialog:not(#menu){margin:auto 0 0;width:100vw;border-radius:22px 22px 0 0}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
@@ -225,7 +225,7 @@ footer a{color:#fff;font-weight:800}
 <script src="pokemon-trocas.js?v=f9bf3e29"></script>
 <script src="fundos.js?v=8d958e8e"></script>
 <script src="livedex.js?v=56119205"></script>
-<script src="trocas.js?v=36328213"></script>
+<script src="trocas.js?v=fa27b624"></script>
 <script>
 {
 const BASE='https://calendariosavygo.github.io/';
@@ -354,8 +354,8 @@ function head(){
 }
 function render(){
   document.body.dataset.m=month;
-  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&!tr&&!vz&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`+(window.Trocas?`<button role="tab" data-trocas aria-selected="${tr}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>Trocas<em>Novo</em></button>`:'')+`<button role="tab" data-vaz aria-selected="${vz}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Vazamentos</button>`;$('tabs').style.setProperty('--n',$('tabs').children.length);
-  const o=aves||tr||vz;document.body.dataset.v=aves?'aves':tr?'trocas':vz?'vaz':'mes';document.querySelector('.bar').classList.toggle('off',o);$('hi').classList.toggle('off',o);document.querySelector('.cols').classList.toggle('off',o);$('vaz').classList.toggle('off',!vz);if(vz)drawVaz();$('trocas').classList.toggle('off',!tr);if(tr)Trocas.draw();$('aves').classList.toggle('off',!aves);if(aves)drawAves();
+  $('tabs').innerHTML=MS.map(k=>`<button role="tab" data-m="${k}" aria-selected="${!aves&&!tr&&!ld&&!vz&&k===month}">${cap(MN[+k.slice(5)-1])}</button>`).join('')+`<button role="tab" data-aves aria-selected="${aves}">Aves de Galar</button>`+(window.Trocas?`<button role="tab" data-trocas aria-selected="${tr&&!ld}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h15M15 4l4 4-4 4M20 16H5M9 12l-4 4 4 4"/></svg>Trocas</button><button role="tab" data-ld aria-selected="${ld}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h6m6 0h6"/><circle cx="12" cy="12" r="3"/></svg>Living Dex<em>Novo</em></button>`:'')+`<button role="tab" data-vaz aria-selected="${vz}"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5 21 21"/></svg>Vazamentos</button>`;$('tabs').style.setProperty('--n',$('tabs').children.length);
+  const o=aves||tr||vz;document.body.dataset.v=aves?'aves':tr?'trocas':vz?'vaz':'mes';document.querySelector('.bar').classList.toggle('off',o);$('hi').classList.toggle('off',o);document.querySelector('.cols').classList.toggle('off',o);$('vaz').classList.toggle('off',!vz);if(vz)drawVaz();$('trocas').classList.toggle('off',!tr);if(tr)Trocas.draw(ld?'dex':'mural');$('aves').classList.toggle('off',!aves);if(aves)drawAves();
   $('hi').innerHTML=PINS[month].map(([id])=>{const e=byId(id);return`<button data-e="${id}">${im(e.ban||'b-padrao')}<span>${e.t}<small>${when(e)}</small></span></button>`}).join('');
   head();cal();list();
 }
@@ -390,7 +390,7 @@ function drawVaz(){
   el.innerHTML=top+(VZ.erro?'<p>Não consegui carregar agora. Tente de novo daqui a pouco.</p>':'')+arq+not+(VZ.atualizado?`<p><small>Atualizado em ${new Date(VZ.atualizado).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'})}</small></p>`:'')+links;
 }
 /* aba das aves de Galar */
-let aves=false,tr=false,vz=false;
+let aves=false,tr=false,vz=false,ld=false;
 const AV=[['articuno','Articuno de Galar','Psíquico e Voador','Ventania',250,197,207,'azul, como a Articuno comum','#8a6fc4','#3aa0dc'],['zapdos','Zapdos de Galar','Lutador e Voador','Nublado ou Ventania',252,189,207,'amarelo, como o Zapdos comum','#f0703a','#f3c13a'],['moltres','Moltres de Galar','Sombrio e Voador','Neblina ou Ventania',202,231,207,'laranja e amarelo, como o Moltres comum','#d8345f','#f59a2f']];
 const avt=()=>'*Aves de Galar no Incenso de Aventura Diário*\nCP de 100% (nível máximo do encontro)\n\n'+AV.map(x=>{const p={a:x[4],b:x[5],s:x[6]};return`• ${x[1]}: *${cpv(p,30)}* sem clima, *${cpv(p,35)}* com clima (${x[3]})`}).join('\n')+(BASE?'\n\n'+BASE+'#aves-de-galar':'');
 function drawAves(){
@@ -417,15 +417,16 @@ function menu(){
   $('menu').showModal();
 }
 document.addEventListener('click',ev=>{
-  const t=ev.target.closest('[data-e],[data-m],[data-d],[data-c],[data-x],[data-aves],[data-trocas],[data-vaz]');
+  const t=ev.target.closest('[data-e],[data-m],[data-d],[data-c],[data-x],[data-aves],[data-trocas],[data-ld],[data-vaz]');
   if(ev.target.tagName==='DIALOG'){ev.target.close();return}
   if(!t||t===document.body)return;const s=t.dataset;
   if('x' in s)t.closest('dialog').close();
-  else if('aves' in s){aves=true;tr=vz=false;setHash('aves-de-galar');render()}
-  else if('trocas' in s){tr=true;aves=vz=false;setHash('trocas');render()}
-  else if('vaz' in s){vz=true;aves=tr=false;setHash('vazamentos');render()}
+  else if('aves' in s){aves=true;tr=vz=ld=false;setHash('aves-de-galar');render()}
+  else if('trocas' in s){tr=true;aves=vz=ld=false;setHash('trocas');render()}
+  else if('ld' in s){tr=ld=true;aves=vz=false;setHash('living-dex');render()}
+  else if('vaz' in s){vz=true;aves=tr=ld=false;setHash('vazamentos');render()}
   else if(s.e)show(s.e);
-  else if(s.m){aves=tr=vz=false;month=s.m;day=0;cat='';setHash(slug(month));render()}
+  else if(s.m){aves=tr=vz=ld=false;month=s.m;day=0;cat='';setHash(slug(month));render()}
   else if(s.d){day=day===+s.d?0:+s.d;cal();list();if(innerWidth<861&&day)$('lt').scrollIntoView({block:'center'})}
   else if(s.c){cat=cat===s.c?'':s.c;cal();list()}
 });
@@ -433,7 +434,7 @@ $('dlg').addEventListener('close',()=>setHash(aves?'aves-de-galar':tr?'trocas':s
 $('clear').onclick=()=>{cat='';day=0;cal();list()};
 $('open').onclick=menu;
 $('share').onclick=x=>{const L=inMonth(month).filter(e=>e.b>=now&&['ev','cd','rd','hr','mx'].includes(e.c)&&(e.short||e.c==='ev'));copy(`*Calendário SavyGO*\n${range(month)}\n\n`+L.map(e=>`• ${when(e)}: *${e.t}*`).join('\n')+(BASE?'\n\nTodos os detalhes: '+BASE+'#'+slug(month):''),x.currentTarget)};
-function route(){const h=location.hash.slice(1);aves=h==='aves-de-galar';tr=h==='trocas'&&!!window.Trocas;vz=h==='vazamentos';const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
+function route(){const h=location.hash.slice(1);aves=h==='aves-de-galar';ld=h==='living-dex'&&!!window.Trocas;tr=ld||h==='trocas'&&!!window.Trocas;vz=h==='vazamentos';const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
 addEventListener('hashchange',route);
 route();
 setInterval(()=>{now=new Date();head()},30000);

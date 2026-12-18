@@ -90,7 +90,7 @@ window.Trocas = (() => {
   const tem = (u, b) => u[b >> 3] >> (b & 7) & 1;
   let view = 'mural', DX = null, dm = 'n', dq = '', dg = 0, dshow = 'todos', dtimer = 0, dsujo = false;
   function vbar() {
-    return `<div class="tmodo" role="tablist"><button role="tab" data-t="vmural" aria-selected="${view === 'mural'}">Mural de trocas</button><button role="tab" data-t="vdex" aria-selected="${view === 'dex'}">Minha Living Dex</button></div>`;
+    return `<div class="tmodo" role="tablist"><button role="tab" data-trocas aria-selected="${view === 'mural'}">Mural de trocas</button><button role="tab" data-ld aria-selected="${view === 'dex'}">Minha Living Dex</button></div>`;
   }
   async function dexPage() {
     if (!store.me) {
@@ -189,7 +189,8 @@ window.Trocas = (() => {
     $('fp-' + side).innerHTML = `<div class="fh"><b>Fundo de ${esc(NAME.get(x[0]))}${x[1] ? ' Brilhante' : ''}</b><button type="button" class="link" data-t="bgclose">Fechar</button></div><input type="search" data-fq="1" placeholder="Busque o local ou evento (ex.: Tóquio, GO Fest)" aria-label="Buscar fundo" autocomplete="off" value="${esc(v)}">
       <div class="sug fl">${w ? '' : opt('n', 'Sem fundo', '<span class="fi none"></span>') + (side === 'want' ? opt('0', 'Qualquer fundo (de localidade ou de evento)', '<span class="fi any"></span>') : '')}${all || '<p class="agn">Não achei esse fundo para esse Pokémon.</p>'}</div>`;
   }
-  async function draw() {
+  async function draw(v) {
+    if (v && v !== view) { dsalva(); view = v; draft = null; if (store.ready() && $('trocas').querySelector('.tmodo')) return page() }
     if (!store.ready()) return gate();
     if (!$('twall')) $('trocas').innerHTML = '<h2>Trocas</h2><p>Carregando as listas...</p>';
     if ($('tform') && $('tform').innerHTML) return;
@@ -239,8 +240,7 @@ window.Trocas = (() => {
   root.addEventListener('click', async e => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     const { t, k, i, code } = b.dataset;
-    if (t === 'vmural' || t === 'vdex') { await dsalva(); view = t === 'vdex' ? 'dex' : 'mural'; draft = null; page() }
-    else if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
+    if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
     else if (t === 'dx') {
       const n = +b.dataset.b, u = DX[dm]; u[n >> 3] ^= 1 << (n & 7); const on = !!tem(u, n);
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); dcount();
