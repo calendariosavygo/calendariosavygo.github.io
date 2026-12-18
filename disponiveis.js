@@ -10,28 +10,36 @@ const w = {}; for (const f of ['pokemon-trocas.js', 'livedex.js']) new Function(
 const PD = w.PKD, NB = Math.max(...PD.map(r => r[0])) + 1;
 const REG = [['de Alola', 'ALOLA'], ['de Galar', 'GALARIAN'], ['de Hisui', 'HISUIAN'], ['de Paldea', 'PALDEA']];
 const regiao = r => (REG.find(([t]) => r[2].includes(t)) || [])[1];
-const lancado = r => r[4] !== 0 && r[5] !== 'r';
+const lancado = r => r[4] !== 0 && (r[5] !== 'r' || !!r[6]);
 const TROCA = new Set(w.PKT.filter(p => p[1] < 20000).map(p => p[1]));
 
 (async () => {
   const hoje = new Date().toISOString().slice(0, 10).replace(/-/g, '/');
+  const gm = await (await fetch('https://raw.githubusercontent.com/PokeMiners/game_masters/master/latest/latest.json', { headers: UA })).json();
+  // nome da espécie no GO (ex.: 412 -> BURMY), para tirar o prefixo dos códigos de forma (BURMY_SANDY -> SANDY)
+  const NOME = {}; for (const t of gm) { const m = /^V(\d{4})_POKEMON_([A-Z0-9_]+)$/.exec(t.templateId); if (m && t.data && t.data.pokemonSettings && !t.data.pokemonSettings.form) NOME[+m[1]] = m[2] }
+  const forma = (n, f) => { const p = NOME[n]; return p && f.startsWith(p + '_') ? f.slice(p.length + 1) : f };
+  const RG = /^(ALOLA|GALARIAN|HISUIAN|PALDEA)/;
   const ld = await (await fetch('https://leekduck.com/shiny/pms.json', { headers: UA })).json();
   const shiny = new Set();
   for (const x of ld) {
     if (!x.released_date || x.released_date > hoje) continue;
     let m = /^pm(\d+)$/.exec(x.aa_fn); if (m) { shiny.add(m[1]); continue }
-    m = /^pm(\d+)\.f(ALOLA|GALARIAN|HISUIAN|PALDEA)/.exec(x.aa_fn); if (m) shiny.add(m[1] + '.' + m[2]);
+    m = /^pm(\d+)\.f([A-Z0-9_]+)$/.exec(x.aa_fn); if (!m) continue;
+    const f = forma(+m[1], m[2]), rg = (RG.exec(f) || [])[1];
+    if (rg) { shiny.add(m[1] + '.' + rg); continue }
+    shiny.add(m[1]); shiny.add(m[1] + '.' + f); // a forma padrão às vezes tem nome (ex.: Giratina Alterado)
   }
-  const gm = await (await fetch('https://raw.githubusercontent.com/PokeMiners/game_masters/master/latest/latest.json', { headers: UA })).json();
   const sombra = new Set();
   for (const t of gm) {
     const p = t.data && t.data.pokemonSettings, m = /^V(\d{4})_POKEMON_/.exec(t.templateId);
     if (!p || !m || !p.shadow) continue;
-    const f = String(p.form || ''), rg = (/_(ALOLA|GALARIAN|HISUIAN|PALDEA)/.exec(f) || [])[1];
-    sombra.add(rg ? +m[1] + '.' + rg : String(+m[1]));
+    const n = +m[1], f = forma(n, String(p.form || '')), rg = (/(?:^|_)(ALOLA|GALARIAN|HISUIAN|PALDEA)/.exec(f) || [])[1];
+    if (rg) { sombra.add(n + '.' + rg); continue }
+    sombra.add(String(n)); if (f && f !== 'NORMAL') sombra.add(n + '.' + f);
   }
   if (shiny.size < 500 || sombra.size < 300) throw new Error(`dados estranhos: brilhantes ${shiny.size}, sombrosos ${sombra.size}`);
-  const chave = r => { const rg = regiao(r); return rg ? r[3] + '.' + rg : String(r[3]) };
+  const chave = r => { const rg = r[6] || regiao(r); return rg ? r[3] + '.' + rg : String(r[3]) };
   const ok = {
     n: r => lancado(r),
     s: r => lancado(r) && shiny.has(chave(r)),

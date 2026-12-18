@@ -94,7 +94,10 @@ window.Trocas = (() => {
   /* aba Regionais: exclusivos de região; quem tem variação (Vivillon, Flabébé...) aparece pelas variações */
   const PR = new Set(window.PKR || []), PRV = new Set(PD.filter(r => r[5] === 'r').map(r => r[3]));
   const PDR = PD.filter(r => r[5] === 'r' || r[1] === r[3] && PR.has(r[3]) && !PRV.has(r[3])), PDM = PD.filter(r => r[5] !== 'r');
-  const linhas = () => dm === 'r' ? PDR : PDM.filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
+  /* Normal, Brilhante, 100%, Brilhante 100% e Sortudo mostram as variações (padrões de Vivillon, cores de Flabébé, cortes de Furfrou...) no lugar da linha única */
+  const VM = new Set(['n', 's', 'h', 'b', 'l']), PDV = PDM.flatMap(r => r[1] === r[3] && PRV.has(r[3]) ? PD.filter(v => v[5] === 'r' && v[3] === r[3]) : [r]);
+  const base = m => m === 'r' ? PDR : VM.has(m) ? PDV : PDM;
+  const linhas = () => base(dm).filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
   const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS'], ['r', 'Regionais']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
@@ -104,8 +107,8 @@ window.Trocas = (() => {
      para a dex poder ser completada. Na Normal, os que ainda não chegaram aparecem tracejados, fora da conta. */
   const PKA = window.PKA || {}, DK = { n: 'n', h: 'n', z: 'n', g: 'n', q: 'n', s: 's', b: 's', o: 'o', p: 'o', l: 'l' };
   const DISP = Object.fromEntries(Object.entries(DK).map(([m, k]) => [m, PKA[k] ? unb(PKA[k]) : null]));
-  const existe = (m, r) => m === 'r' || (DISP[m] ? !!tem(DISP[m], r[0]) : r[4] !== 0);
-  const conta = m => { const l = m === 'r' ? PDR : PDM.filter(r => existe(m, r)); return [l.filter(r => tem(DX[m], r[0])).length, l.length] };
+  const existe = (m, r) => r[5] === 'r' && r[4] === 0 ? false : m === 'r' || r[5] === 'r' && !r[6] || (DISP[m] ? !!tem(DISP[m], r[0]) : r[4] !== 0);
+  const conta = m => { const l = base(m).filter(r => existe(m, r)); return [l.filter(r => tem(DX[m], r[0])).length, l.length] };
   let view = 'mural', DX = null, dm = 'n', dq = '', dg = 0, dshow = 'todos', dtimer = 0, dsujo = false;
   /* troca x Living Dex: quem tem para troca um Pokémon que falta na minha dex (normal ou brilhante).
      A comparação é feita aqui no aparelho: ninguém vê a dex dos outros. */
@@ -171,15 +174,15 @@ window.Trocas = (() => {
   }
   function dcount() {
     queueMicrotask(() => { dof(); selo() });
-    const u = DX[dm], c = f => { const l = PDM.filter(r => existe(dm, r) && f(r)); return [l.filter(r => tem(u, r[0])).length, l.length] };
+    const u = DX[dm], c = f => { const l = base(dm).filter(r => existe(dm, r) && f(r)); return [l.filter(r => tem(u, r[0])).length, l.length] };
     const [feitos, total] = conta(dm), md = MOD.find(m => m[0] === dm)[1], fim = total > 0 && feitos === total;
     root.querySelectorAll('[data-t=dmod]').forEach(b => { const [a, z] = conta(b.dataset.k); b.classList.toggle('ok', z > 0 && a === z) });
     const bar = root.querySelector('.dxbar'); if (bar) bar.classList.toggle('dxok', fim);
     const parabens = fim ? `<p class="dxfim">🏆 Living Dex ${md} completa! Você pegou todos os ${total}.</p>` : '';
     $('dxpb').style.width = (total ? feitos / total * 100 : 0).toFixed(1) + '%';
     if (dm === 'r') { $('dxcnt').innerHTML = parabens + `<b>${feitos}</b> de ${total} regionais e variações`; return }
-    const [oks, ns] = c(r => typeof r[1] === 'number' && r[1] <= 1025), [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string' && r[5] !== 'r'), sp = { length: ns };
-    $('dxcnt').innerHTML = parabens + `<b>${oks}</b> de ${ns} espécies${nr ? ` · ${okr} de ${nr} formas regionais` : ''}${nf ? ` · ${okf} de ${nf} fêmeas` : ''}`;
+    const [oks, ns] = c(r => typeof r[1] === 'number' && r[1] <= 1025), [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string' && !r[5]), [oka, na] = c(r => r[5] === 'a'), [okv, nv] = c(r => r[5] === 'r'), sp = { length: ns };
+    $('dxcnt').innerHTML = parabens + `<b>${oks}</b> de ${ns} espécies${nr ? ` · ${okr} de ${nr} formas regionais` : ''}${nf ? ` · ${okf} de ${nf} fêmeas` : ''}${na ? ` · ${oka} de ${na} formas especiais` : ''}${nv ? ` · ${okv} de ${nv} variações` : ''}`;
   }
   /* busca: "Pikachu", "#25", ou vários separados por vírgula: "1, 4, 7, mewtwo, 152-160".
      Um número sozinho traz a espécie e os regionais; numa lista, só a espécie. */
