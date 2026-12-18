@@ -860,7 +860,7 @@ window.PKD=[
 [856,804,"Naganadel",804],
 [857,805,"Stakataka",805],
 [858,806,"Blacephalon",806],
-[859,807,"Zeraora",807,0],
+[859,807,"Zeraora",807],
 [860,808,"Meltan",808],
 [861,809,"Melmetal",809],
 [862,810,"Grookey",810],
@@ -1350,4 +1350,4 @@ window.PKD=[
 /* Regionais (exclusivos de região no GO). Quem tem variação (linhas com "r" no fim) aparece pelas variações. */
 window.PKR=[83,115,122,128,214,222,313,314,324,335,336,337,338,357,369,417,422,423,439,441,455,480,481,482,511,512,513,514,515,516,538,539,550,556,561,626,631,632,666,669,670,671,676,701,707,741,764,797,798,805,806,874,931,978];
 /* Disponíveis em cada modalidade (bits), gerado por disponiveis.js em 2026/12/18: n = já lançados (vale também para 100%, 0%, XXL, XXS), s = brilhante, o = sombroso (e purificado), l = sortudo */
-window.PKA={"n":"________________________________________________________________________________________2f__________________________________________v_____z__9_3__-f_____3QD_4_7______-Hf_bvDQAfgIPA________________BwAAAAAAAOD_________________AQ","s":"________________________________________________________________________________________mf___________3_9________________________5f__v____rj_-R_2_48ZcPD8_zQDMYzb__l_-DADfpavDQAfgIDA________________BwAAAAAAAOD_____93_5v___439JAA","o":"__8_43-ez_________n__3_f893B_3__8wT8_Djv_XuG_gn-_f8BPofjy2fAb3_4f54--P_4_zkPAOcNOH54D3_4if_HAP_sGAdw4z_wDzwe4MdjAA4u_P8AAMDAD8BgAIBzAJgZAAAAAAAAAA4AAAAA7AAAAAAaAAAAAAAAAACAAAAAAADA83Pu_-8-Bu9z8M8fAAAAAAAAAOAAAAAACAAAOAAAAADAAQ","l":"_____________________________3___________________f_____v_______________5________________gf________________________9__P_9________4___v_____z_-Z_3__-f_____3QD_437______-Hf_bvDQAfgIPA________________BwAAAAAAAOD_____f_z3_8H_7_-_AQ"};
+window.PKA={"n":"________________________________________________________________________________________2f__________________________________________v_____z__9____-f_____3QD_4_7______-Hf_bvDQAfgIPA________________BwAAAAAAAOD_________________AQ","s":"________________________________________________________________________________________mf___________3_9________________________5f__v____rj_-R_2_48ZcPD8_zQDMYzb__l_-DADfpavDQAfgIDA________________BwAAAAAAAOD_____93_5v___439JAA","o":"__8_43-ez_________n__3_f893B_3__8wT8_Djv_XuG_gn-_f8BPofjy2fAb3_4f54--P_4_zkPAOcNOH54D3_4if_HAP_sGAdw4z_wDzwe4MdjAA4u_P8AAMDAD8BgAIBzAJgZAAAAAAAAAA4AAAAA7AAAAAAaAAAAAAAAAACAAAAAAADA83Pu_-8-Bu9z8M8fAAAAAAAAAOAAAAAACAAAOAAAAADAAQ","l":"_____________________________3___________________f_____v_______________5________________gf________________________9__P_9________4___v_____z_-Z_3__-f_____3QD_437______-Hf_bvDQAfgIPA________________BwAAAAAAAOD_____f_z3_8H_7_-_AQ"};

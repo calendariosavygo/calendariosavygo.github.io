@@ -82,7 +82,7 @@ h1 img{position:static!important;width:100%;height:auto}
 .dxmod button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:inherit;font:800 15px "Nunito Sans",sans-serif;cursor:pointer}
 .dxmod button[aria-selected=true]{background:#6a26d9;border-color:#6a26d9;color:#fff}
 .dxbar{margin:8px 0 12px}.dxbar b{font-size:20px}.dxp{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.dxp i{display:block;height:100%;background:linear-gradient(90deg,#6a26d9,#d81b7f);transition:width .3s}
-.dxf{display:grid;grid-template-columns:1fr auto auto;gap:8px}.dxf select{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:0 8px}
+.dxf{display:grid;grid-template-columns:1fr auto auto;gap:8px}.dxesp{grid-column:1/-1;display:flex;align-items:center;gap:10px;font-weight:700;font-size:14px;cursor:pointer}.dxesp[hidden]{display:none}.dxesp input{width:22px;height:22px;accent-color:#d81b7f;flex:none}.dxf select{min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:0 8px}
 @media(max-width:560px){.dxf{grid-template-columns:1fr 1fr}.dxf input{grid-column:1/-1}}
 .dxtroca{margin-top:12px;padding:12px 14px;border-radius:14px;background:light-dark(#fff6d6,#2f2600);border:2px solid #ffd23f}.dxtroca h3{font-size:18px;margin:0 0 6px}.dxtroca ul{list-style:none;padding:0;margin:0;display:grid;gap:8px}.dxtroca li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}.dxtroca .cp{min-height:38px}
 .dxmod button.ok{background:linear-gradient(135deg,#ffe066,#f5b301);border-color:#d99a00;color:#2b1d00}.dxmod button.ok::after{content:" 🏆"}.dxmod button.ok[aria-selected=true]{box-shadow:0 0 0 3px #6a26d9}
@@ -240,8 +240,8 @@ footer a{color:#fff;font-weight:800}
 <dialog id="menu" aria-label="Menu de eventos"></dialog>
 <script src="pokemon-trocas.js?v=f9bf3e29"></script>
 <script src="fundos.js?v=8d958e8e"></script>
-<script src="livedex.js?v=edc73c9d"></script>
-<script src="trocas.js?v=45f8bf5d"></script>
+<script src="livedex.js?v=ea2c34f2"></script>
+<script src="trocas.js?v=ec4a70c8"></script>
 <script>
 {
 const BASE='https://calendariosavygo.github.io/';
@@ -437,7 +437,7 @@ const vzn=d=>{const p=(window.PKT||[]).find(x=>x[1]===d);return p?p[0]:'Pokémon
 function drawVaz(){
   const el=$('vaz');
   const top=`<h2>Vazamentos</h2><p>O que pode chegar ao Pokémon GO, achado no código e nos arquivos do jogo pelos data-miners. Notícias e anúncios ficam na aba Notícias. Atualiza sozinho a cada 3 horas.</p><p class="vzaviso">⚠️ Vazamento não é anúncio oficial: pode mudar, atrasar ou nunca sair. Os textos e as matérias abrem traduzidos automaticamente para o português.</p>`;
-  const links=`<h3>Siga as fontes</h3><div class="vzlinks"><a href="https://x.com/PokeMiners" target="_blank" rel="noopener">PokeMiners no X</a><a href="https://x.com/thepokemodgroup" target="_blank" rel="noopener">Pokemod Group no X</a><a href="https://pokemongohub.net/" target="_blank" rel="noopener">Pokémon GO Hub</a><a href="https://github.com/PokeMiners/pogo_assets" target="_blank" rel="noopener">Arquivos dos PokeMiners</a></div>`;
+  const links=`<h3>Siga as fontes</h3><div class="vzlinks"><a href="https://x.com/Poke_Miners" target="_blank" rel="noopener">PokeMiners no X</a><a href="https://x.com/thepokemodgroup" target="_blank" rel="noopener">Pokemod Group no X</a><a href="https://pokemongohub.net/" target="_blank" rel="noopener">Pokémon GO Hub</a><a href="https://github.com/PokeMiners/pogo_assets" target="_blank" rel="noopener">Arquivos dos PokeMiners</a></div>`;
   if(!VZ){el.innerHTML=top+'<p>Carregando…</p>'+links;
     fetch('vazamentos.json?t='+Math.floor(Date.now()/6e5)).then(r=>r.json()).then(j=>{VZ=j;if(vz)drawVaz()}).catch(()=>{VZ={noticias:[],arquivos:[],erro:1};if(vz)drawVaz()});return}
   const arq=VZ.arquivos.length?`<h3>Arquivos novos no jogo</h3><p>Visuais que os PokeMiners acharam nos arquivos do Pokémon GO. Geralmente são trajes e formas de eventos que ainda vão sair.</p><div class="vzarq">${VZ.arquivos.map(a=>`<figure><img src="${esc(a.img)}" alt="" loading="lazy"><b>${esc(vzn(a.dex))}</b>${a.forma?esc(a.forma)+'<br>':''}<small>${vzd(a.data)}</small></figure>`).join('')}</div>`:'';
@@ -455,7 +455,7 @@ let aves=false,tr=false,vz=false,ld=false,nt=false;
 const AV=[['articuno','Articuno de Galar','Psíquico e Voador','Ventania',250,197,207,'azul, como o Articuno comum','#8a6fc4','#3aa0dc'],['zapdos','Zapdos de Galar','Lutador e Voador','Nublado ou Ventania',252,189,207,'amarelo, como o Zapdos comum','#f0703a','#f3c13a'],['moltres','Moltres de Galar','Sombrio e Voador','Neblina ou Ventania',202,231,207,'laranja e amarelo, como o Moltres comum','#d8345f','#f59a2f']];
 const avt=()=>'*Aves de Galar no Incenso de Aventura Diário*\nCP de 100% (nível máximo do encontro)\n\n'+AV.map(x=>{const p={a:x[4],b:x[5],s:x[6]};return`• ${x[1]}: *${cpv(p,30)}* sem clima, *${cpv(p,35)}* com clima (${x[3]})`}).join('\n')+(BASE?'\n\n'+BASE+'#aves-de-galar':'');
 function drawAves(){
-  $('aves').innerHTML=`<h2>Aves de Galar</h2><p>Articuno, Zapdos e Moltres de Galar só aparecem com o Incenso de Aventura Diário. Veja a versão Brilhante e o CP de 100% de cada uma.</p><div class="birds">${AV.map(x=>{const p={a:x[4],b:x[5],s:x[6]};return`<article class="bird" style="--a:${x[8]};--z:${x[9]}"><div class="two"><div><img src="img/g-${x[0]}.png" alt="${x[1]}">Normal</div><div><img src="img/gs-${x[0]}.png" alt="${x[1]} Brilhante">Brilhante</div></div><div class="tx"><h3>${x[1]}</h3><p>${x[2]}</p><p>Brilhante: ${x[7]}.</p><dl><dt>CP 100% sem clima<small>Nível 30, o máximo</small></dt><dd>${cpv(p,30)}</dd><dt>CP 100% com clima<small>Nível 35, com ${x[3]}</small></dt><dd>${cpv(p,35)}</dd></dl><details><summary>CP 100% nos outros níveis</summary><div class="lv">${CPM.map((_,i)=>`<span><small>Nv. ${i+1}</small>${cpv(p,i+1)}</span>`).join('')}</div></details></div></article>`}).join('')}</div>
+  $('aves').innerHTML=`<h2>Aves de Galar</h2><p>Articuno, Zapdos e Moltres de Galar só aparecem com o Incenso de Aventura Diário. Veja a versão Brilhante e o CP de 100% de cada uma. Os CPs foram conferidos com os atributos do jogo e com a tabela do Pokémon GO Hub.</p><div class="birds">${AV.map(x=>{const p={a:x[4],b:x[5],s:x[6]};return`<article class="bird" style="--a:${x[8]};--z:${x[9]}"><div class="two"><div><img src="img/g-${x[0]}.png" alt="${x[1]}">Normal</div><div><img src="img/gs-${x[0]}.png" alt="${x[1]} Brilhante">Brilhante</div></div><div class="tx"><h3>${x[1]}</h3><p>${x[2]}</p><p>Brilhante: ${x[7]}.</p><dl><dt>CP 100% sem clima<small>Nível 30, o máximo</small></dt><dd>${cpv(p,30)}</dd><dt>CP 100% com clima<small>Nível 35, com ${x[3]}</small></dt><dd>${cpv(p,35)}</dd></dl><details><summary>CP 100% nos outros níveis</summary><p class="agn">Na natureza elas vêm do nível 1 ao 30 sem clima e do 6 ao 35 com o clima que as favorece.</p><div class="lv">${CPM.map((_,i)=>`<span><small>Nv. ${i+1}</small>${cpv(p,i+1)}</span>`).join('')}</div></details></div></article>`}).join('')}</div>
   <div class="how"><div><h3>Como aumentar os encontros</h3><ul>
   <li><b>Ative todo dia.</b> O Incenso de Aventura Diário é grátis, uma vez por dia, e dura 15 minutos.</li>
   <li><b>Ande sem parar.</b> Os Pokémon só aparecem com frequência enquanto você se move. Vá em linha reta, de preferência.</li>

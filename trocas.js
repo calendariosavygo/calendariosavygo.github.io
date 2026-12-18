@@ -96,7 +96,10 @@ window.Trocas = (() => {
   const PDR = PD.filter(r => r[5] === 'r' || r[1] === r[3] && PR.has(r[3]) && !PRV.has(r[3])), PDM = PD.filter(r => r[5] !== 'r');
   /* Todas as modalidades, menos Sombroso e Purificado, mostram as variações (padrões de Vivillon, cores de Flabébé, cortes de Furfrou...) no lugar da linha única */
   const VM = new Set(['n', 's', 'h', 'b', 'z', 'g', 'q', 'l']), PDV = PDM.flatMap(r => r[1] === r[3] && PRV.has(r[3]) ? PD.filter(v => v[5] === 'r' && v[3] === r[3]) : [r]);
-  const base = m => m === 'r' ? PDR : VM.has(m) ? PDV : PDM;
+  /* Só as 1025 espécies: sem fêmeas, formas e variações (escolha guardada no aparelho) */
+  const PESP = PDM.filter(r => typeof r[1] === 'number' && r[1] <= 1025);
+  let desp = false; try { desp = localStorage.getItem('dex-esp') === '1' } catch (e) { }
+  const base = m => m === 'r' ? PDR : desp ? PESP : VM.has(m) ? PDV : PDM;
   const linhas = () => base(dm).filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
   const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS'], ['r', 'Regionais']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
@@ -165,11 +168,13 @@ window.Trocas = (() => {
       <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
-      <select id="dxs" aria-label="Mostrar"><option value="todos">Todos</option><option value="falta"${dshow === 'falta' ? ' selected' : ''}>Só os que faltam</option><option value="tem"${dshow === 'tem' ? ' selected' : ''}>Só os que tenho</option></select></div>
+      <select id="dxs" aria-label="Mostrar"><option value="todos">Todos</option><option value="falta"${dshow === 'falta' ? ' selected' : ''}>Só os que faltam</option><option value="tem"${dshow === 'tem' ? ' selected' : ''}>Só os que tenho</option></select>
+      <label class="dxesp"><input type="checkbox" id="dxesp"${desp ? ' checked' : ''}> Só as 1025 espécies (sem fêmeas, formas e variações)</label></div>
       <p class="agn">Toque nos Pokémon para marcar ou desmarcar, um atrás do outro. Para marcar vários de uma vez, digite os números ou nomes separados por vírgula (ex.: 1, 4, 7, 25) ou uma faixa (ex.: 1-151) e use o botão Marcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div id="dxof"></div><div id="dxpush"></div><div class="dxacts" id="dxacts"></div><div class="dxg" id="dxgrid"></div>`;
     $('dxq').oninput = e => { dq = e.target.value; dgrid() };
     $('dxg').onchange = e => { dg = +e.target.value; dgrid() };
     $('dxs').onchange = e => { dshow = e.target.value; dgrid() };
+    $('dxesp').onchange = e => { desp = e.target.checked; try { localStorage.setItem('dex-esp', desp ? '1' : '0') } catch (x) { } dgrid() };
     dgrid(); dof(); selo(); avisoBox();
   }
   function dcount() {
@@ -181,7 +186,8 @@ window.Trocas = (() => {
     const parabens = fim ? `<p class="dxfim">🏆 Living Dex ${md} completa! Você pegou todos os ${total}.</p>` : '';
     $('dxpb').style.width = (total ? feitos / total * 100 : 0).toFixed(1) + '%';
     if (dm === 'r') { $('dxcnt').innerHTML = parabens + `<b>${feitos}</b> de ${total} regionais e variações`; return }
-    const [oks, ns] = c(r => typeof r[1] === 'number' && r[1] <= 1025), [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string' && !r[5]), [oka, na] = c(r => r[5] === 'a'), [okv, nv] = c(r => r[5] === 'r'), sp = { length: ns };
+    const esp = new Map(); for (const r of base(dm)) if (existe(dm, r) && (typeof r[1] === 'number' && r[1] <= 1025 || r[5] === 'r')) esp.set(r[3], esp.get(r[3]) || !!tem(u, r[0]));
+    const oks = [...esp.values()].filter(Boolean).length, ns = esp.size, [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string' && !r[5]), [oka, na] = c(r => r[5] === 'a'), [okv, nv] = c(r => r[5] === 'r'), sp = { length: ns };
     $('dxcnt').innerHTML = parabens + `<b>${oks}</b> de ${ns} espécies${nr ? ` · ${okr} de ${nr} formas regionais` : ''}${nf ? ` · ${okf} de ${nf} fêmeas` : ''}${na ? ` · ${oka} de ${na} formas especiais` : ''}${nv ? ` · ${okv} de ${nv} variações` : ''}`;
   }
   /* busca: "Pikachu", "#25", ou vários separados por vírgula: "1, 4, 7, mewtwo, 152-160".
@@ -204,6 +210,7 @@ window.Trocas = (() => {
     const falta = l.filter(r => !tem(u, r[0])).length, md = MOD.find(m => m[0] === dm)[1];
     $('dxacts').innerHTML = (bq || g) && l.length ? `<button type="button" class="wa" data-t="dxall" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === l.length ? 'os' : 'os que faltam dos'} ${l.length} em ${md}</button>${l.length - falta ? `<button type="button" class="cp" data-t="dxall" data-v="0">Desmarcar ${l.length - falta}</button>` : ''}` : '';
     $('dxgrid').dataset.mod = dm;
+    if ($('dxesp')) $('dxesp').parentElement.hidden = dm === 'r';
     $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr([r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
     dcount();
   }
