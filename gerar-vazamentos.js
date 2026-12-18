@@ -1,0 +1,94 @@
+// Gera vazamentos.json: notícias do Pokémon GO Hub (traduzidas) e arquivos novos achados pelos PokeMiners.
+// Roda sozinho no GitHub Actions (.github/workflows/vazamentos.yml). Se uma fonte falhar, mantém o que já tinha.
+const fs = require('fs');
+const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36' };
+const OUT = 'vazamentos.json';
+const old = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { noticias: [], arquivos: [] };
+
+const ent = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>/g, ' ')
+  .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
+  .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
+  .replace(/\s+/g, ' ').trim();
+const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? ent(m[1]) : '' };
+
+async function traduz(t) {
+  if (!t) return t;
+  try {
+    t = PRE.reduce((a, [r, v]) => a.replace(r, v), t);
+    const r = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=pt&dt=t&q=' + encodeURIComponent(t));
+    const j = await r.json();
+    return glos(j[0].map(p => p[0]).join('') || t);
+  } catch { return t }
+}
+// Termos do jeito que o grupo fala (o tradutor erra os nomes do jogo)
+const GL = [[/Spotlight Hour/gi, 'Hora do Holofote'], [/Hora em destaque/gi, 'Hora do Holofote'], [/Raid Hour/gi, 'Hora da Reide'],
+  [/Dia de Raid/gi, 'Dia de Reides'], [/\bRaids?\b/g, m => m.length > 4 ? 'reides' : 'reide'], [/\bataques? (de )?cinco estrelas/gi, 'reides de cinco estrelas'],
+  [/ataques? (de |com |ao )?(chefes?|Mega)/gi, 'reides de $2'], [/Guia de ataque ao/gi, 'Guia de reide do'], [/Guia de ataque/gi, 'Guia de reide'],
+  [/Dia d[ae] Comunidade|Dia Comunitário/gi, 'Dia Comunitário'], [/Pesquisa cronometrada/gi, 'Pesquisa temporária'], [/Chuvas Menores/gi, 'Chuvas de Minior'],
+  [/Max Monday/gi, 'Segunda Max'], [/Armored Mewtwo/gi, 'Mewtwo Armadurado'], [/Clone Pokémon/gi, 'Pokémon Clonados'], [/brilhantes?/gi, m => m],
+  [/\bshiny\b/gi, 'brilhante'], [/negociação|comércio/gi, 'troca'], [/negociações/gi, 'trocas']];
+GL.push([/academias?/gi, m => m.length > 8 ? 'ginásios' : 'ginásio'], [/\b(d?)os reides\b/g, '$1as reides'], [/\b(n?)os reides\b/g, '$1as reides'], [/\bdo reide\b/g, 'da reide']);
+const PRE = [[/Super Mega Raid Day/g, 'Dia de Super Mega Reides'], [/Raid Day/g, 'Dia de Reides'], [/Raid Pass(es)?/g, 'Passes de Reide'],
+  [/Lucky Trades?/g, 'Trocas da Sorte'], [/Spotlight Hour/g, 'Hora do Holofote'], [/Raid Hour/g, 'Hora da Reide'], [/Community Day/g, 'Dia Comunitário']];
+const glos = s => GL.reduce((a, [r, v]) => a.replace(r, v), s);
+
+const FORA = /Pokémon Sleep|TCG|Pokémon Champions|Niantic Spatial|Story|Monopoly|Pokopia|Pokémon Legends/i;
+const VAZ = /datamin|data min|leak|rumou?r|spotted in (the )?code|found in (the )?code|in the game code|apk|teardown|unreleased|coming soon|upcoming|hint|tease/i;
+
+async function noticias() {
+  const r = await fetch('https://pokemongohub.net/feed/', { headers: UA });
+  if (!r.ok) throw new Error('Hub ' + r.status);
+  const xml = await r.text();
+  const itens = xml.split('<item>').slice(1).map(x => {
+    const cats = [...x.matchAll(/<category>([\s\S]*?)<\/category>/g)].map(m => ent(m[1]));
+    return { t: tag(x, 'title'), l: tag(x, 'link'), d: new Date(tag(x, 'pubDate')).toISOString(), c: cats, r: tag(x, 'description').replace(/The post .*$/, '').slice(0, 260) };
+  }).filter(i => i.t && !FORA.test(i.c[0] || '') && !FORA.test(i.t)).slice(0, 20);
+  const cache = new Map(old.noticias.map(n => [n.link, n]));
+  const out = [];
+  for (const i of itens) {
+    const c = cache.get(i.l);
+    const vaz = VAZ.test(i.t + ' ' + i.c.join(' ') + ' ' + i.r);
+    if (c) { out.push({ ...c, vazamento: vaz }); continue }
+    out.push({ titulo: await traduz(i.t), resumo: await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, '…')), link: i.l, data: i.d, vazamento: vaz, fonte: 'Pokémon GO Hub' });
+  }
+  return out;
+}
+
+const PAL = { HALLOWEEN: 'Halloween', ANNIVERSARY: 'aniversário', GIGANTAMAX: 'Gigantamax', METEOR: 'meteoro', BLUE: 'azul', GREEN: 'verde', RED: 'vermelho',
+  INDIGO: 'anil', ORANGE: 'laranja', VIOLET: 'violeta', YELLOW: 'amarelo', HOLIDAY: 'festivo', WINTER: 'inverno', SUMMER: 'verão', SPRING: 'primavera', FALL: 'outono',
+  NEW: 'novo', YEAR: 'ano', COSTUME: 'traje', SHADOW: 'sombroso', THAILAND: 'Tailândia', JAPAN: 'Japão', KOREA: 'Coreia', BRAZIL: 'Brasil', DYNAMAX: 'Dynamax', FEMALE: 'fêmea', MALE: 'macho' };
+const nomeForma = f => f.split('_').filter((w, i) => w && !/^\d{1,2}$/.test(w) && !(i === 0 && w.length === 1))
+  .map(w => PAL[w] || w.toLowerCase()).join(' ');
+
+async function arquivos() {
+  const h = { ...UA, Accept: 'application/vnd.github+json' };
+  if (process.env.GITHUB_TOKEN) h.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
+  const r = await fetch('https://api.github.com/repos/PokeMiners/pogo_assets/commits?per_page=40', { headers: h });
+  if (!r.ok) throw new Error('GitHub ' + r.status);
+  const out = [], vistos = new Set();
+  for (const c of await r.json()) {
+    if (c.parents && c.parents.length > 1) continue; // merges repetem os arquivos
+    const d = await (await fetch(c.url, { headers: h })).json();
+    for (const f of d.files || []) {
+      const m = f.filename.match(/^Images\/Pokemon - 256x256\/(?:Addressable Assets\/)?pm(\d+)(?:\.f([A-Z0-9_]+))?(?:\.c([A-Z0-9_]+))?(\.g2)?\.icon\.png$/);
+      if (f.status !== 'added' || !m) continue;
+      const forma = nomeForma(m[2] || m[3] || ''), k = m[1] + '|' + forma, n = out.filter(o => o.dex === +m[1]).length;
+      if (vistos.has(k) || n >= 2) continue; // no máximo 2 por Pokémon (o Minior tem 14 cores)
+      vistos.add(k);
+      out.push({ dex: +m[1], forma, img: 'https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/' + f.filename.split('/').map(encodeURIComponent).join('/'), data: c.commit.author.date });
+      if (out.length >= 24) return out;
+    }
+  }
+  return out;
+}
+
+(async () => {
+  const novo = { ...old };
+  try { novo.noticias = await noticias() } catch (e) { console.error('notícias:', e.message) }
+  try { novo.arquivos = await arquivos() } catch (e) { console.error('arquivos:', e.message) }
+  const antes = JSON.stringify({ n: old.noticias, a: old.arquivos }), depois = JSON.stringify({ n: novo.noticias, a: novo.arquivos });
+  if (antes === depois && fs.existsSync(OUT)) return console.log('sem novidade');
+  novo.atualizado = new Date().toISOString();
+  fs.writeFileSync(OUT, JSON.stringify(novo, null, 1));
+  console.log('notícias', novo.noticias.length, 'arquivos', novo.arquivos.length);
+})();
