@@ -106,10 +106,10 @@ window.Trocas = (() => {
     $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><span class="dxst" id="dxst" aria-live="polite"></span></div>
       <div class="dxmod" role="tablist">${MOD.map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === dm}">${t}</button>`).join('')}</div>
       <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
-      <div class="dxf"><input id="dxq" type="search" placeholder="Nome ou #número" aria-label="Buscar na Living Dex" value="${esc(dq)}" autocomplete="off">
+      <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
       <select id="dxs" aria-label="Mostrar"><option value="todos">Todos</option><option value="falta"${dshow === 'falta' ? ' selected' : ''}>Só os que faltam</option><option value="tem"${dshow === 'tem' ? ' selected' : ''}>Só os que tenho</option></select></div>
-      <p class="agn">Toque no Pokémon para marcar ou desmarcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div class="dxg" id="dxgrid"></div>`;
+      <p class="agn">Toque nos Pokémon para marcar ou desmarcar, um atrás do outro. Para marcar vários de uma vez, digite os números ou nomes separados por vírgula (ex.: 1, 4, 7, 25) ou uma faixa (ex.: 1-151) e use o botão Marcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div class="dxacts" id="dxacts"></div><div class="dxg" id="dxgrid"></div>`;
     $('dxq').oninput = e => { dq = e.target.value; dgrid() };
     $('dxg').onchange = e => { dg = +e.target.value; dgrid() };
     $('dxs').onchange = e => { dshow = e.target.value; dgrid() };
@@ -120,9 +120,25 @@ window.Trocas = (() => {
     $('dxcnt').innerHTML = `<b>${oks}</b> de ${sp.length} espécies${PD.length > sp.length ? ` · ${ok - oks} de ${PD.length - sp.length} regionais` : ''}`;
     $('dxpb').style.width = (oks / sp.length * 100).toFixed(1) + '%';
   }
+  /* busca: "Pikachu", "#25", ou vários separados por vírgula: "1, 4, 7, mewtwo, 152-160".
+     Um número sozinho traz a espécie e os regionais; numa lista, só a espécie. */
+  function dbusca(s) {
+    const p = s.split(/[,;]+/).map(x => x.trim()).filter(Boolean);
+    if (!p.length) return null;
+    const lista = p.length > 1 || /\d\s*-\s*#?\d/.test(s);
+    const fs = p.map(t => {
+      const f = /^#?(\d{1,4})\s*-\s*#?(\d{1,4})$/.exec(t); if (f) { const a = Math.min(+f[1], +f[2]), b = Math.max(+f[1], +f[2]); return r => r[1] <= 1025 && r[3] >= a && r[3] <= b }
+      const n = num(t); if (n) return lista ? r => r[1] === n : r => r[3] === n;
+      const w = norm(t); return r => norm(r[2]).includes(w);
+    });
+    return r => fs.some(f => f(r));
+  }
+  let dvis = [];
   function dgrid() {
-    const u = DX[dm], w = norm(dq.trim()), n = num(dq), sh = dm === 's' || dm === 'b', g = GEN[dg - 1];
-    const l = PD.filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (n ? r[3] === n : !w || norm(r[2]).includes(w)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
+    const u = DX[dm], bq = dbusca(dq), sh = dm === 's' || dm === 'b', g = GEN[dg - 1];
+    const l = dvis = PD.filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (!bq || bq(r)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
+    const falta = l.filter(r => !tem(u, r[0])).length, md = MOD.find(m => m[0] === dm)[1];
+    $('dxacts').innerHTML = (bq || g) && l.length ? `<button type="button" class="wa" data-t="dxall" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === l.length ? 'os' : 'os que faltam dos'} ${l.length} em ${md}</button>${l.length - falta ? `<button type="button" class="cp" data-t="dxall" data-v="0">Desmarcar ${l.length - falta}</button>` : ''}` : '';
     $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr([r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
     dcount();
   }
@@ -241,6 +257,12 @@ window.Trocas = (() => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     const { t, k, i, code } = b.dataset;
     if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
+    else if (t === 'dxall') {
+      const v = b.dataset.v === '1', u = DX[dm], l = dvis.filter(r => !!tem(u, r[0]) !== v);
+      if (l.length > 30 && !confirm((v ? 'Marcar ' : 'Desmarcar ') + l.length + ' Pokémon?')) return;
+      l.forEach(r => { if (v) u[r[0] >> 3] |= 1 << (r[0] & 7); else u[r[0] >> 3] &= ~(1 << (r[0] & 7)) });
+      dgrid(); dsujo = true; clearTimeout(dtimer); dtimer = setTimeout(dsalva, 800); $('dxst').textContent = '…';
+    }
     else if (t === 'dx') {
       const n = +b.dataset.b, u = DX[dm]; u[n >> 3] ^= 1 << (n & 7); const on = !!tem(u, n);
       b.classList.toggle('on', on); b.setAttribute('aria-pressed', on); dcount();
