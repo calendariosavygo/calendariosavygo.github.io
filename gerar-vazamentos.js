@@ -45,8 +45,12 @@ const FONTES = [
 // Abre a matéria já traduzida para o português pelo Google Tradutor
 const pt = l => { const u = new URL(l); return `https://${u.hostname.replace(/-/g, '--').replace(/\./g, '-')}.translate.goog${u.pathname}?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR` };
 
+// Notícia importante: anúncio, negócio, mudança no jogo. Guia, lista de times e evento do dia a dia ficam de fora (já estão no calendário).
+const GUIA = /guide|guia|tier list|best .*team|how to|counters?\b|last minute|this week in|news this week|spotlight hour|raid day|community day|research|event$/i;
+const importante = i => i.f === 'Pokémon GO Hub' ? i.c[0] === 'News' && !GUIA.test(i.t) : !GUIA.test(i.t) && !/shoots|arrest|police|dead|killed|stolen|theft|card/i.test(i.t);
+
 async function noticias() {
-  const achados = [];
+  const vaz = [], imp = [];
   for (const f of FONTES) {
     try {
       const r = await fetch(f.url, { headers: UA });
@@ -55,18 +59,22 @@ async function noticias() {
       xml.split('<item>').slice(1).map(x => {
         const cats = [...x.matchAll(/<category>([\s\S]*?)<\/category>/g)].map(m => ent(m[1]));
         return { t: tag(x, 'title'), l: tag(x, 'link'), d: new Date(tag(x, 'pubDate')).toISOString(), c: cats, r: tag(x, 'description').replace(/The post .*$/, '').slice(0, 260), f: f.nome };
-      }).filter(i => i.t && f.go(i) && !FORA.test(i.c[0] || '') && !FORA.test(i.t) && VAZ.test(i.t + ' ' + i.c.join(' ') + ' ' + i.r)).forEach(i => achados.push(i));
+      }).filter(i => i.t && f.go(i) && !FORA.test(i.c[0] || '') && !FORA.test(i.t)).forEach(i => {
+        if (VAZ.test(i.t + ' ' + i.c.join(' ') + ' ' + i.r)) vaz.push(i); else if (importante(i)) imp.push(i);
+      });
     } catch (e) { console.error(f.nome, e.message) }
   }
-  // Guarda os vazamentos dos últimos 120 dias, mesmo que já tenham saído do feed
-  const lim = Date.now() - 120 * 864e5, mapa = new Map(old.noticias.filter(n => n.pt && Date.parse(n.data) > lim).map(n => [n.link, n]));
-  for (const i of achados) {
-    if (mapa.has(i.l)) continue;
-    mapa.set(i.l, { titulo: await traduz(i.t), resumo: await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, '…')), link: i.l, pt: pt(i.l), data: i.d, fonte: i.f });
-  }
-  return [...mapa.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, 30);
+  // Guarda o que já tinha (vazamentos por 120 dias, notícias por 45), mesmo que já tenha saído do feed
+  const junta = async (antigos, novos, dias, max) => {
+    const lim = Date.now() - dias * 864e5, mapa = new Map((antigos || []).filter(n => n.pt && Date.parse(n.data) > lim).map(n => [n.link, n]));
+    for (const i of novos) {
+      if (mapa.has(i.l) || Date.parse(i.d) < lim) continue;
+      mapa.set(i.l, { titulo: await traduz(i.t), resumo: await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, '…')), link: i.l, pt: pt(i.l), data: i.d, fonte: i.f });
+    }
+    return [...mapa.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, max);
+  };
+  return { vaz: await junta(old.noticias, vaz, 120, 30), imp: await junta(old.importantes, imp, 45, 20) };
 }
-
 const PAL = { HALLOWEEN: 'Halloween', ANNIVERSARY: 'aniversário', GIGANTAMAX: 'Gigantamax', METEOR: 'meteoro', BLUE: 'azul', GREEN: 'verde', RED: 'vermelho',
   INDIGO: 'anil', ORANGE: 'laranja', VIOLET: 'violeta', YELLOW: 'amarelo', HOLIDAY: 'festivo', WINTER: 'inverno', SUMMER: 'verão', SPRING: 'primavera', FALL: 'outono',
   NEW: 'novo', YEAR: 'ano', COSTUME: 'traje', SHADOW: 'sombroso', THAILAND: 'Tailândia', JAPAN: 'Japão', KOREA: 'Coreia', BRAZIL: 'Brasil', DYNAMAX: 'Dynamax', FEMALE: 'fêmea', MALE: 'macho' };
@@ -97,11 +105,11 @@ async function arquivos() {
 
 (async () => {
   const novo = { ...old };
-  try { novo.noticias = await noticias() } catch (e) { console.error('notícias:', e.message) }
+  try { const n = await noticias(); novo.noticias = n.vaz; novo.importantes = n.imp } catch (e) { console.error('notícias:', e.message) }
   try { novo.arquivos = await arquivos() } catch (e) { console.error('arquivos:', e.message) }
-  const antes = JSON.stringify({ n: old.noticias, a: old.arquivos }), depois = JSON.stringify({ n: novo.noticias, a: novo.arquivos });
+  const antes = JSON.stringify({ n: old.noticias, i: old.importantes, a: old.arquivos }), depois = JSON.stringify({ n: novo.noticias, i: novo.importantes, a: novo.arquivos });
   if (antes === depois && fs.existsSync(OUT)) return console.log('sem novidade');
   novo.atualizado = new Date().toISOString();
   fs.writeFileSync(OUT, JSON.stringify(novo, null, 1));
-  console.log('notícias', novo.noticias.length, 'arquivos', novo.arquivos.length);
+  console.log('vazamentos', novo.noticias.length, 'importantes', (novo.importantes || []).length, 'arquivos', novo.arquivos.length);
 })();

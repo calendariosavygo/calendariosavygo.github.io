@@ -87,7 +87,109 @@
    "forma": "",
    "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm947.icon.png",
    "data": "2026-09-25T21:56:43Z"
+  },
+  {
+   "dex": 4,
+   "forma": "goggles 2026",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm4.fGOGGLES_2026.icon.png",
+   "data": "2026-09-03T18:54:27Z"
+  },
+  {
+   "dex": 5,
+   "forma": "goggles 2026",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm5.fGOGGLES_2026.icon.png",
+   "data": "2026-09-03T18:54:27Z"
+  },
+  {
+   "dex": 6,
+   "forma": "goggles 2026",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm6.fGOGGLES_2026.icon.png",
+   "data": "2026-09-03T18:54:27Z"
+  },
+  {
+   "dex": 398,
+   "forma": "mega",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm398.fMEGA.icon.png",
+   "data": "2026-08-27T11:25:13Z"
+  },
+  {
+   "dex": 609,
+   "forma": "mega",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm609.fMEGA.icon.png",
+   "data": "2026-08-27T11:25:13Z"
+  },
+  {
+   "dex": 942,
+   "forma": "",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm942.icon.png",
+   "data": "2026-08-27T11:25:13Z"
+  },
+  {
+   "dex": 943,
+   "forma": "",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm943.icon.png",
+   "data": "2026-08-27T11:25:13Z"
+  },
+  {
+   "dex": 652,
+   "forma": "mega",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm652.fMEGA.icon.png",
+   "data": "2026-08-05T06:00:29Z"
+  },
+  {
+   "dex": 655,
+   "forma": "mega",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm655.fMEGA.icon.png",
+   "data": "2026-08-05T06:00:29Z"
+  },
+  {
+   "dex": 658,
+   "forma": "mega",
+   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm658.fMEGA.icon.png",
+   "data": "2026-08-05T06:00:29Z"
   }
  ],
- "atualizado": "2026-12-18T00:29:15.240Z"
+ "atualizado": "2026-12-18T01:24:23.708Z",
+ "importantes": [
+  {
+   "titulo": "A fusão do Pokémon Go com a EA e os fãs não estão felizes",
+   "resumo": "O Fundo de Investimento Público da Arábia Saudita está lançando a Savvy Entertainment para abrigar a EA e a Scopely.",
+   "link": "https://www.thegamer.com/pokemon-go-fans-devastated-by-scopelys-ea-merger/",
+   "pt": "https://www-thegamer-com.translate.goog/pokemon-go-fans-devastated-by-scopelys-ea-merger/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR",
+   "data": "2026-12-17T09:26:25.000Z",
+   "fonte": "TheGamer"
+  },
+  {
+   "titulo": "CEO da EA assume o comando do grupo-mãe do Pokémon GO como Scopely e EA Unite",
+   "resumo": "O Fundo de Investimento Público (PIF) da Arábia Saudita anunciou a formação da Savvy Entertainment, um novo grupo de jogos e entretenimento que pretende reunir a Electronic Arts (EA), a Scopely, a empresa por trás do Pokémon GO, e o ESL FACEIT Group sob o mesmo corpora",
+   "link": "https://pokemongohub.net/post/news/eas-ceo-takes-charge-of-pokemon-gos-parent-group-as-scopely-and-ea-unite/",
+   "pt": "https://pokemongohub-net.translate.goog/post/news/eas-ceo-takes-charge-of-pokemon-gos-parent-group-as-scopely-and-ea-unite/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR",
+   "data": "2026-12-16T17:49:38.000Z",
+   "fonte": "Pokémon GO Hub"
+  },
+  {
+   "titulo": "8 chefes lendários assumem o controle das reides de cinco estrelas do Pokémon GO",
+   "resumo": "Treinadores, oito Pokémon Lendários são apresentados na rotação de reides de cinco estrelas do Pokémon GO de 9 a 15 de dezembro de 2026. A programação inclui Latias, Latios, Heatran, Cobalion, Terrakion, Virizion, Regieleki e Regidrago. Se você está perseguindo um brilhante ou um Pokémon Cha",
+   "link": "https://pokemongohub.net/post/news/pokemon-go-legendary-raids-december-9-15-2026/",
+   "pt": "https://pokemongohub-net.translate.goog/post/news/pokemon-go-legendary-raids-december-9-15-2026/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR",
+   "data": "2026-12-09T08:35:59.000Z",
+   "fonte": "Pokémon GO Hub"
+  },
+  {
+   "titulo": "Pokémon GO aumenta limite de Trocas da Sorte garantidas para 55, adiciona 2.021 Pokémon",
+   "resumo": "Treinadores, é hora de tirar a poeira dos Pokémon antigos que estão no seu armazenamento! Pokémon GO anunciou outra grande atualização para Trocas da Sorte garantidas como parte do próximo evento de Ano Novo de 2027, aumentando o limite de 45 para 55 e expandindo a elegibilidade para P",
+   "link": "https://pokemongohub.net/post/news/pokemon-go-increases-guaranteed-lucky-trade-limit-to-55-adds-2021-pokemon/",
+   "pt": "https://pokemongohub-net.translate.goog/post/news/pokemon-go-increases-guaranteed-lucky-trade-limit-to-55-adds-2021-pokemon/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR",
+   "data": "2026-12-07T19:31:48.000Z",
+   "fonte": "Pokémon GO Hub"
+  },
+  {
+   "titulo": "Pokémon Go recompensa suas aulas de Duolingo com uma chance de brilhante Lucario",
+   "resumo": "Pokémon Go se uniu ao Duolingo para um crossover que permite aos jogadores ganhar encontros com Pokémon completando aulas de idioma, incluindo a chance de capturar brilhante Lucario.",
+   "link": "https://www.dexerto.com/pokemon/pokemon-go-rewards-your-duolingo-lessons-with-a-chance-at-shiny-lucario-3428914/",
+   "pt": "https://www-dexerto-com.translate.goog/pokemon/pokemon-go-rewards-your-duolingo-lessons-with-a-chance-at-shiny-lucario-3428914/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR",
+   "data": "2026-11-17T12:04:03.000Z",
+   "fonte": "Dexerto"
+  }
+ ]
 }
