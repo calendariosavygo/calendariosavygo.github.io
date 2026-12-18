@@ -88,7 +88,7 @@ window.Trocas = (() => {
   const PR = new Set(window.PKR || []), PRV = new Set(PD.filter(r => r[5] === 'r').map(r => r[3]));
   const PDR = PD.filter(r => r[5] === 'r' || r[1] === r[3] && PR.has(r[3]) && !PRV.has(r[3])), PDM = PD.filter(r => r[5] !== 'r');
   const linhas = () => dm === 'r' ? PDR : PDM;
-  const MOD = [['n', 'Normal'], ['r', 'Regionais'], ['s', 'Brilhante'], ['h', '100%'], ['b', 'Brilhante 100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS']];
+  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['g', 'XXL'], ['q', 'XXS'], ['r', 'Regionais']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
