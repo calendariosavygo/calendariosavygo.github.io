@@ -91,7 +91,8 @@ h1 img{position:static!important;width:100%;height:auto}
 .dx.on{opacity:1;filter:none;border-color:#d81b7f;background:light-dark(#fde8f3,#3a1030)}
 .dx.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#d81b7f;color:#fff;font:900 13px/20px sans-serif}
 .dx.nr{border-style:dashed}.dx.nr span::after{content:" · em breve";opacity:.7;font-weight:600}
-.instb{position:absolute;top:12px;right:12px;z-index:2;display:flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid #ffffff66;background:#0a1a3a55;backdrop-filter:blur(4px);color:#fff;font:800 13px "Nunito Sans",sans-serif;opacity:.85;cursor:pointer}.instb:hover{opacity:1}.instb[hidden]{display:none}.instb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--card);border:2px solid #6a26d9;box-shadow:0 10px 30px #0008}
+.hero[data-home]{cursor:pointer}
+.instb{position:absolute;top:12px;right:12px;z-index:6;display:flex;align-items:center;gap:6px;padding:7px 12px 7px 9px;border-radius:999px;border:1px solid #ffffff66;background:#0a1a3a55;backdrop-filter:blur(4px);color:#fff;font:800 13px "Nunito Sans",sans-serif;opacity:.85;cursor:pointer}.instb:hover{opacity:1}.instb[hidden]{display:none}.instb svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;gap:12px;max-width:520px;margin:0 auto;padding:12px 14px;border-radius:18px;background:var(--card);border:2px solid #6a26d9;box-shadow:0 10px 30px #0008}
 .inst img{width:52px;height:52px;border-radius:12px;flex:none}.inst p{margin:0;font-size:14px;line-height:1.35;flex:1}.inst b{display:block;font-size:16px}
 .inst .wa{flex:none;min-height:42px;padding:0 16px}.inst .x2{position:absolute;top:2px;right:6px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer;opacity:.7}
 #trocas{padding-block:22px 56px}#trocas h2{font-size:30px}#trocas .lh .agd{margin:0;padding:6px 20px}
@@ -213,7 +214,7 @@ footer a{color:#fff;font-weight:800}
 </head>
 <body data-m="2026-12">
 <div class="top"><div class="in"><strong>Calendário SavyGO</strong><button class="tb y" id="open">Menu</button></div></div>
-<header class="hero"><img class="back" src="img/fundo-inverno.jpg" alt=""><div class="scene"><img class="bg" src="img/fundo-inverno.jpg" alt=""><h1><img src="img/logo.png" alt="Pokémon GO, Calendário SavyGO"></h1></div><div class="cd" id="cd" role="timer" aria-live="off" hidden></div><button class="instb" data-instlink hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg>Instalar app</button></header><div class="bar" style="color:#fff"><div class="in row"><p id="count"></p><button class="next" id="next"></button></div></div>
+<header class="hero" data-home title="Voltar ao início"><img class="back" src="img/fundo-inverno.jpg" alt=""><div class="scene"><img class="bg" src="img/fundo-inverno.jpg" alt=""><h1><img src="img/logo.png" alt="Pokémon GO, Calendário SavyGO"></h1></div><div class="cd" id="cd" role="timer" aria-live="off" hidden></div><button class="instb" data-instlink hidden><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="2" width="12" height="20" rx="3"/><path d="M12 7v7m-3-3 3 3 3-3"/></svg>Instalar app</button></header><div class="bar" style="color:#fff"><div class="in row"><p id="count"></p><button class="next" id="next"></button></div></div>
 <main class="in">
 <div class="tabs" role="tablist" aria-label="Mês" id="tabs"></div>
 <div class="hi" id="hi"></div>
@@ -445,6 +446,7 @@ function menu(){
   $('menu').showModal();
 }
 document.addEventListener('click',ev=>{
+  if(ev.target.closest('[data-home]')&&!ev.target.closest('[data-instlink]')){ev.preventDefault();aves=tr=vz=ld=false;day=0;cat='';now=new Date();month=MS.find(k=>{const [y,m]=k.split('-');return now<new Date(+y,+m,1)})||MS[0];try{history.replaceState(null,'',location.pathname)}catch(x){}render();scrollTo({top:0,behavior:'smooth'});return}
   const t=ev.target.closest('[data-e],[data-m],[data-d],[data-c],[data-x],[data-aves],[data-trocas],[data-ld],[data-vaz]');
   if(ev.target.tagName==='DIALOG'){ev.target.close();return}
   if(!t||t===document.body)return;const s=t.dataset;
