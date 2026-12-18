@@ -164,17 +164,15 @@ window.Trocas = (() => {
       catch (e) { $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p class="note">${e.code === 'permission-denied' ? 'Este aparelho perdeu o acesso ao seu perfil. Entre de novo com seu código e PIN.' : 'Não deu para carregar. Tente de novo.'}</p>`; if (e.code === 'permission-denied') store.forget(); return }
     }
     $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><span class="dxst" id="dxst" aria-live="polite"></span></div>
-      <div class="dxmod" role="tablist">${MOD.map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === dm}">${t}</button>`).join('')}</div>
+      <div class="dxmod" role="tablist">${MOD.map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === dm}">${t}</button>`).join('')}<button type="button" class="dxesp" id="dxesp" data-t="desp" aria-pressed="${desp}" title="Mostra só uma de cada espécie, sem fêmeas, formas e variações">Só as 1025 espécies</button></div>
       <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
-      <select id="dxs" aria-label="Mostrar"><option value="todos">Todos</option><option value="falta"${dshow === 'falta' ? ' selected' : ''}>Só os que faltam</option><option value="tem"${dshow === 'tem' ? ' selected' : ''}>Só os que tenho</option></select>
-      <label class="dxesp"><input type="checkbox" id="dxesp"${desp ? ' checked' : ''}> Só as 1025 espécies (sem fêmeas, formas e variações)</label></div>
+      <select id="dxs" aria-label="Mostrar"><option value="todos">Todos</option><option value="falta"${dshow === 'falta' ? ' selected' : ''}>Só os que faltam</option><option value="tem"${dshow === 'tem' ? ' selected' : ''}>Só os que tenho</option></select></div>
       <p class="agn">Toque nos Pokémon para marcar ou desmarcar, um atrás do outro. Para marcar vários de uma vez, digite os números ou nomes separados por vírgula (ex.: 1, 4, 7, 25) ou uma faixa (ex.: 1-151) e use o botão Marcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p><div id="dxof"></div><div id="dxpush"></div><div class="dxacts" id="dxacts"></div><div class="dxg" id="dxgrid"></div>`;
     $('dxq').oninput = e => { dq = e.target.value; dgrid() };
     $('dxg').onchange = e => { dg = +e.target.value; dgrid() };
     $('dxs').onchange = e => { dshow = e.target.value; dgrid() };
-    $('dxesp').onchange = e => { desp = e.target.checked; try { localStorage.setItem('dex-esp', desp ? '1' : '0') } catch (x) { } dgrid() };
     dgrid(); dof(); selo(); avisoBox();
   }
   function dcount() {
@@ -210,7 +208,6 @@ window.Trocas = (() => {
     const falta = l.filter(r => !tem(u, r[0])).length, md = MOD.find(m => m[0] === dm)[1];
     $('dxacts').innerHTML = (bq || g) && l.length ? `<button type="button" class="wa" data-t="dxall" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === l.length ? 'os' : 'os que faltam dos'} ${l.length} em ${md}</button>${l.length - falta ? `<button type="button" class="cp" data-t="dxall" data-v="0">Desmarcar ${l.length - falta}</button>` : ''}` : '';
     $('dxgrid').dataset.mod = dm;
-    if ($('dxesp')) $('dxesp').parentElement.hidden = dm === 'r';
     $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr([r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
     dcount();
   }
@@ -330,6 +327,7 @@ window.Trocas = (() => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     const { t, k, i, code } = b.dataset;
     if (t === 'push') pushOn(b);
+    else if (t === 'desp') { desp = !desp; try { localStorage.setItem('dex-esp', desp ? '1' : '0') } catch (x) { } b.setAttribute('aria-pressed', desp); if (dm === 'r') { dm = 'n'; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x.dataset.k === 'n')) } dgrid() }
     else if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
     else if (t === 'dxall') {
       const v = b.dataset.v === '1', u = DX[dm], l = dvis.filter(r => !!tem(u, r[0]) !== v);
