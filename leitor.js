@@ -186,15 +186,23 @@ const LC = (() => {
     ordem(todos);
     for (const it of todos) { delete it.sf; const k = it.bit + TAG.map(([t]) => it.tg[t]).join(''); const v = vis.get(k); if (v) { v.n++; if (!it.duvida) v.duvida = false } else vis.set(k, { ...it, n: 1 }) }
     ITENS = [...vis.values()].sort((a, b) => b.duvida - a.duvida || ROW.get(a.bit)[3] - ROW.get(b.bit)[3]);
-    ITENS.sem = sem; revisa();
+    ITENS.sem = sem; LISTA = false; revisa();
   }
+  /* resultado: já vem tudo preenchido; um botão confirma tudo. A lista para ajustar fica escondida, para quem quiser */
+  let LISTA = false;
+  const NOMES = { n: ['normal', 'normais'], s: ['brilhante', 'brilhantes'], o: ['sombroso', 'sombrosos'], p: ['purificado', 'purificados'], l: ['sortudo', 'sortudos'], f: ['fantasia', 'fantasias'], d: ['Dinamax', 'Dinamax'], x: ['Gigantamax', 'Gigantamax'], e: ['Dinamax brilhante', 'Dinamax brilhantes'], y: ['Gigantamax brilhante', 'Gigantamax brilhantes'] };
   function revisa(aberto) {
-    const d = dlg(), n = ITENS.filter(x => !x.fora).length, dv = ITENS.filter(x => !x.fora && x.duvida).length;
-    d.innerHTML = `<h2 id="ltt">Confira antes de marcar</h2>
-      <p>${ITENS.length ? `Achei <b>${ITENS.length}</b> Pokémon diferentes.` : 'Não achei Pokémon nesses prints.'} ${dv ? `<b>${dv}</b> com o selo <span class="ltq">confira</span>: toque para escolher o certo.` : ''} Toque em qualquer um para trocar ou ajustar; no × para tirar.</p>
-      ${ITENS.sem ? `<p class="agn">${ITENS.sem} print(s) sem nenhum Pokémon reconhecido: confira se são da bolsa, em 3 colunas.</p>` : ''}
-      <div class="ltg">${ITENS.map((it, i) => it.fora ? '' : card(it, i, aberto === i)).join('')}</div>
-      <div class="lta"><button type="button" class="wa" data-l="ok"${n ? '' : ' disabled'}>Marcar ${n} na minha Living Dex</button><button type="button" class="cp" data-l="fecha">Cancelar</button></div>`;
+    if (aberto != null) LISTA = true;
+    const d = dlg(), vivos = ITENS.filter(x => !x.fora), n = vivos.length, dv = vivos.filter(x => x.duvida).length, cont = {};
+    for (const x of vivos) for (const [k] of destinos(ROW.get(x.bit), x.tg)) cont[k] = (cont[k] || 0) + 1;
+    const res = Object.keys(NOMES).filter(k => cont[k]).map(k => `<li><b>${cont[k]}</b> ${NOMES[k][cont[k] > 1 ? 1 : 0]}</li>`).join('');
+    d.innerHTML = `<h2 id="ltt">${n ? 'Pronto para marcar' : 'Nenhum Pokémon encontrado'}</h2>
+      ${n ? `<p>Li os prints e preenchi sozinho: <b>${n}</b> Pokémon diferentes.</p><ul class="ltres">${res}</ul>` : '<p>Não achei Pokémon nesses prints. Confira se são da bolsa, em 3 colunas, sem nada por cima.</p>'}
+      ${ITENS.sem && n ? `<p class="agn">${ITENS.sem > 1 ? ITENS.sem + ' prints' : '1 print'} sem nenhum Pokémon reconhecido.</p>` : ''}
+      ${dv ? `<p class="agn">Em ${dv} eu não tenho certeza (selo <span class="ltq">confira</span>). Se quiser, veja na lista antes de confirmar.</p>` : ''}
+      ${n ? `<button type="button" class="link ltver" data-l="lista" aria-expanded="${LISTA}">${LISTA ? 'Esconder a lista' : `Ver e ajustar a lista (${n})`}</button>` : ''}
+      ${LISTA && n ? `<p class="agn">Toque num Pokémon para trocar ou ajustar; no × para tirar.</p><div class="ltg">${ITENS.map((it, i) => it.fora ? '' : card(it, i, aberto === i)).join('')}</div>` : ''}
+      <div class="lta">${n ? '<button type="button" class="wa ltok" data-l="ok">✅ Confirmar e marcar tudo</button>' : ''}<button type="button" class="cp" data-l="fecha">${n ? 'Cancelar' : 'Fechar'}</button></div>`;
     if (aberto != null) { const e = d.querySelector('.lto'); if (e) e.scrollIntoView({ block: 'nearest' }) }
   }
   function card(it, i, aberto) {
@@ -220,6 +228,7 @@ const LC = (() => {
     if (l === 'fecha') d.close();
     else if (l === 'abre') revisa(d.querySelector('.ltc.on [data-l=abre]') === b ? null : i);
     else if (l === 'pronto') revisa();
+    else if (l === 'lista') { LISTA = !LISTA; revisa() }
     else if (l === 'tira') { it.fora = true; revisa() }
     else if (l === 'alt') { it.bit = +b.dataset.b; it.duvida = false; revisa(i) }
     else if (l === 'tg') { const k = b.dataset.k; it.tg[k] = it.tg[k] ? 0 : 1; if (it.tg[k]) { if (k === 'so') it.tg.pu = 0; if (k === 'pu') it.tg.so = 0; if (k === 'dy') it.tg.gm = 0; if (k === 'gm') it.tg.dy = 0 } it.duvida = false; revisa(i) }
