@@ -2,7 +2,7 @@
    lê os ícones (brilhante, sombroso, purificado, sortudo, Dinamax, Gigantamax) e compara com os ícones oficiais do jogo.
    Tudo no aparelho: os prints não saem dele. Depois da revisão, marca na Living Dex. */
 window.Leitor = (() => {
-  const BIN = 'leitor.bin?v=dabd1ec6';
+  const BIN = 'leitor.bin?v=02c676dc';
 const LC = (() => {
   const COL = [0.184, 0.5, 0.816];
   const isBar = (d, W, x, y) => { const i = (y * W + x) * 4; return d[i + 1] > 200 && d[i] < 150 && d[i + 2] > 150 && d[i + 2] < 205 };
