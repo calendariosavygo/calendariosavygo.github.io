@@ -32,7 +32,10 @@ window.Trocas = (() => {
     const get = k => { try { return localStorage.getItem('trocas-' + k) || '' } catch (e) { return '' } };
     const set = (k, v) => { try { v ? localStorage.setItem('trocas-' + k, v) : localStorage.removeItem('trocas-' + k) } catch (e) { } };
     let g = get('grupo'), fs, db, uid, on, APP;
+    /* só funciona no endereço oficial (cópias em outro site não conversam com o nosso Firebase) */
+    const OK = ['calendariosavygo.github.io', 'localhost', '127.0.0.1'].includes(location.hostname);
     const open = () => on = on || (async () => {
+      if (!OK) throw new Error('Esta cópia não é o Calendário SavyGO oficial: https://calendariosavygo.github.io/');
       const [a, b, c] = await Promise.all(['app', 'auth', 'firestore-lite'].map(x => import(V + 'firebase-' + x + '.js')));
       const app = APP = a.initializeApp(CFG), auth = b.getAuth(app);
       await auth.authStateReady();
