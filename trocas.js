@@ -38,8 +38,8 @@ window.Trocas = (() => {
       if (!OK) throw new Error('Esta cópia não é o Calendário SavyGO oficial: https://calendariosavygo.github.io/');
       const [a, b, c] = await Promise.all(['app', 'auth', 'firestore-lite'].map(x => import(V + 'firebase-' + x + '.js')));
       const app = APP = a.initializeApp(CFG);
-      /* App Check (reCAPTCHA v3): o Firebase só atende pedidos vindos do site oficial */
-      try { const k = await import(V + 'firebase-app-check.js'); k.initializeAppCheck(app, { provider: new k.ReCaptchaV3Provider('6LenxEsuAAAAABhP8cQtJsP2Oz_UvaLLnm2zKbGB'), isTokenAutoRefreshEnabled: true }) } catch (e) { }
+      /* App Check (Fraud Defense / reCAPTCHA Enterprise): o Firebase só atende pedidos vindos do site oficial */
+      try { const k = await import(V + 'firebase-app-check.js'); k.initializeAppCheck(app, { provider: new k.ReCaptchaEnterpriseProvider('6LenxEsuAAAAABhP8cQtJsP2Oz_UvaLLnm2zKbGB'), isTokenAutoRefreshEnabled: true }) } catch (e) { }
       const auth = b.getAuth(app);
       await auth.authStateReady();
       uid = (auth.currentUser || (await b.signInAnonymously(auth)).user).uid; fs = c; db = c.getFirestore(app);
