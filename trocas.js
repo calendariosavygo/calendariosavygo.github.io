@@ -7,7 +7,9 @@ window.Trocas = (() => {
   const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase();
   const PK = window.PKT || [], NAME = new Map(PK.map(([n, i]) => [i, n])), PIC = new Map(PK.filter(x => x[2]).map(x => [x[1], x]));
   /* trajes e formas usam os ícones do jogo; os outros, os do PokeAPI */
-  const spr = ([i, s]) => { const p = PIC.get(i); return p && p[2].startsWith('img/') ? p[2] + '.png' : `img/t/${i}${s && (!p || p[3]) ? 's' : ''}.png` };
+  /* imagens no estilo do Pokémon GO (img/go, lista em img-go.js); sem a lista, volta para as antigas de img/t */
+  const GOI = new Set((window.PKG || []).map(String));
+  const spr = ([i, s]) => { const p = PIC.get(i); if (p && p[2].startsWith('img/')) return p[2] + '.png'; const b = s && (!p || p[3]) ? 's' : ''; return GOI.has(String(i)) ? `img/go/${i}${b}.webp` : `img/t/${i}${b}.png` };
   /* fundos: x[2] = null (sem fundo), 0 (qualquer fundo, só em "procuro") ou o id em fundos.js */
   const FUN = new Map((window.PKF || []).map(x => [x[0], x]));
   const label = ([i, s, f]) => NAME.get(i) + (s ? ' Brilhante' : '') + (f === 0 ? ' · qualquer fundo' : f ? ' · ' + FUN.get(f)[1] : '');
