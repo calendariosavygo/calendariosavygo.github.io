@@ -342,7 +342,7 @@ window.Trocas = (() => {
     const secs = CREG.map(([n, a, b]) => [n, l.filter(x => x.dex >= a && x.dex <= b), vis.filter(x => x.dex >= a && x.dex <= b)]).filter(s => s[1].length && (!bq || s[2].length));
     const card = x => fundo
       ? `<button type="button" class="cl-fd${ctem(c, x) ? ' on' : ''}" data-t="cpk" data-k="${x.k}" aria-pressed="${ctem(c, x)}"><span class="cena" style="background-image:url('${x.bg}')"><img class="p" src="${x.img}" alt="" loading="lazy"><span class="bola"><img src="${x.img2}" alt="" loading="lazy"></span></span><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small></button>`
-      : `<button type="button" class="cl-pk${ctem(c, x) ? ' on' : ''}${x.nr ? ' nr' : ''}" data-t="cpk" data-k="${x.k}" aria-pressed="${ctem(c, x)}"${x.nr ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${x.img}" alt="" loading="lazy"><small>#${x.dex}</small>${esc(x.nome)}</button>`;
+      : `<button type="button" class="cl-pk${ctem(c, x) ? ' on' : ''}${x.nr ? ' nr' : ''}" data-t="cpk" data-k="${x.k}" aria-pressed="${ctem(c, x)}"${x.nr ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${x.img}" alt="" loading="lazy"><small>#${x.dex}</small>${esc(x.nome)}${x.nr ? '<em class="cl-nl">Não lançado</em>' : ''}</button>`;
     const falta = vis.filter(x => !x.nr && !ctem(c, x)).length, temv = vis.filter(x => ctem(c, x)).length;
     $('trocas').innerHTML = `${vbar()}<div class="lh"><button type="button" class="cp" data-t="cvolta">← Minhas coleções</button><span class="dxst" id="dxst" aria-live="polite"></span></div>
       <div class="cl-cab">${CICO[c.t]}<div><h2>${esc(c.n)}</h2><div class="cl-tags">${ctags(c)}</div></div></div>
