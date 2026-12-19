@@ -389,7 +389,8 @@ window.Trocas = (() => {
     }
     if (!out.length) return;
     const dt = ev => { const a = new Date(ev.s), o = { day: 'numeric', month: 'numeric' }; return a <= now ? 'rolando agora' : a.toLocaleDateString('pt-BR', o) };
-    el.innerHTML = `<div class="dxev"><h3>📅 Nos próximos eventos tem Pokémon que falta na sua dex</h3>${out.slice(0, 4).map(({ ev, f }) => `<div class="dxevi"><b>${esc(ev.t)} <small>${dt(ev)}</small></b><div>${f.slice(0, 10).map(o => `<span title="${esc(o.x.nome)}${o.n ? '' : ' (falta o brilhante)'}"><img src="${o.n ? o.x.img : o.sx.img}" alt="" loading="lazy">${o.s ? '<i>✨</i>' : ''}<small>${esc(o.x.nome)}</small></span>`).join('')}</div></div>`).join('')}<p>Pela coleção Normal; ✨ = falta o brilhante e o evento pode ter brilhante.</p></div>`;
+    const U = [...new Map(out.flatMap(o => o.f).map(o => [o.x.nome, o])).values()];
+    el.innerHTML = `<details class="dxev"><summary><span class="t">📅 <b>${U.length}</b> de eventos ${U.length === 1 ? 'falta' : 'faltam'} na dex</span><span class="m">${U.slice(0, 4).map(o => `<img src="${o.n ? o.x.img : o.sx.img}" alt="" title="${esc(o.x.nome)}" loading="lazy">`).join('')}${U.length > 4 ? `<small>+${U.length - 4}</small>` : ''}</span></summary>${out.slice(0, 4).map(({ ev, f }) => `<div class="dxevi"><b>${esc(ev.t)} <small>${dt(ev)}</small></b><div>${f.slice(0, 10).map(o => `<span title="${esc(o.x.nome)}${o.n ? '' : ' (falta o brilhante)'}"><img src="${o.n ? o.x.img : o.sx.img}" alt="" loading="lazy">${o.s ? '<i>✨</i>' : ''}<small>${esc(o.x.nome)}</small></span>`).join('')}</div></div>`).join('')}<p>Pela coleção Normal; ✨ = falta o brilhante e o evento pode ter brilhante.</p></details>`;
   }
   function colList() {
     cview = null; const CC = COLS.map(c => cconta(c)), TR = CC.filter(([f, t]) => t && f === t).length;
