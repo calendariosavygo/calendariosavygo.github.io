@@ -124,14 +124,18 @@ window.Trocas = (() => {
   const PIDX = new Map(PD.filter(r => r[5] !== 'r').map(r => [r[1], r]));
   const pfalta = p => !DX ? [] : p.have.filter(x => { const r = PIDX.get(x[0]); return r && (r[5] !== 'c' || PDC.some(c => tem(DX.f, c[0]))) && !tem(DX[r[5] === 'c' ? 'f' : x[1] ? 's' : 'n'], r[0]) });
   const ofertas = () => !DX || !store.me ? [] : all.filter(p => p.code !== store.me).map(p => ({ p, l: pfalta(p) })).filter(o => o.l.length);
+  /* avisos fechados no X: guardados no aparelho; se a pessoa colocar outro Pokémon que falta, o aviso volta */
+  const osig = o => o.p.code + ':' + o.l.map(x => x[0] + (x[1] ? 's' : '')).sort().join(',');
+  let fx = []; try { fx = JSON.parse(localStorage.getItem('dex-fecha') || '[]') } catch (e) { }
+  const visiveis = () => ofertas().filter(o => !fx.includes(osig(o)));
   function selo() {
-    const n = ofertas().length; if (window.Trocas) window.Trocas.alerta = n;
+    const n = visiveis().length; if (window.Trocas) window.Trocas.alerta = n;
     document.querySelectorAll('.tabs [data-ld] .bdg').forEach(b => b.remove());
     const b = document.querySelector('.tabs [data-ld]'); if (b && n) b.insertAdjacentHTML('beforeend', `<b class="bdg" title="${n} ${n > 1 ? 'pessoas têm' : 'pessoa tem'} Pokémon para a sua dex">${n}</b>`);
   }
   function dof() {
-    const el = $('dxof'); if (!el) return; const o = ofertas();
-    el.innerHTML = o.length ? `<div class="dxtroca"><h3>Tem Pokémon que falta na sua dex nas trocas do grupo</h3><ul>${o.map(({ p, l }) => `<li><span><b>${esc(p.nick)}</b> tem ${l.map(x => esc(label(x))).join(', ')}</span><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></li>`).join('')}</ul></div>` : '';
+    const el = $('dxof'); if (!el) return; const o = visiveis();
+    el.innerHTML = o.length ? `<div class="dxtroca"><button type="button" class="dxx" data-t="dxfecha" aria-label="Fechar aviso" title="Fechar">×</button><h3>Tem Pokémon que falta na sua dex nas trocas do grupo</h3><ul>${o.map(({ p, l }) => `<li><span><b>${esc(p.nick)}</b> tem ${l.map(x => esc(label(x))).join(', ')}</span><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></li>`).join('')}</ul></div>` : '';
   }
   /* avisos no celular (Firebase Cloud Messaging). VAPID = chave pública de "Certificados push da Web" no console. */
   const VAPID = 'BM83A8bvtivmBVJljgbBz3Bqxya81U3QSDmMSr6yB9XtLIefv0uaCJhBpHvO61QOo3mMFbuB8WTih6_u4SfAntI';
@@ -144,7 +148,7 @@ window.Trocas = (() => {
     if (!('Notification' in window)) { el.innerHTML = ''; return }
     const ok = Notification.permission === 'granted' && localStorage.getItem('savygo-push') === store.me;
     el.innerHTML = ok ? '<p class="agn">🔔 Avisos ligados neste aparelho.</p>' : Notification.permission === 'denied' ? '<p class="agn">🔕 As notificações estão bloqueadas para o site. Libere nas configurações do navegador para receber avisos.</p>'
-      : '<div class="dxtroca"><h3>🔔 Receber aviso no celular</h3><p class="agn" style="margin:0 0 8px">Quando alguém do grupo colocar para troca um Pokémon que falta na sua dex, chega uma notificação.</p><button type="button" class="wa" data-t="push">Ativar avisos</button></div>';
+      : localStorage.getItem('dex-pushx') ? '' : '<div class="dxtroca"><button type="button" class="dxx" data-t="pushx" aria-label="Fechar aviso" title="Fechar">×</button><h3>🔔 Receber aviso no celular</h3><p class="agn" style="margin:0 0 8px">Quando alguém do grupo colocar para troca um Pokémon que falta na sua dex, chega uma notificação.</p><button type="button" class="wa" data-t="push">Ativar avisos</button></div>';
   }
   async function pushOn(b) {
     b.disabled = true; b.textContent = 'Ativando…';
@@ -334,6 +338,8 @@ window.Trocas = (() => {
     const b = e.target.closest('[data-t]'); if (!b) return;
     const { t, k, i, code } = b.dataset;
     if (t === 'push') pushOn(b);
+    else if (t === 'dxfecha') { fx = ofertas().map(osig); try { localStorage.setItem('dex-fecha', JSON.stringify(fx)) } catch (x) { } dof(); selo() }
+    else if (t === 'pushx') { try { localStorage.setItem('dex-pushx', '1') } catch (x) { } avisoBox() }
     else if (t === 'desp') { desp = !desp; try { localStorage.setItem('dex-esp', desp ? '1' : '0') } catch (x) { } b.setAttribute('aria-pressed', desp); dgrid() }
     else if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
     else if (t === 'dxall') {
