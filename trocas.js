@@ -272,7 +272,7 @@ window.Trocas = (() => {
   };
   const CTIPOS = [['n', 'Normal'], ['f', 'Fantasias'], ['l', 'Sortudo'], ['o', 'Sombroso'], ['p', 'Purificado'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['b', 'Fundos'], ['m', 'Mega', 1]];
   /* coleção = { t: tipo, u: 1 = não variante (só as espécies), s: brilhante, h: 100%, z: 0%, g: 1 = com fêmeas, m: 'xxl'|'xxs', n: nome } */
-  const CPAD = [['Normal', { t: 'n' }], ['Brilhante', { t: 'n', s: 1 }], ['Brilhante 100%', { t: 'n', s: 1, h: 1 }], ['100%', { t: 'n', h: 1 }], ['0%', { t: 'n', z: 1 }], ['Sombroso', { t: 'o' }], ['Purificado', { t: 'p' }], ['Sortudo', { t: 'l' }], ['Fantasias', { t: 'f' }], ['XXL', { t: 'n', m: 'xxl' }], ['XXS', { t: 'n', m: 'xxs' }], ['Dinamax', { t: 'd' }], ['Gigantamax', { t: 'x' }], ['Regionais', { t: 'r' }], ['Fundos', { t: 'b' }]].map(([n, c]) => ({ ...c, g: 1, n }));
+  const CPAD = [['Normal', { t: 'n' }], ['Brilhante', { t: 'n', s: 1 }], ['Brilhante 100% (Shundo)', { t: 'n', s: 1, h: 1 }], ['100% (Hundo)', { t: 'n', h: 1 }], ['0% (Nundo)', { t: 'n', z: 1 }], ['Sombroso', { t: 'o' }], ['Purificado', { t: 'p' }], ['Sortudo', { t: 'l' }], ['Fantasias', { t: 'f' }], ['XXL', { t: 'n', m: 'xxl' }], ['XXS', { t: 'n', m: 'xxs' }], ['Dinamax', { t: 'd' }], ['Gigantamax', { t: 'x' }], ['Regionais', { t: 'r' }], ['Fundos', { t: 'b' }]].map(([n, c]) => ({ ...c, g: 1, n }));
   const cmulti = t => 'nrlop'.includes(t);
   /* campo do Firebase de cada coleção; null = combinação que ainda não tem campo */
   const campo = c => {
@@ -367,7 +367,7 @@ window.Trocas = (() => {
   }
 
   /* janela: nova coleção */
-  const CNOME = c => [CTIPOS.find(t => t[0] === c.t)[1], c.s && 'Brilhante', c.h && '100%', c.z && '0%', c.m && c.m.toUpperCase(), cmulti(c.t) && !c.u && c.g && 'com gênero', cmulti(c.t) && c.u && '(espécies)'].filter(Boolean).join(' ');
+  const CNOME = c => [CTIPOS.find(t => t[0] === c.t)[1], c.s && 'Brilhante', c.h && (c.s ? '100% (Shundo)' : '100% (Hundo)'), c.z && '0% (Nundo)', c.m && c.m.toUpperCase(), cmulti(c.t) && !c.u && c.g && 'com gênero', cmulti(c.t) && c.u && '(espécies)'].filter(Boolean).join(' ');
   function cjanela() {
     const d = $('cldlg'), mu = cmulti(nv.t), ok = !!campo(nv);
     d.innerHTML = `<form method="dialog" class="cl-dl" data-f="cnova"><button type="button" class="cl-x" data-t="cfecha" aria-label="Fechar">×</button><h2>Nova coleção</h2>
@@ -376,7 +376,7 @@ window.Trocas = (() => {
       <p class="cl-expl">${nv.u ? 'Uma de cada espécie (as 1025), igual ao contador da Pokédex do jogo.' : 'Formas, regionais e variações (Unown, Vivillon, Castform...) aparecem todas. O total não bate com o contador do jogo.'}</p>` : ''}
       ${'ndx'.includes(nv.t) || mu && !nv.u ? '<h3>Outras características</h3>' : ''}
       ${'ndx'.includes(nv.t) ? `<label class="cl-sw">✨ Brilhante<input type="checkbox" data-k="s"${nv.s ? ' checked' : ''}></label>` : ''}
-      ${nv.t === 'n' ? `<label class="cl-sw">100% (Hundo)<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label><label class="cl-sw">0% (Nundo)<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>
+      ${nv.t === 'n' ? `<label class="cl-sw">${nv.s ? '100% (Shundo)' : '100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label><label class="cl-sw">0% (Nundo)<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>
       <div class="cl-sw">Tamanho<span class="cl-seg2">${[['', 'Todos'], ['xxl', 'XXL'], ['xxs', 'XXS']].map(([k, n]) => `<button type="button" data-t="ctam" data-k="${k}" aria-pressed="${(nv.m || '') === k}">${n}</button>`).join('')}</span></div>` : ''}
       ${mu && !nv.u ? `<label class="cl-sw">♀♂ Gênero (fêmeas separadas)<input type="checkbox" data-k="g"${nv.g ? ' checked' : ''}></label>` : ''}
       ${ok ? '' : '<p class="err">Essa combinação ainda não existe. Por enquanto dá para juntar só Brilhante com 100%.</p>'}
