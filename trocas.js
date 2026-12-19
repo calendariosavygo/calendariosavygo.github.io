@@ -74,14 +74,14 @@ window.Trocas = (() => {
       recover: async (code, pin) => { await open(); await own(code, pin); set('eu', code) },
       save: async (p, pin) => {
         await open(); if (pin) await own(p.code, pin);
-        await fs.setDoc(ref('trocas', p.code), { nick: p.nick, have: p.have.map(key), want: p.want.map(key), ...(p.bd ? { bd: p.bd, bx: p.bx || '' } : {}), at: fs.serverTimestamp() });
+        await fs.setDoc(ref('trocas', p.code), { nick: p.nick, have: p.have.map(key), want: p.want.map(key), ...(p.bd ? { bd: p.bd, bx: p.bx || '' } : {}), ...(p.rk ? { rk: true } : {}), ...(p.tr ? { tr: p.tr } : {}), at: fs.serverTimestamp() });
         set('eu', p.code);
       },
       remove: async () => { await open(); const c = get('eu'); await fs.deleteDoc(ref('trocas', c)); await fs.deleteDoc(ref('dex', c)); await fs.deleteDoc(ref('donos', c)); set('eu', '') },
       /* Living Dex: grupos/{g}/dex/{código} = { m: { modalidade: bits em base64url }, at }; só o dono lê e grava */
       perfil: async (code, pin) => { await open(); await own(code, pin); set('eu', code) },
       dexGet: async () => { await open(); const s = await fs.getDoc(ref('dex', get('eu'))); return s.exists() ? s.data().m || {} : {} },
-      badges: async (bd, bx) => { await open(); await fs.setDoc(ref('trocas', get('eu')), { bd, bx, at: fs.serverTimestamp() }, { merge: true }) },
+      badges: async o => { await open(); await fs.setDoc(ref('trocas', get('eu')), { ...o, at: fs.serverTimestamp() }, { merge: true }) },
       meGet: async () => { await open(); const s = await fs.getDoc(ref('trocas', get('eu'))); return s.exists() ? s.data() : null },
       dexSave: async m => { await open(); await fs.setDoc(ref('dex', get('eu')), { m, at: fs.serverTimestamp() }) },
       /* avisos no celular: o token do aparelho fica em push/{código}; só o robô (GitHub Actions) lê */
@@ -92,7 +92,7 @@ window.Trocas = (() => {
 
   let all = [], mine = null, draft = null, q = '';
   const clean = p => ({
-    uid: p.uid, nick: String(p.nick || '').slice(0, 20), bd: String(p.bd || '').replace(/[^a-z0-9,]/g, '').slice(0, 160), bx: String(p.bx || '').replace(/[^a-z0-9]/g, '').slice(0, 12), code: String(p.code || '').replace(/\D/g, '').slice(0, 12),
+    uid: p.uid, nick: String(p.nick || '').slice(0, 20), bd: String(p.bd || '').replace(/[^a-z0-9,]/g, '').slice(0, 160), bx: String(p.bx || '').replace(/[^a-z0-9]/g, '').slice(0, 12), rk: p.rk === true, tr: Math.max(0, Math.min(99, p.tr | 0)), code: String(p.code || '').replace(/\D/g, '').slice(0, 12),
     ...Object.fromEntries(['have', 'want'].map(k => [k, (p[k] || []).filter(x => NAME.has(x[0]) && (x[2] == null || x[2] === 0 || FUN.has(x[2]))).slice(0, MAX)]))
   });
   const load = async () => {
@@ -196,8 +196,8 @@ window.Trocas = (() => {
     }
     if (!DX) {
       $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p>Carregando…</p>`;
-      try { const m = await store.dexGet(); DX = dxload(m); bdsync() }
-      catch (e) { $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p class="note">${e.code === 'permission-denied' ? 'Este aparelho perdeu o acesso ao seu perfil. Entre de novo com seu código e PIN.' : 'Não deu para carregar. Tente de novo.'}</p>`; if (e.code === 'permission-denied') store.forget(); return }
+      try { const m = await Promise.race([store.dexGet(), new Promise((_, no) => setTimeout(() => no(new Error('tempo')), 9000))]); const pc = localStorage.getItem('dexp-' + store.me) && dcget(); if (pc) { DX = dxload(pc); dsujo = true; setTimeout(dsalva, 600) } else { DX = dxload(m); dcset(m) } OFL = false; bdsync() }
+      catch (e) { const oc = e.code !== 'permission-denied' && dcget(); if (oc) { DX = dxload(oc); OFL = true } else { $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p class="note">${e.code === 'permission-denied' ? 'Este aparelho perdeu o acesso ao seu perfil. Entre de novo com seu código e PIN.' : 'Não deu para carregar. Tente de novo.'}</p>`; if (e.code === 'permission-denied') store.forget(); return } }
     }
     if (!COLS) cini();
     if (!dold) return cview ? colView() : colList();
@@ -251,11 +251,17 @@ window.Trocas = (() => {
     $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr(['d', 'e'].includes(r[5]) ? [r[6], sh ? 1 : 0] : [r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
     dcount();
   }
+  /* modo offline: cópia da dex no aparelho; dexp- = tem coisa marcada sem internet esperando subir */
+  let OFL = false;
+  const dcget = () => { try { return JSON.parse(localStorage.getItem('dexc-' + store.me) || 'null') } catch (e) { return null } };
+  const dcset = m => { try { localStorage.setItem('dexc-' + store.me, JSON.stringify(m)) } catch (e) { } };
+  addEventListener('online', () => { if (DX && (dsujo || localStorage.getItem('dexp-' + store.me))) { dsujo = true; dsalva() } });
   async function dsalva() {
     clearTimeout(dtimer); if (!dsujo || !DX) return; dsujo = false;
     const st = $('dxst'); if (st) st.textContent = 'Salvando…';
-    try { await store.dexSave({ ...Object.fromEntries(MOD.map(([k]) => [k, b64(DX[k])])), ...extras() }); if ($('dxst')) $('dxst').textContent = 'Salvo ✓'; bdsync() }
-    catch (e) { dsujo = true; if ($('dxst')) $('dxst').textContent = e.code === 'permission-denied' ? 'Sem acesso: entre de novo com seu PIN' : 'Não salvou. Tentando de novo…'; if (e.code !== 'permission-denied') dtimer = setTimeout(dsalva, 5000) }
+    const m = { ...Object.fromEntries(MOD.map(([k]) => [k, b64(DX[k])])), ...extras() }; dcset(m);
+    try { await store.dexSave(m); localStorage.removeItem('dexp-' + store.me); if (OFL) { OFL = false; const o = document.querySelector('.dxofl'); if (o) o.remove() } if ($('dxst')) $('dxst').textContent = 'Salvo ✓'; bdsync() }
+    catch (e) { dsujo = true; if (e.code !== 'permission-denied') { localStorage.setItem('dexp-' + store.me, '1'); if (!navigator.onLine) { if ($('dxst')) $('dxst').textContent = '📴 Guardado no aparelho'; return } } if ($('dxst')) $('dxst').textContent = e.code === 'permission-denied' ? 'Sem acesso: entre de novo com seu PIN' : 'Não salvou. Tentando de novo…'; if (e.code !== 'permission-denied') dtimer = setTimeout(dsalva, 5000) }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) dsalva() });
 
@@ -360,25 +366,46 @@ window.Trocas = (() => {
   const DAPI = { get COLS() { return COLS }, get DX() { return DX }, get FSET() { return FSET }, get cview() { return cview }, CREG, PD, MOD, campo, citens, cbusca, cconta, ctem, spr, esc, pct, ctoast, b64, unb, extras,
     PKF: () => window.PKF || [], fundosB64: () => { const f = fenc(); return f.a + f.i + f.j }, fundosSet: fdec,
     marcaFundos: l => { for (const k of l) FSET.add(k); cguarda(); if (cview) credesenha(); else colList() },
+    bdtop: p => bdtop(p), get eu() { return mine },
+    rkLista: async () => { all = (await store.list()).map(clean); mine = all.find(p => p.uid === store.me) || null; return all },
+    rkSet: async v => { if (!mine) throw new Error('sem perfil'); const bd = (await dmais()).badges(DAPI), tr = ctr(); await store.badges({ rk: v, bd, bx: mine.bx || '', tr }); Object.assign(mine, { rk: v, bd, tr }) },
     get BDG() { return BDG }, get BDM() { return BDM }, get BX() { return mine ? mine.bx || '' : BXL || '' },
-    destaca: async c => { const bd = (await dmais()).badges(DAPI); try { await store.badges(bd, c); BXL = c; if (mine) { mine.bd = bd; mine.bx = c } ctoast('Destaque do perfil: ' + BDM[c][1] + ' ' + BDM[c][2]) } catch (e) { ctoast(store.me ? 'Não deu para salvar agora. Tente mais tarde.' : 'Crie seu perfil nas Trocas para mostrar os badges.') } },
+    destaca: async c => { const bd = (await dmais()).badges(DAPI), tr = ctr(); try { await store.badges({ bd, bx: c, tr }); BXL = c; if (mine) Object.assign(mine, { bd, bx: c, tr }); ctoast('Destaque do perfil: ' + BDM[c][1] + ' ' + BDM[c][2]) } catch (e) { ctoast(store.me ? 'Não deu para salvar agora. Tente mais tarde.' : 'Crie seu perfil nas Trocas para mostrar os badges.') } },
     restaura: m => { DX = dxload(m); cini(); cview = null; dsujo = true; dsalva(); colList() } };
   async function dmx(f, ...a) { try { (await dmais())[f](DAPI, ...a) } catch (e) { ctoast('Não deu para abrir. Confira a internet e tente de novo.') } }
   const CTROF = c => '<svg viewBox="0 0 24 24" class="' + c + '" aria-hidden="true"><path d="M7 3h10v2h3v2.5A4.5 4.5 0 0 1 16.2 12 5.5 5.5 0 0 1 13 14.8V17h3v2H8v-2h3v-2.2A5.5 5.5 0 0 1 7.8 12 4.5 4.5 0 0 1 4 7.5V5h3zm0 4H6v.5a2.5 2.5 0 0 0 1.4 2.2A6 6 0 0 1 7 8zm10 0v1a6 6 0 0 1-.4 1.7A2.5 2.5 0 0 0 18 7.5V7z"/><rect x="7" y="19" width="10" height="2.5" rx="1"/></svg>';
+  /* aviso de evento: Pokémon dos eventos dos próximos 8 dias que faltam na coleção Normal (✨ se falta o brilhante e o evento tem brilhante) */
+  let evRx = null;
+  function evAviso() {
+    const el = $('dxev'); const E = window.EVS; if (!el || !E || !DX) return;
+    const now = Date.now(), lim = now + 8 * 864e5, evs = E.filter(e => +new Date(e.e) >= now && +new Date(e.s) <= lim).map(e => ({ e, k: +new Date(e.s) > now ? +new Date(e.s) : 2e13 + (+new Date(e.e)) })).sort((a, b) => a.k - b.k).map(x => x.e); if (!evs.length) return;
+    const cN = { t: 'n' }, cS = { t: 'n', s: 1 }, L = citens(cN).filter(x => !x.nr), byN = new Map(L.map(x => [x.nome, x])), LS = new Map(citens(cS).filter(x => !x.nr).map(x => [x.nome, x]));
+    if (!evRx) evRx = new RegExp('(?<![\\p{L}])(' + [...byN.keys()].sort((a, b) => b.length - a.length).map(n => n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|') + ')(?![\\p{L}])', 'gu');
+    const out = [];
+    for (const ev of evs) {
+      const tx = [ev.t, ev.d, ...(ev.sec || []).flatMap(([h, l]) => [h, ...(l || [])])].join(' \n '), br = /brilhante/i.test(tx) && !/brilhantes? não/i.test(tx);
+      const f = [...new Set(tx.match(evRx) || [])].map(n => { const x = byN.get(n), sx = LS.get(n); return { x, sx, n: !ctem(cN, x), s: br && sx && !ctem(cS, sx) } }).filter(o => o.n || o.s);
+      if (f.length) out.push({ ev, f });
+    }
+    if (!out.length) return;
+    const dt = ev => { const a = new Date(ev.s), o = { day: 'numeric', month: 'numeric' }; return a <= now ? 'rolando agora' : a.toLocaleDateString('pt-BR', o) };
+    el.innerHTML = `<div class="dxev"><h3>📅 Nos próximos eventos tem Pokémon que falta na sua dex</h3>${out.slice(0, 4).map(({ ev, f }) => `<div class="dxevi"><b>${esc(ev.t)} <small>${dt(ev)}</small></b><div>${f.slice(0, 10).map(o => `<span title="${esc(o.x.nome)}${o.n ? '' : ' (falta o brilhante)'}"><img src="${o.n ? o.x.img : o.sx.img}" alt="" loading="lazy">${o.s ? '<i>✨</i>' : ''}<small>${esc(o.x.nome)}</small></span>`).join('')}</div></div>`).join('')}<p>Pela coleção Normal; ✨ = falta o brilhante e o evento pode ter brilhante.</p></div>`;
+  }
   function colList() {
     cview = null; const CC = COLS.map(c => cconta(c)), TR = CC.filter(([f, t]) => t && f === t).length;
     const MT = COLS.flatMap((c, i) => (c.mt || []).map(r => { const g = CREG.find(x => x[0] === r); if (!g) return null; const [f, t] = cconta(c, citens(c).filter(x => x.dex >= g[1] && x.dex <= g[2])); return { c, i, r, f, t } }).filter(Boolean));
     $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><span class="dxst" id="dxst" aria-live="polite"></span></div><div class="cl-ltw"><button type="button" class="cl-lt" data-t="leitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/><circle cx="12" cy="13" r="1.4" class="f"/><path d="M17.5 9h.01"/></svg><span>Ler prints da bolsa<small>Marca sozinho o que você tem</small></span></button></div>
-      <div id="dxof"></div><div id="dxpush"></div>
+      <div id="dxof"></div><div id="dxev"></div><div id="dxpush"></div>
       ${MT.length ? `<h3 class="cl-h">🎯 Minhas metas</h3><div class="cl-metas">${MT.map(m => `<button type="button" class="cl-meta${m.t && m.f === m.t ? ' ok' : ''}" data-t="cmetavai" data-i="${m.i}" data-k="${m.r}">${cicone(m.c)}<span><b>${esc(m.c.n)} · ${m.r}</b><span class="cl-bar"><i style="width:${pct(m.f, m.t)}%"></i></span><small>${m.t && m.f === m.t ? '🏆 Meta cumprida! ' : ''}${m.f} / ${m.t}</small></span></button>`).join('')}</div>` : ''}
-      <div class="cl-mais"><button type="button" class="cp" data-t="cmx" data-k="stats">📊 Estatísticas e conquistas</button><button type="button" class="cp" data-t="cmx" data-k="verCodigo">👀 Coleção de um amigo</button><button type="button" class="cp" data-t="cmx" data-k="backup">💾 Backup</button></div>
+      <div class="cl-mais"><button type="button" class="cp" data-t="cmx" data-k="stats">📊 Estatísticas e conquistas</button><button type="button" class="cp" data-t="cmx" data-k="verCodigo">👀 Coleção de um amigo</button><button type="button" class="cp" data-t="cmx" data-k="backup">💾 Backup</button><button type="button" class="cp" data-t="cmx" data-k="ranking">🏅 Ranking do grupo</button></div>
+      ${OFL ? '<p class="note dxofl">📴 Sem internet: mostrando a cópia salva no aparelho. O que você marcar fica guardado e sobe sozinho quando a internet voltar.</p>' : ''}
       <div class="cl-hw"><h3 class="cl-h">Minhas coleções</h3><span class="cl-trof${TR ? '' : ' zero'}" title="Coleções completas">${CTROF('cl-tsv')}<b>${TR}</b> <small>${TR === 1 ? 'troféu' : 'troféus'} de ${COLS.length}</small></span></div>
       <div class="cl-cols">${COLS.map((c, i) => { const [f, t] = CC[i];
         return `<div class="cl-col${t && f === t ? ' fim' : ''}${qrgb(c.q) ? ' cq' : ''}" data-i="${i}"${qrgb(c.q) ? ` style="--q:${qrgb(c.q)}"` : ''}><button type="button" class="cl-abre" data-t="cabre" data-i="${i}">${t && f === t ? `<span class="cl-taca" title="Coleção completa!">${CTROF('')}</span>` : ''}${cicone(c)}<span class="cl-ct"><b>${esc(c.n)}</b><span class="cl-tags">${ctags(c, 1)}</span><span class="cl-bar"><i style="width:${pct(f, t)}%"></i></span><small>${t && f === t ? '<b class="cl-ok">Completa!</b> ' : ''}${f} / ${t} (${pct(f, t)}%)</small></span></button><button type="button" class="cl-mov" data-i="${i}" aria-label="Arrastar para mudar a ordem de ${esc(c.n)}" title="Segure e arraste para mudar a ordem">⠿</button><button type="button" class="cl-del" data-t="cdel" data-i="${i}" aria-label="Apagar a coleção ${esc(c.n)}" title="Apagar coleção">🗑</button><label class="cl-qdot" title="Cor da coleção" style="--c:${qrgb(c.q) ? 'rgb(' + qrgb(c.q) + ')' : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" class="clq" data-i="${i}" value="${hexrgb(c.q) ? c.q : '#4f8cff'}" aria-label="Escolher a cor da coleção ${esc(c.n)}"></label></div>` }).join('')}
       <button type="button" class="cl-col cl-nova" data-t="cnova">➕ Nova coleção</button></div>
       <p class="agn">Apagar uma coleção não apaga as marcações: se criar de novo, elas voltam. Coleções com as mesmas características mostram as mesmas marcações.</p>
       <button type="button" class="link" data-t="cold">Ver no formato antigo (abas)</button><dialog id="cldlg" class="cl-dlg"></dialog>`;
-    dof(); selo(); avisoBox(); carrasta();
+    dof(); selo(); avisoBox(); carrasta(); setTimeout(evAviso, 60);
     try { const p = sessionStorage.getItem('dex-ver'); if (p) { sessionStorage.removeItem('dex-ver'); dmx('ver', p) } } catch (e) { }
   }
   /* arrastar pela alça ⠿ para mudar a ordem das coleções (dedo ou mouse) */
@@ -541,7 +568,8 @@ window.Trocas = (() => {
   const bdtop = p => { const l = bdl(p); return l.includes(p.bx) ? p.bx : l.sort((a, b) => BDG.indexOf(BDM[b]) - BDG.indexOf(BDM[a]))[0] };
   const bdlinha = p => { const l = bdl(p); if (!l.length) return ''; const t = BDM[bdtop(p)]; return `<button type="button" class="tbd" data-t="tbd" data-n="${esc(l.map(c => BDM[c][1] + ' ' + BDM[c][2]).join(' · '))}" title="Conquistas da Living Dex"><b>${t[1]} ${t[2]}</b><span>${l.filter(c => c !== t[0]).map(c => BDM[c][1]).join('')}</span></button>`; };
   let bdT = 0, BXL = null;
-  const bdsync = () => { if (!store.me) return; clearTimeout(bdT); bdT = setTimeout(async () => { try { const D = await dmais(), bd = D.badges(DAPI); let cur = mine; if (!cur) { cur = await store.meGet(); if (!cur) return } const bx = bd.split(',').includes(cur.bx) ? cur.bx : ''; BXL = bx; if ((cur.bd || '') === bd && (cur.bx || '') === bx) return; await store.badges(bd, bx); if (mine) { mine.bd = bd; mine.bx = bx } } catch (e) { } }, 4000) };
+  const ctr = () => COLS ? COLS.filter(c => { const [f, t] = cconta(c); return t && f === t }).length : 0;
+  const bdsync = () => { if (!store.me) return; clearTimeout(bdT); bdT = setTimeout(async () => { try { if (!COLS) return; const D = await dmais(), bd = D.badges(DAPI), tr = ctr(); let cur = mine; if (!cur) { cur = await store.meGet(); if (!cur) return } const bx = bd.split(',').includes(cur.bx) ? cur.bx : ''; BXL = bx; if ((cur.bd || '') === bd && (cur.bx || '') === bx && (cur.tr | 0) === tr) return; await store.badges({ bd, bx, tr }); if (mine) Object.assign(mine, { bd, bx, tr }) } catch (e) { } }, 4000) };
   function form() {
     const side = (k, t) => `<fieldset><legend>${t}</legend><input type="search" data-add="${k}" placeholder="Nome ou número (ex.: #151)" aria-label="${t}: buscar Pokémon por nome ou número" autocomplete="off"><div class="sug" id="s-${k}"></div><ul class="tl ed" id="l-${k}"></ul><div class="fp" id="fp-${k}"></div></fieldset>`;
     $('tform').innerHTML = `<form class="tf wide" data-f="save"><div class="t2"><p><label for="tn">Seu nick no jogo</label><input id="tn" maxlength="20" required value="${esc(draft.nick)}"></p><p><label for="tk">Código de treinador</label><input id="tk" inputmode="numeric" maxlength="16" placeholder="0000 0000 0000" required ${mine ? 'readonly' : ''} value="${draft.code.replace(/(\d{4})(?=\d)/g, '$1 ')}"></p></div>${mine ? '' : `<p style="margin-top:14px"><label for="tpin">Crie um PIN de 4 a 8 números</label><input id="tpin" inputmode="numeric" maxlength="8" autocomplete="off" required></p><p class="agn">Guarde o PIN. Com ele você edita sua lista em outro aparelho. Não use o do banco nem o do celular.</p>`}
@@ -581,6 +609,7 @@ window.Trocas = (() => {
     if ($('tform') && $('tform').innerHTML) return;
     try { await load(); page() } catch (e) {
       if (e.code === 'permission-denied') { store.leave(); gate('A senha do grupo mudou. Digite a nova.') }
+      else if (view === 'dex' && store.me && dcget()) page();
       else $('trocas').innerHTML = '<h2>Trocas</h2><p class="note">Não deu para carregar. Confira sua internet e tente de novo.</p><button class="link" data-t="retry">Tentar de novo</button>';
     }
   }

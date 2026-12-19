@@ -4,6 +4,8 @@ self.addEventListener('install', e => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(clients.claim()));
 self.addEventListener('fetch', e => {
   const r = e.request, u = new URL(r.url);
+  /* Firebase (versão fixa no endereço): guarda para a Living Dex abrir sem internet */
+  if (r.method === 'GET' && u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/')) return e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(C).then(k => k.put(r, c)) } return res })));
   if (r.method !== 'GET' || u.origin !== location.origin) return;
   e.respondWith(fetch(r).then(res => {
     if (res.ok && !u.pathname.endsWith('.json')) { const c = res.clone(); caches.open(C).then(k => k.put(r, c)) }

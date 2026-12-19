@@ -5,7 +5,7 @@ window.DexMais = (() => {
 .dmx::backdrop{background:#0a1220cc}.dmx h2{font:800 22px "Baloo 2",sans-serif;margin:0 0 8px}.dmx h3{font:800 16px "Baloo 2",sans-serif;margin:16px 0 6px}
 .dmx .dmf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.dmx .dmx-x{position:absolute;top:10px;right:12px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}
 .dmr{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:14px}.dmr b{font-weight:800}.dmb{height:9px;border-radius:9px;background:#ffffff1f;overflow:hidden}.dmb i{display:block;height:100%;background:linear-gradient(90deg,#1fbf7a,#4fd1a5);border-radius:9px}.dmb.ok i{background:linear-gradient(90deg,#f5c542,#ffdf7e)}
-.dmc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.dmc>div{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line,#2a3d57);font-size:13px;line-height:1.2}.dmc>div.on{border-color:#f5c542;background:linear-gradient(120deg,#f5c54233,transparent)}.dmc>div.on{cursor:pointer}.dmc>div.bx{box-shadow:0 0 0 2px #f5c542,0 0 14px #f5c54288}.dmc>div:not(.on){opacity:.55;filter:grayscale(1)}.dmc span{font-size:22px}.dmc small{display:block;opacity:.8;font-size:11px}
+.dmc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.dmc>div{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line,#2a3d57);font-size:13px;line-height:1.2}.dmc>div.on{border-color:#f5c542;background:linear-gradient(120deg,#f5c54233,transparent)}.dmrk{list-style:none;margin:0;padding:0;display:grid;gap:6px}.dmrk li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:12px;border:2px solid var(--line,#2a3d57)}.dmrk li.eu{border-color:#f5c542}.dmrk .ps{width:30px;text-align:center;font-weight:800;font-size:18px}.dmrk .nm{flex:1;min-width:0}.dmrk .nm b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.dmrk small{display:block;font-size:11px;opacity:.8}.dmrk .nr{text-align:right;font-weight:800}.dmc>div.on{cursor:pointer}.dmc>div.bx{box-shadow:0 0 0 2px #f5c542,0 0 14px #f5c54288}.dmc>div:not(.on){opacity:.55;filter:grayscale(1)}.dmc span{font-size:22px}.dmc small{display:block;opacity:.8;font-size:11px}
 .dmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:52vh;overflow:auto;padding:2px}.dmg>div{position:relative;text-align:center;font-size:11px;padding:4px;border-radius:10px;border:2px solid var(--line,#2a3d57)}.dmg img{width:100%;aspect-ratio:1;object-fit:contain}.dmg .a{border-color:#4fd1a5}.dmg .b{border-color:#ff8fab}
 .dmx select,.dmx textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line,#2a3d57);background:var(--bg,#0c1a2b);color:inherit}.dmx textarea{min-height:180px}
 .dmx .dmseg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dmx .dmseg button{flex:1;min-width:110px}.dmx .dmseg button[aria-pressed=true]{background:#1c6b55;border-color:#4fd1a5;color:#fff}
@@ -184,6 +184,20 @@ window.DexMais = (() => {
     dl.querySelector('[data-dm=ok]').onclick = () => { const v = [...dl.querySelectorAll('input:checked:not(:disabled)')].map(i => i.value); if (!v.length) return dl.close(); A.marcaFundos(v); dl.close(); A.ctoast(v.length + ' fundo(s) marcado(s) ✓') };
   }
 
+  /* ---------- ranking do grupo (só quem entrou) ---------- */
+  async function ranking(A) {
+    const T = '<h2>🏅 Ranking do grupo</h2>';
+    caixa(T + '<p class="dmn">Carregando…</p>');
+    let l; try { l = await A.rkLista() } catch (e) { caixa(T + '<p class="dmn">Não deu para carregar. Confira a internet e tente de novo.</p>'); return }
+    const eu = A.eu, nb = p => (p.bd || '').split(',').filter(c => A.BDM[c]).length;
+    const r = l.filter(p => p.rk).sort((a, b) => b.tr - a.tr || nb(b) - nb(a) || a.nick.localeCompare(b.nick));
+    const med = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + 'º';
+    caixa(T + `<p class="dmn">Quem quiser entra e aparece aqui com troféus (coleções completas) e badges. Ninguém vê a sua coleção, só esses números.</p>
+      <div class="dmf" style="margin:0 0 10px">${eu ? `<button type="button" class="${eu.rk ? '' : 'wa'}" data-dm="rk">${eu.rk ? 'Sair do ranking' : '🏅 Entrar no ranking'}</button>` : '<p class="dmn">Crie seu perfil no Mural de trocas para entrar no ranking.</p>'}</div>
+      ${r.length ? `<ol class="dmrk">${r.map((p, i) => { const t = A.BDM[A.bdtop(p)]; return `<li class="${eu && p.uid === eu.uid ? 'eu' : ''}"><span class="ps">${med(i)}</span><span class="nm"><b>${A.esc(p.nick)}</b>${t ? `<small>${t[1]} ${t[2]}</small>` : ''}</span><span class="nr">🏆 ${p.tr}<small>🎖️ ${nb(p)}</small></span></li>` }).join('')}</ol>` : '<p class="dmn">Ninguém entrou ainda. Seja o primeiro!</p>'}`);
+    const b = dl.querySelector('[data-dm=rk]');
+    if (b) b.onclick = async () => { b.disabled = true; try { await A.rkSet(!eu.rk); ranking(A) } catch (e) { b.disabled = false; A.ctoast('Não deu para salvar agora. Tente mais tarde.') } };
+  }
   const badges = A => conquistas(A).filter(x => x[3]).map(x => x[4]).join(',');
-  return { badges, stats, backup, falta, share, link, verCodigo, ver, fundosLeitor };
+  return { ranking, badges, stats, backup, falta, share, link, verCodigo, ver, fundosLeitor };
 })();
