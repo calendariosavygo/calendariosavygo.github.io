@@ -81,9 +81,11 @@ window.DexMais = (() => {
     if (!l.length) return A.ctoast('Não falta nada nessa coleção! 🏆');
     const g = {}; for (const x of l) (g[regiao(A, x.dex)] = g[regiao(A, x.dex)] || []).push(x);
     const txt = `Falta na minha coleção "${c.n}" (${l.length}):\n` + Object.entries(g).map(([r, v]) => `\n*${r}* (${v.length})\n` + v.map(x => c.t === 'b' ? `${x.nome} · ${x.sub}` : `#${x.dex} ${x.nome}`).join(', ')).join('\n');
-    const bq = A.cbusca(c, l);
-    caixa(`<h2>📋 O que falta</h2><p class="dmn">${l.length} Pokémon.</p><h3>🔎 Busca do jogo</h3><p class="dmn">Cole na busca da bolsa do Pokémon GO: aparecem só os que estão faltando aqui. Se aparecer algum, você já tem e esqueceu de marcar.</p><textarea readonly style="min-height:70px">${A.esc(bq)}</textarea><div class="dmf"><button type="button" class="wa" data-dm="bq">🔎 Copiar busca do jogo</button></div><h3>📝 Lista para o grupo</h3><p class="dmn">Para mandar no grupo ou procurar nas Trocas.</p><textarea readonly>${A.esc(txt)}</textarea><div class="dmf"><button type="button" class="cp" data-dm="cp">📋 Copiar lista</button></div>`);
-    dl.querySelector('[data-dm=bq]').onclick = () => copia(A, bq, 'Busca copiada! Cole na bolsa do jogo');
+    const bq = A.cbusca(c, l), be = A.cbusca(c, l, 1);
+    caixa(`<h2>📋 O que falta</h2><p class="dmn">${l.length} Pokémon.</p><h3>🔎 Busca do jogo</h3><p class="dmn">Cole na busca da bolsa do Pokémon GO: aparecem só os que estão faltando aqui. Se aparecer algum, você já tem e esqueceu de marcar.</p><div class="dmf" style="margin:0 0 6px"><button type="button" class="wa" data-dm="pt">🇧🇷 Português</button><button type="button" data-dm="en">🇺🇸 English</button></div><textarea readonly data-dm="tq" style="min-height:70px">${A.esc(localStorage.getItem('busca-en') === '1' ? be : bq)}</textarea><div class="dmf"><button type="button" class="wa" data-dm="bq">🔎 Copiar busca do jogo</button></div><h3>📝 Lista para o grupo</h3><p class="dmn">Para mandar no grupo ou procurar nas Trocas.</p><textarea readonly>${A.esc(txt)}</textarea><div class="dmf"><button type="button" class="cp" data-dm="cp">📋 Copiar lista</button></div>`);
+    let en = localStorage.getItem('busca-en') === '1'; const tq = dl.querySelector('[data-dm=tq]'), idi = v => { en = v; localStorage.setItem('busca-en', v ? '1' : '0'); tq.value = v ? be : bq; dl.querySelector('[data-dm=pt]').className = v ? '' : 'wa'; dl.querySelector('[data-dm=en]').className = v ? 'wa' : '' };
+    idi(en); dl.querySelector('[data-dm=pt]').onclick = () => idi(false); dl.querySelector('[data-dm=en]').onclick = () => idi(true);
+    dl.querySelector('[data-dm=bq]').onclick = () => copia(A, en ? be : bq, en ? 'Copied! Paste it in the Pokémon search' : 'Busca copiada! Cole na bolsa do jogo');
     dl.querySelector('[data-dm=cp]').onclick = () => copia(A, txt, 'Lista copiada ✓');
   }
 

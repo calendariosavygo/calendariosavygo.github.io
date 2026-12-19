@@ -322,7 +322,7 @@ window.Trocas = (() => {
   const extras = () => { if (!COLS) return Object.fromEntries(Object.entries(DXE).filter(([, v]) => v)); const o = {}, c = JSON.stringify(COLS) === JSON.stringify(CPAD) ? '' : cenc(), f = fenc(); if (c) o.c = c; for (const k of 'aij') if (f[k]) o[k] = f[k]; return o };
   /* itens de cada coleção */
   function citens(c) {
-    if (c.t === 'b') return (window.PKF || []).flatMap(f => Array.isArray(f[4]) ? f[4].map(d => { const r = PIDX.get(d); return r && { k: f[0] + '-' + d, dex: d, nome: r[2], img: spr([d, 0]), img2: spr([d, 1]), sub: f[1], bg: `img/f/${f[0]}.jpg` } }) : []).filter(Boolean).sort((a, b) => a.dex - b.dex);
+    if (c.t === 'b') return (window.PKF || []).flatMap(f => Array.isArray(f[4]) ? f[4].map(d => { const r = PIDX.get(d); return r && { k: f[0] + '-' + d, dex: d, nome: r[2], img: spr([d, 0]), img2: spr([d, 1]), sub: f[1], ev: f[2], bg: `img/f/${f[0]}.jpg` } }) : []).filter(Boolean).sort((a, b) => a.dex - b.dex);
     const m = campo(c), sh = 'sbeyku'.includes(m), esp = !!c.u && cmulti(c.t);
     let l = base(m, esp).filter(r => existe(m, r) || m === 'n' && r[4] === 0);
     if (!c.g && !esp) l = l.filter(r => !femea(r));
@@ -335,11 +335,20 @@ window.Trocas = (() => {
   const ctags = (c, cu) => [cmulti(c.t) && (c.u ? (cu ? 'Única' : 'Não variante') : (cu ? 'Multi' : 'Multivariante')), c.s && '✨ Brilhante', c.h && '100%', c.z && '0%', cmulti(c.t) && !c.u && c.g && (cu ? '♀♂' : '♀♂ Gênero'), c.m && c.m.toUpperCase()].filter(Boolean).map(t => `<span class="cl-tag">${t}</span>`).join('');
   const cguarda = () => { dsujo = true; clearTimeout(dtimer); dtimer = setTimeout(dsalva, 1200); if ($('dxst')) $('dxst').textContent = '…' };
   function ctoast(t) { let e = $('cltoast'); if (!e) { e = document.createElement('div'); e.id = 'cltoast'; e.className = 'cl-toast'; document.body.appendChild(e) } e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2400) }
+  /* idioma do jogo para a busca: pergunta sempre; a última escolha vem primeiro */
+  function cidioma(fn) {
+    let d = $('clidi'); if (!d) { d = document.createElement('dialog'); d.id = 'clidi'; d.className = 'cl-idi'; document.body.appendChild(d) }
+    const en = localStorage.getItem('busca-en') === '1', b = (v, t) => `<button type="button" class="cp${v === en ? ' on' : ''}" data-en="${v ? 1 : 0}">${t}</button>`;
+    d.innerHTML = `<h3>Em que idioma está o seu jogo?</h3><p>A busca da bolsa só funciona no idioma do jogo.</p><div>${b(false, '🇧🇷 Português')}${b(true, '🇺🇸 English')}</div><button type="button" class="x" aria-label="Fechar">×</button>`;
+    d.onclick = e => { const x = e.target.closest('[data-en]'); if (x) { const v = x.dataset.en === '1'; localStorage.setItem('busca-en', v ? '1' : '0'); d.close(); fn(v) } else if (e.target === d || e.target.closest('.x')) d.close() };
+    d.showModal();
+  }
   /* texto de busca do Pokémon GO: números em faixas + palavras do jogo */
-  function cbusca(c, l) {
+  function cbusca(c, l, en) {
     const ns = [...new Set(l.map(x => x.dex))].sort((a, b) => a - b), p = [];
     for (let i = 0; i < ns.length; i++) { let j = i; while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++; p.push(j > i ? ns[i] + '-' + ns[j] : '' + ns[i]); i = j }
-    const w = [{ f: 'traje', b: 'fundo', l: 'sortudo', o: 'sombroso', p: 'purificado', d: 'dinamax', x: 'gigantamax' }[c.t], c.s && 'brilhante', c.h && '4*', c.z && '0ataque&0defesa&0ps', c.m].filter(Boolean);
+    const ev = c.t === 'b' && new Set(l.map(x => x.ev ? 1 : 0)), fb = !ev ? '' : ev.size > 1 ? (en ? 'locationbackground,specialbackground' : 'fundo') : ev.has(1) ? (en ? 'specialbackground' : 'fundo&!fundodelocalidade') : (en ? 'locationbackground' : 'fundodelocalidade');
+    const w = [c.t === 'b' ? fb : (en ? { f: 'costume', l: 'lucky', o: 'shadow', p: 'purified', d: 'dynamax', x: 'gigantamax', m: 'megaevolve' } : { f: 'traje', l: 'sortudo', o: 'sombroso', p: 'purificado', d: 'dinamax', x: 'gigantamax', m: 'megaevoluir' })[c.t], c.s && (en ? 'shiny' : 'brilhante'), c.h && '4*', c.z && (en ? '0attack&0defense&0hp' : '0ataque&0defesa&0ps'), c.m].filter(Boolean);
     return p.join(',') + w.map(x => '&' + x).join('');
   }
 
@@ -494,7 +503,7 @@ window.Trocas = (() => {
       cpoe(c, x, v); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); cprog(); cguarda(); creg(b.closest('.cl-reg'));
       if (cfiltro !== 'todos') b.remove();
     }
-    else if (t === 'cbusca') { const l = cview.vis; if (!l.length) return ctoast('Nada para copiar com esse filtro'); const s = cbusca(cview, l); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => ctoast('Copiado! Cole na busca da bolsa do jogo'), () => prompt('Copie o texto:', s)) }
+    else if (t === 'cbusca') { const l = cview.vis; if (!l.length) return ctoast('Nada para copiar com esse filtro'); cidioma(en => { const s = cbusca(cview, l, en); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => ctoast(en ? 'Copied! Paste it in the Pokémon search' : 'Copiado! Cole na busca da bolsa do jogo'), () => prompt('Copie o texto:', s)) }) }
     else if (t === 'cold') { dold = true; dexPage() }
     else if (t === 'cnovo') { dold = false; dexPage() }
     else return false;
