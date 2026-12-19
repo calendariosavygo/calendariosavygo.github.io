@@ -26,6 +26,8 @@ window.Trocas = (() => {
   const num = s => { const m = /^(?:#|n[ºo°]?\s*)?(\d{1,4})$/.exec(s.trim()); return m ? +m[1] : 0 };
 
   const MUITAS = 'Muitas tentativas com PIN errado neste aparelho. Espere 1 hora e tente de novo.';
+  /* DSV: último conteúdo da dex lido ou gravado (null = não sabe; lê antes de gravar) */
+  let DSV = null;
   const store = (() => {
     const V = 'https://www.gstatic.com/firebasejs/12.0.0/';
     const CFG = { apiKey: 'AIzaSyDhVx6WtT-M--oFC86Qlouqr7p-BozvjSM', authDomain: 'calendariosavygo.firebaseapp.com', projectId: 'calendariosavygo', appId: '1:671764548792:web:4668e32ef277ab8551384d' };
@@ -69,21 +71,31 @@ window.Trocas = (() => {
         g = [...new Uint8Array(h)].map(x => x.toString(16).padStart(2, '0')).join('');
         try { await list(); set('grupo', g); return true } catch (e) { g = ''; if (e.code === 'permission-denied') return false; throw e }
       },
-      forget: () => set('eu', ''),
+      forget: () => { set('eu', ''); DSV = null },
       leave: () => { g = ''; set('grupo', '') },
-      recover: async (code, pin) => { await open(); await own(code, pin); set('eu', code) },
+      recover: async (code, pin) => { await open(); await own(code, pin); set('eu', code); DSV = null },
       save: async (p, pin) => {
         await open(); if (pin) await own(p.code, pin);
         await fs.setDoc(ref('trocas', p.code), { nick: p.nick, have: p.have.map(key), want: p.want.map(key), ...(p.bd ? { bd: p.bd, bx: p.bx || '' } : {}), ...(p.rk ? { rk: true } : {}), ...(p.tr ? { tr: p.tr } : {}), at: fs.serverTimestamp() });
-        set('eu', p.code);
+        set('eu', p.code); DSV = null;
       },
-      remove: async () => { await open(); const c = get('eu'); await fs.deleteDoc(ref('trocas', c)); await fs.deleteDoc(ref('dex', c)); await fs.deleteDoc(ref('donos', c)); set('eu', '') },
+      remove: async () => { await open(); const c = get('eu'); DSV = null; await fs.deleteDoc(ref('trocas', c)); await fs.deleteDoc(ref('dex', c)); await fs.deleteDoc(ref('donos', c)); set('eu', '') },
       /* Living Dex: grupos/{g}/dex/{código} = { m: { modalidade: bits em base64url }, at }; só o dono lê e grava */
-      perfil: async (code, pin) => { await open(); await own(code, pin); set('eu', code) },
-      dexGet: async () => { await open(); const s = await fs.getDoc(ref('dex', get('eu'))); return s.exists() ? s.data().m || {} : {} },
+      perfil: async (code, pin) => { await open(); await own(code, pin); set('eu', code); DSV = null },
+      dexGet: async () => { await open(); const s = await fs.getDoc(ref('dex', get('eu'))), m = s.exists() ? s.data().m || {} : {}; DSV = { ...m }; return m },
       badges: async o => { await open(); await fs.setDoc(ref('trocas', get('eu')), { ...o, at: fs.serverTimestamp() }, { merge: true }) },
       meGet: async () => { await open(); const s = await fs.getDoc(ref('trocas', get('eu'))); return s.exists() ? s.data() : null },
-      dexSave: async m => { await open(); await fs.setDoc(ref('dex', get('eu')), { m, at: fs.serverTimestamp() }) },
+      /* as regras só aceitam uns 20 campos mudando por gravação: compara com o último salvo (DSV) e grava em partes de até 10 campos.
+         Se outro aparelho mudou a dex no meio, a gravação é recusada: relê o documento e tenta de novo uma vez */
+      dexSave: async m => {
+        await open(); const r = ref('dex', get('eu'));
+        const grava = async () => {
+          if (!DSV) { const s = await fs.getDoc(r); DSV = s.exists() ? { ...(s.data().m || {}) } : {} }
+          const ks = [...new Set([...Object.keys(m), ...Object.keys(DSV)])].filter(k => m[k] !== DSV[k]);
+          for (let i = 0; i === 0 || i < ks.length; i += 10) { const p = { ...DSV }; for (const k of ks.slice(i, i + 10)) { if (k in m) p[k] = m[k]; else delete p[k] } await fs.setDoc(r, { m: p, at: fs.serverTimestamp() }); DSV = p }
+        };
+        try { await grava() } catch (e) { if (e.code !== 'permission-denied') throw e; DSV = null; await grava() }
+      },
       /* avisos no celular: o token do aparelho fica em push/{código}; só o robô (GitHub Actions) lê */
       pushSave: async tk => { await open(); await fs.setDoc(ref('push', get('eu')), { t: fs.arrayUnion(tk), at: fs.serverTimestamp() }, { merge: true }) },
       app: async () => { await open(); return APP }
