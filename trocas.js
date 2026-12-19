@@ -567,7 +567,7 @@ window.Trocas = (() => {
   const BDM = Object.fromEntries(BDG.map(b => [b[0], b]));
   const bdl = p => (p.bd || '').split(',').filter(c => BDM[c]);
   const bdtop = p => { const l = bdl(p); return l.includes(p.bx) ? p.bx : l.sort((a, b) => BDG.indexOf(BDM[b]) - BDG.indexOf(BDM[a]))[0] };
-  const bdlinha = p => { const l = bdl(p); if (!l.length) return ''; const t = BDM[bdtop(p)]; return `<button type="button" class="tbd" data-t="tbd" data-n="${esc(l.map(c => BDM[c][1] + ' ' + BDM[c][2]).join(' · '))}" title="Conquistas da Living Dex"><b>${t[1]} ${t[2]}</b><span>${l.filter(c => c !== t[0]).map(c => BDM[c][1]).join('')}</span></button>`; };
+  const bdlinha = p => { const l = bdl(p); if (!l.length) return ''; const t = BDM[bdtop(p)]; return `<button type="button" class="tbd" data-t="tbd" data-n="${esc(l.map(c => BDM[c][1] + ' ' + BDM[c][2]).join(' · '))}" title="Conquistas da Living Dex"><b>${t[1]} ${t[2]}</b></button>`; };
   let bdT = 0, BXL = null;
   const ctr = () => COLS ? COLS.filter(c => { const [f, t] = cconta(c); return t && f === t }).length : 0;
   const bdsync = () => { if (!store.me) return; clearTimeout(bdT); bdT = setTimeout(async () => { try { if (!COLS) return; const D = await dmais(), bd = D.badges(DAPI), tr = ctr(); let cur = mine; if (!cur) { cur = await store.meGet(); if (!cur) return } const bx = bd.split(',').includes(cur.bx) ? cur.bx : ''; BXL = bx; if ((cur.bd || '') === bd && (cur.bx || '') === bx && (cur.tr | 0) === tr) return; await store.badges({ bd, bx, tr }); if (mine) Object.assign(mine, { bd, bx, tr }) } catch (e) { } }, 4000) };
