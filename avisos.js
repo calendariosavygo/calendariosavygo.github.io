@@ -44,7 +44,7 @@ const nome = ([i, s]) => (NOME.get(i) || '#' + i) + (s ? ' Brilhante' : '');
     if (!novos.length) continue;
     for (const d of dex) {
       if (d.g !== t.g || d.id === t.id) continue;
-      const m = d.m || {}, falta = novos.filter(([i, s]) => BIT.has(i) && (!FANT.has(i) || [...FANT].some(f => tem(unb(m.n), BIT.get(f)))) && !tem(unb(m[s && !FANT.has(i) ? 's' : 'n']), BIT.get(i)));
+      const m = d.m || {}, falta = novos.filter(([i, s]) => BIT.has(i) && (!FANT.has(i) || [...FANT].some(f => tem(unb(m.f), BIT.get(f)) || tem(unb(m.n), BIT.get(f)))) && !(FANT.has(i) ? tem(unb(m.f), BIT.get(i)) || tem(unb(m.n), BIT.get(i)) : tem(unb(m[s ? 's' : 'n']), BIT.get(i))));
       if (!falta.length) continue;
       const k = d.g + '/' + d.id; if (!avisos.has(k)) avisos.set(k, []);
       avisos.get(k).push({ nick: t.nick || 'Alguém', itens: falta.map(nome) });

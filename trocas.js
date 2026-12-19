@@ -112,8 +112,10 @@ window.Trocas = (() => {
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
   const tem = (u, b) => u[b >> 3] >> (b & 7) & 1;
-  /* Fantasias, Dinamax e Gigantamax ficam guardadas no campo da Normal (cada fantasia tem bit próprio, não se misturam): as regras do Firebase só aceitam as modalidades antigas */
-  const dxload = m => { const d = Object.fromEntries(MOD.filter(([k]) => !'fdxey'.includes(k)).map(([k]) => [k, unb(m[k])])); d.f = d.d = d.x = d.e = d.y = d.n; return d };
+  /* cada modalidade tem o seu campo no Firebase. Antes, Fantasias, Dinamax e Gigantamax ficavam no campo da Normal (bits próprios):
+     ao carregar, essas marcações antigas passam para o campo certo; ao salvar, saem da Normal */
+  const NOVAS = 'fdxey', BNOVA = PD.filter(r => 'cdxey'.includes(r[5] || '-')).map(r => r[0]);
+  const dxload = m => { const d = Object.fromEntries(MOD.map(([k]) => [k, unb(m[k])])); for (const k of NOVAS) for (const b of BNOVA) if (tem(d.n, b)) d[k][b >> 3] |= 1 << (b & 7); for (const k of NOVAS) for (const r of base(k)) d.n[r[0] >> 3] &= ~(1 << (r[0] & 7)); for (const b of BNOVA) d.n[b >> 3] &= ~(1 << (b & 7)); return d };
   /* o que existe em cada modalidade no GO (window.PKA, gerado por disponiveis.js). Só isso entra na conta,
      para a dex poder ser completada. Na Normal, os que ainda não chegaram aparecem tracejados, fora da conta. */
   const PKA = window.PKA || {}, DK = { n: 'n', h: 'n', z: 'n', g: 'n', q: 'n', s: 's', b: 's', o: 'o', p: 'o', l: 'l' };
@@ -228,7 +230,7 @@ window.Trocas = (() => {
   async function dsalva() {
     clearTimeout(dtimer); if (!dsujo || !DX) return; dsujo = false;
     const st = $('dxst'); if (st) st.textContent = 'Salvando…';
-    try { await store.dexSave(Object.fromEntries(MOD.filter(([k]) => !'fdxey'.includes(k)).map(([k]) => [k, b64(DX[k])]))); if ($('dxst')) $('dxst').textContent = 'Salvo ✓' }
+    try { await store.dexSave(Object.fromEntries(MOD.map(([k]) => [k, b64(DX[k])]))); if ($('dxst')) $('dxst').textContent = 'Salvo ✓' }
     catch (e) { dsujo = true; if ($('dxst')) $('dxst').textContent = e.code === 'permission-denied' ? 'Sem acesso: entre de novo com seu PIN' : 'Não salvou. Tentando de novo…'; if (e.code !== 'permission-denied') dtimer = setTimeout(dsalva, 5000) }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) dsalva() });
