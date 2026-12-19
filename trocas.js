@@ -264,7 +264,7 @@ window.Trocas = (() => {
     l: cbola('#f2c230', '<circle cx="24" cy="26" r="20.5" fill="none" stroke="#ffd54a" stroke-width="3" opacity=".85"/>', cselo('#c98a00', 'lucky', 13)),
     o: cbola('#5b2a8c', '', cselo('#7b3fb5', 'shadow', 12)),
     p: cbola('#9fe3f5', '<circle cx="24" cy="26" r="20.5" fill="none" stroke="#bff0ff" stroke-width="3" opacity=".85"/>', cselo('#3fb6d9', 'purified', 13)),
-    d: cbola('#e0457b', '<g fill="#e8204f" opacity=".9"><circle cx="13" cy="12" r="6.5"/><circle cx="24" cy="7" r="7.5"/><circle cx="35" cy="12" r="6.5"/><circle cx="7.5" cy="19" r="5"/><circle cx="40.5" cy="19" r="5"/><circle cx="18" cy="3.5" r="3.5"/><circle cx="31" cy="4" r="3"/></g><g fill="#ff7a96" opacity=".8"><circle cx="21" cy="5" r="3"/><circle cx="11" cy="10" r="2.5"/><circle cx="34" cy="9.5" r="2.5"/></g>'),
+    d: cbola('#e0457b', '<g fill="none" stroke="#e8204f" stroke-width="2.4" stroke-linecap="round"><path d="M8 6.5q4-4 8-1q3-3 7-.5q4-3 8 0q4-2.5 8 1.5"/><path d="M6 6.5q2 3.5 7 3q5 2 11 .5q6 1.5 11-.5q5 .5 7-3"/><path d="M14 3.5q5-2.5 10-.5q5-2 10 .5" stroke="#ff7a96" stroke-width="1.8"/></g>'),
     x: cbola('#b0124d', '<circle cx="24" cy="26" r="22" fill="#e0457b" opacity=".35"/>'),
     r: cbola('#2b93c9', '<circle cx="38" cy="10" r="7" fill="#2b93c9" stroke="#fff" stroke-width="1.5"/><path d="M31 10h14M38 3v14" stroke="#fff" stroke-width="1"/>'),
     b: cbola('#1fbf7a', '<rect x="3" y="3" width="42" height="42" rx="8" fill="none" stroke="#1fbf7a" stroke-width="2"/>'),
