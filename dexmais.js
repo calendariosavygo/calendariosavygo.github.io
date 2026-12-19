@@ -46,8 +46,8 @@ window.DexMais = (() => {
       <h3>Mais perto de completar</h3>${perto.length ? perto.map(x => `<div class="dmr"><b>${A.esc(x.c.n)}</b>${bar(...x.v)}<span>faltam ${x.v[1] - x.v[0]}</span></div>`).join('') : '<p class="dmn">Tudo completo! 👑</p>'}
       <h3>Por região</h3><select data-dm="sel">${A.COLS.map((x, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${A.esc(x.n)}</option>`).join('')}</select>
       ${por.length ? por.map(([n, [f, t]]) => `<div class="dmr"><b>${n}</b>${bar(f, t)}<span>${f}/${t}</span></div>`).join('') : '<p class="dmn">Essa coleção não é dividida por região.</p>'}
-      <h3>Conquistas (${ok}/${cq.length})</h3><p class="dmn">Toque numa conquista que você já tem para mostrar no seu perfil do mural de trocas (só aparece a que você escolher).</p><div class="dmc">${cq.map(([e, n, d, on, c]) => `<div class="${on ? 'on' : ''}${on && c === A.BX ? ' bx' : ''}"${on ? ` data-bx="${c}" role="button" tabindex="0"` : ''}><span>${e}</span><div><b>${n}${on && c === A.BX ? ' ⭐' : ''}</b><small>${d}</small></div></div>`).join('')}</div>`);
-    dl.querySelectorAll('[data-bx]').forEach(x => x.onclick = () => A.destaca(x.dataset.bx).then(() => stats(A, sel)));
+      <h3>Conquistas (${ok}/${cq.length})</h3><p class="dmn">Toque numa conquista que você já tem para mostrar no seu perfil do mural de trocas (só aparece a que você escolher). Toque de novo na que tem ⭐ para tirar.</p><div class="dmc">${cq.map(([e, n, d, on, c]) => `<div class="${on ? 'on' : ''}${on && c === A.BX ? ' bx' : ''}"${on ? ` data-bx="${c}" role="button" tabindex="0"` : ''}><span>${e}</span><div><b>${n}${on && c === A.BX ? ' ⭐' : ''}</b><small>${d}</small></div></div>`).join('')}</div>`);
+    dl.querySelectorAll('[data-bx]').forEach(x => x.onclick = () => A.destaca(x.dataset.bx === A.BX ? '' : x.dataset.bx).then(() => stats(A, sel)));
     dl.querySelector('[data-dm=sel]').onchange = e => stats(A, +e.target.value);
   }
 
