@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Rascunho · Coleções da Living Dex · Calendário SavyGO</title>
+<link rel="icon" href="img/app/icone-32.png" sizes="32x32">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito+Sans:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#0c1a2b;--card:#15283e;--line:#29405a;--ink:#eaf2fb;--soft:#a5b8cc;--ok:#1fbf7a;--main:#6a26d9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito Sans",sans-serif}
+h1,h2,h3{font-family:"Baloo 2",sans-serif;line-height:1.15;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+.top{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:10px;padding:10px 16px;background:linear-gradient(100deg,#6a26d9,#d81b7f)}
+.top h1{font-size:20px;color:#fff}
+.wrap{max-width:1100px;margin:0 auto;padding:14px 16px 80px}
+.aviso{background:#ffd23f;color:#10243a;border-radius:12px;padding:10px 14px;font-weight:700;margin:0 0 14px}
+.btn{min-height:44px;padding:0 18px;border-radius:12px;border:2px solid var(--line);background:var(--card);font-weight:800}
+.btn.verde{background:#12734a;border-color:#12734a;color:#fff}
+.btn.vazio{background:transparent}
+.lh{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 12px}
+.lh h2{font-size:26px}
+/* lista de coleções */
+.cols{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:10px}
+.col{position:relative;display:flex;gap:12px;align-items:center;text-align:left;padding:14px;border-radius:16px;border:2px solid var(--line);background:var(--card)}
+.col svg.ic{width:46px;height:46px;flex:none}
+.col b{display:block;font:800 18px "Baloo 2",sans-serif}
+.col small{color:var(--soft)}
+.col .bar{height:8px;border-radius:99px;background:#0c1a2b;margin-top:6px;overflow:hidden}
+.col .bar i{display:block;height:100%;background:linear-gradient(90deg,#6a26d9,#d81b7f)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.tag{font-size:11px;font-weight:800;padding:1px 7px;border-radius:99px;background:#0c1a2b;border:1px solid var(--line)}
+.nova{justify-content:center;border-style:dashed;min-height:96px;font-weight:800;color:var(--soft)}
+.del{position:absolute;top:6px;right:8px;width:32px;height:32px;border:0;background:none;color:var(--soft);font-size:18px}
+/* janela nova coleção */
+dialog{border:0;padding:0;color:var(--ink);background:#1d2a3a;width:min(560px,100vw);max-height:92dvh;border-radius:20px;overflow:auto}
+dialog::backdrop{background:#06111ecc}
+.dlg{padding:20px 18px 0}
+.dlg h2{font-size:26px;margin-bottom:12px}
+.dlg h3{font-size:19px;margin:18px 0 8px}
+.tipos{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.tipo{display:flex;flex-direction:column;align-items:center;gap:6px;padding:14px 6px;border-radius:12px;border:2px solid #4a5a6e;background:transparent;font-weight:800;font-size:14px}
+.tipo svg{width:40px;height:40px}
+.tipo[aria-pressed=true]{background:#1c6b55;border-color:#4fd1a5}
+.tipo:disabled{opacity:.4;cursor:default}
+.tipo em{font-style:normal;font-size:10px;font-weight:800;background:#ffd23f;color:#10243a;border-radius:99px;padding:0 6px}
+.modos{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.modo{padding:12px 6px;border-radius:12px;border:2px solid #4a5a6e;background:#3a4656;font-weight:800}
+.modo[aria-pressed=true]{background:#6b7584;border-color:#fff}
+.modo span{display:block;font-size:22px;letter-spacing:6px}
+.expl{margin:8px 0 0;padding:10px 12px;border:1px solid #4a5a6e;border-radius:10px;font-size:14px;color:#d5dde6}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;margin-bottom:8px;border:1px solid #4a5a6e;border-radius:12px;font-weight:800}
+.sw input{appearance:none;width:48px;height:28px;border-radius:99px;background:#555f6b;position:relative;flex:none;cursor:pointer}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:22px;height:22px;border-radius:50%;background:#1d2a3a;transition:left .15s}
+.sw input:checked{background:#1fbf7a}.sw input:checked::after{left:23px;background:#fff}
+.seg2{display:flex;gap:6px}.seg2 button{min-height:34px;padding:0 12px;border-radius:99px;border:2px solid #4a5a6e;background:transparent;font-weight:800;font-size:13px}.seg2 button[aria-pressed=true]{background:#1c6b55;border-color:#4fd1a5}
+.dlg input[type=text]{width:100%;min-height:48px;padding:0 14px;border-radius:12px;border:1px solid #4a5a6e;background:transparent;color:inherit;font:inherit}
+.dlg .fim{position:sticky;bottom:0;background:#1d2a3a;padding:14px 0 18px;margin-top:16px;display:flex;gap:8px}
+.dlg .fim .btn{flex:1}
+.x{position:absolute;top:12px;right:12px;width:40px;height:40px;border:0;background:none;font-size:24px;color:var(--soft)}
+/* coleção aberta */
+.cab{display:flex;align-items:center;gap:12px;margin-bottom:6px}.cab svg{width:42px;height:42px}.cab h2{font-size:24px}
+.prog{display:flex;align-items:center;gap:10px;color:var(--soft);font-weight:700}.prog .bar{flex:1;height:10px;border-radius:99px;background:var(--card);overflow:hidden}.prog .bar i{display:block;height:100%;background:linear-gradient(90deg,#6a26d9,#d81b7f)}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.seg{display:inline-flex;border:2px solid var(--line);border-radius:12px;overflow:hidden}.seg button{min-height:40px;padding:0 16px;border:0;background:transparent;font-weight:800}.seg button[aria-pressed=true]{background:#1c6b55}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px;position:sticky;top:48px;z-index:4;background:var(--bg);padding:8px 0}
+.chip{min-height:36px;padding:0 14px;border-radius:99px;border:2px solid #5a6470;background:#2a3542;color:#7fe0bf;font-weight:800}
+.reg{margin-top:18px;scroll-margin-top:110px}
+.rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rh svg{width:26px;height:30px;color:#1fbf7a}
+.rh b{font:800 20px "Baloo 2",sans-serif;display:block}.rh small{color:var(--soft);font-weight:700}
+.link{border:0;background:none;color:#4fd1a5;font-weight:800;padding:0 6px;min-height:32px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
+.pk{position:relative;display:flex;flex-direction:column;align-items:center;padding:6px 4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:700 12px/1.2 "Nunito Sans",sans-serif;opacity:.5;filter:grayscale(.9)}
+.pk img{width:64px;height:64px;object-fit:contain}.pk small{color:var(--soft);font-size:11px}
+.pk.on{opacity:1;filter:none;border-color:var(--ok)}
+.pk.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:var(--ok);color:#fff;font-size:12px;line-height:20px}
+.sh .pk::before{content:"✨";position:absolute;top:3px;left:5px;font-size:13px}
+/* cards de fundo */
+.gridf{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.fd{position:relative;padding:0;border-radius:14px;border:2px solid var(--line);background:var(--card);overflow:hidden;text-align:center;opacity:.55;filter:grayscale(.7)}
+.fd.on{opacity:1;filter:none;border-color:#4fd1a5}
+.fd .cena{display:block;position:relative;aspect-ratio:1;background-size:cover;background-position:center}
+.fd .cena img.p{position:absolute;left:50%;bottom:6%;width:66%;height:66%;object-fit:contain;transform:translateX(-50%);filter:drop-shadow(0 4px 4px #0008)}
+.fd .bola{position:absolute;top:6px;right:6px;width:36%;aspect-ratio:1;border-radius:50%;border:2px solid #e6b800;background:#1b2633cc;display:flex;align-items:center;justify-content:center}
+.fd .bola img{width:78%;height:78%;object-fit:contain}
+.fd .bola::after{content:"✨";position:absolute;top:-6px;right:-4px;font-size:12px}
+.fd b{display:block;font-size:13px;margin-top:6px}.fd small{display:block;color:var(--soft);font-size:11px;padding:0 4px 8px}
+.vazio{padding:20px;text-align:center;color:var(--soft)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#12734a;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none}.toast.on{opacity:1}
+</style>
+</head>
+<body>
+<div class="top"><h1>Minha Living Dex</h1></div>
+<main class="wrap" id="app"></main>
+<dialog id="dlg"></dialog>
+<div class="toast" id="toast"></div>
+<script src="pokemon-trocas.js"></script>
+<script src="fundos.js"></script>
+<script src="img-go.js"></script>
+<script src="livedex.js"></script>
+<script>
+/* RASCUNHO das coleções da Living Dex (modelo GoDex). Página à parte, sem link no site: as marcações ficam só neste aparelho
+   (localStorage) e não mexem na Living Dex de verdade nem no Firebase. */
+(() => {
+  const $ = id => document.getElementById(id), esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const PD = (window.PKD || []).slice().sort((a, b) => a[3] - b[3] || a[0] - b[0]), NB = PD.reduce((a, r) => Math.max(a, r[0] + 1), 0);
+  const PK = window.PKT || [], PIC = new Map(PK.filter(x => x[2]).map(x => [x[1], x])), GOI = new Set((window.PKG || []).map(String));
+  const spr = (i, s) => { const p = PIC.get(i); if (p && p[2].startsWith('img/')) return p[2] + '.png'; const b = s && (!p || p[3]) ? 's' : ''; return GOI.has(String(i)) ? `img/go/${i}${b}.webp` : `img/t/${i}${b}.png` };
+  const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
+  const tem = (u, b) => u[b >> 3] >> (b & 7) & 1, PKA = window.PKA || {}, DISP = { n: unb(PKA.n), s: unb(PKA.s), o: unb(PKA.o), l: unb(PKA.l) };
+  const sai = (k, r) => r[5] === 'r' ? r[4] !== 0 : PKA[k] ? !!tem(DISP[k], r[0]) : r[4] !== 0;
+  const PRV = new Set(PD.filter(r => r[5] === 'r').map(r => r[3])), PKR = new Set(window.PKR || []);
+  const femea = r => typeof r[1] === 'string' && /f$/.test(r[1]) && !r[5];
+  const REG = [['Kanto', 1, 151], ['Johto', 152, 251], ['Hoenn', 252, 386], ['Sinnoh', 387, 493], ['Unova', 494, 649], ['Kalos', 650, 721], ['Alola', 722, 809], ['Galar', 810, 898], ['Hisui', 899, 905], ['Paldea', 906, 1025]];
+
+  /* ícones: pokébola com a marca de cada tipo */
+  const bola = (cima, extra = '', aro = '#222') => `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${extra}<circle cx="24" cy="26" r="17" fill="#fff" stroke="${aro}" stroke-width="2.5"/><path d="M7 26a17 17 0 0 1 34 0z" fill="${cima}" stroke="${aro}" stroke-width="2.5"/><path d="M7 26h34" stroke="${aro}" stroke-width="2.5"/><circle cx="24" cy="26" r="5" fill="#fff" stroke="${aro}" stroke-width="2.5"/></svg>`;
+  const ICONE = {
+    n: bola('#ee4b4b'), f: bola('#ee4b4b', '<path d="M18 9l6-8 6 8z" fill="#7ad151"/><circle cx="24" cy="1.5" r="1.8" fill="#ffd23f"/>'),
+    l: bola('#f2c230', '<g fill="#fff"><circle cx="16" cy="19" r="1.6"/><circle cx="24" cy="15" r="1.6"/><circle cx="32" cy="19" r="1.6"/></g>'),
+    o: bola('#7b3fb5', '<path d="M24 0c4 6 12 9 14 18 1 6-5 10-14 10S9 24 10 18c2-9 10-12 14-18z" fill="#9b59d6" opacity=".85"/>'),
+    p: bola('#7fd8c6', '<circle cx="24" cy="26" r="21" fill="none" stroke="#7fd8c6" stroke-width="2" stroke-dasharray="3 4"/>'),
+    d: bola('#e0457b', '<path d="M10 20h28M12 15h24M17 10l3 16M31 10l-3 16" stroke="#fff" stroke-width="1.4" opacity=".7"/>'),
+    x: bola('#b0124d', '<circle cx="24" cy="26" r="22" fill="#e0457b" opacity=".35"/>'),
+    r: bola('#2b93c9', '<circle cx="38" cy="10" r="7" fill="#2b93c9" stroke="#fff" stroke-width="1.5"/><path d="M31 10h14M38 3v14" stroke="#fff" stroke-width="1"/>'),
+    b: bola('#1fbf7a', '<rect x="3" y="3" width="42" height="42" rx="8" fill="none" stroke="#1fbf7a" stroke-width="2"/>'),
+    m: bola('#e05b8b', '<path d="M8 18c6-4 10 2 16-2s10 2 16-2" stroke="#fff" stroke-width="2" fill="none"/>')
+  };
+  const TIPOS = [['n', 'Normal'], ['f', 'Fantasias'], ['l', 'Sortudo'], ['o', 'Sombroso'], ['p', 'Purificado'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['b', 'Fundos'], ['m', 'Mega', 1]];
+
+  /* coleção = { id, nome, tipo, modo ('multi'|'uma'), sh, h100, h0, gen, tam ('', 'xxl', 'xxs') } */
+  const LS = k => { try { return JSON.parse(localStorage.getItem('rasc-' + k)) } catch (e) { return null } }, SS = (k, v) => { try { localStorage.setItem('rasc-' + k, JSON.stringify(v)) } catch (e) { } };
+  let COLS = LS('cols') || [{ id: 1, nome: 'Normal', tipo: 'n', modo: 'multi' }, { id: 2, nome: 'Brilhante', tipo: 'n', modo: 'multi', sh: 1 }, { id: 3, nome: 'Sombroso', tipo: 'o', modo: 'uma' }, { id: 4, nome: 'Fundos', tipo: 'b', modo: 'uma' }];
+  let MK = LS('marcas') || {};
+  const chave = c => [c.tipo, c.modo === 'uma' && 'u', c.sh && 's', c.h100 && 'h', c.h0 && 'z', c.gen && 'g', c.tam].filter(Boolean).join('-');
+  const marcas = c => new Set(MK[chave(c)] || []), salvaM = (c, set) => { MK[chave(c)] = [...set]; SS('marcas', MK) };
+
+  /* itens de cada coleção: { k (chave da marcação), dex, nome, img, sub, bg, img2 } */
+  function itens(c) {
+    const sh = !!c.sh, base = r => ({ k: r[0], dex: r[3], nome: r[2], img: spr(['d', 'e'].includes(r[5]) ? r[6] : r[1], sh) });
+    if (c.tipo === 'b') return (window.PKF || []).flatMap(f => Array.isArray(f[4]) ? f[4].map(d => { const r = PD.find(x => x[1] === d); return r && { k: f[0] + '-' + d, dex: d, nome: r[2], img: spr(d, 0), img2: spr(d, 1), sub: f[1], bg: `img/f/${f[0]}.jpg` } }) : []).filter(Boolean).sort((a, b) => a.dex - b.dex);
+    if (c.tipo === 'f') return PD.filter(r => r[5] === 'c').map(base);
+    if (c.tipo === 'd') return PD.filter(r => r[5] === (sh ? 'e' : 'd')).map(base);
+    if (c.tipo === 'x') return PD.filter(r => r[5] === (sh ? 'y' : 'x')).map(base);
+    const k = sh ? 's' : 'n', esp = c.tipo === 'o' || c.tipo === 'p' ? 'o' : c.tipo === 'l' ? 'l' : null;
+    let l = c.modo === 'uma' ? PD.filter(r => typeof r[1] === 'number' && r[1] <= 1025)
+      : PD.filter(r => (!r[5] || r[5] === 'a' || r[5] === 'r') && !(r[5] !== 'r' && r[1] === r[3] && PRV.has(r[3]) && !esp) && !(r[5] === 'r' && esp) && (c.gen || !femea(r)));
+    if (c.tipo === 'r') l = l.filter(r => PKR.has(r[3]));
+    return l.filter(r => sai(k, r) && (!esp || sai(esp, r))).map(base);
+  }
+
+  /* texto de busca do Pokémon GO: números em faixas + palavras do jogo */
+  function busca(c, l) {
+    const ns = [...new Set(l.map(x => x.dex))].sort((a, b) => a - b), p = [];
+    for (let i = 0; i < ns.length; i++) { let j = i; while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++; p.push(j > i ? ns[i] + '-' + ns[j] : '' + ns[i]); i = j }
+    const w = [{ f: 'fantasia', l: 'sortudo', o: 'sombroso', p: 'purificado', d: 'dinamax', x: 'gigantamax' }[c.tipo], c.sh && 'brilhante', c.h100 && '4*', c.h0 && '0*', c.tam].filter(Boolean);
+    return p.join(',') + w.map(x => '&' + x).join('');
+  }
+  const toast = t => { const e = $('toast'); e.textContent = t; e.classList.add('on'); setTimeout(() => e.classList.remove('on'), 2200) };
+  const tags = c => [c.modo === 'uma' ? 'Não variante' : 'Multivariante', c.sh && '✨ Brilhante', c.h100 && '100%', c.h0 && '0%', c.gen && '♀♂ Gênero', c.tam && c.tam.toUpperCase()].filter(Boolean).map(t => `<span class="tag">${t}</span>`).join('');
+
+  /* tela 1: minhas coleções */
+  function lista() {
+    view = null;
+    $('app').innerHTML = `<p class="aviso">🧪 Rascunho para ver como fica. As marcações aqui ficam só neste aparelho e não mexem na sua Living Dex de verdade.</p>
+      <div class="lh"><h2>Minhas coleções</h2><button class="btn" disabled title="Na versão final funciona igual ao de hoje">📷 Ler prints da bolsa</button></div>
+      <div class="cols">${COLS.map(c => { const l = itens(c), m = marcas(c), f = l.filter(x => m.has(x.k)).length, t = l.length;
+        return `<button class="col" data-a="abre" data-id="${c.id}">${ICONE[c.tipo]}<span style="flex:1;min-width:0"><b>${esc(c.nome)}</b><span class="tags">${tags(c)}</span><span class="bar"><i style="width:${t ? f / t * 100 : 0}%"></i></span><small>${f} / ${t} (${t ? (f / t * 100).toFixed(1) : 0}%)</small></span><span class="del" data-a="del" data-id="${c.id}" role="button" aria-label="Apagar coleção">🗑</span></button>` }).join('')}
+      <button class="col nova" data-a="nova">➕ Nova coleção</button></div>`;
+  }
+
+  /* tela 2: coleção aberta */
+  let view = null, filtro = 'todos', fechadas = new Set();
+  function abre(c) {
+    view = c; const l = itens(c), m = marcas(c), f = l.filter(x => m.has(x.k)).length, t = l.length, fundo = c.tipo === 'b';
+    const vis = l.filter(x => filtro === 'todos' || (filtro === 'tem') === m.has(x.k));
+    const secs = REG.map(([n, a, b]) => [n, l.filter(x => x.dex >= a && x.dex <= b), vis.filter(x => x.dex >= a && x.dex <= b)]).filter(s => s[1].length);
+    const card = x => fundo
+      ? `<button class="fd${m.has(x.k) ? ' on' : ''}" data-a="pk" data-k="${x.k}"><span class="cena" style="background-image:url('${x.bg}')"><img class="p" src="${x.img}" alt="" loading="lazy"><span class="bola"><img src="${x.img2}" alt="" loading="lazy"></span></span><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small></button>`
+      : `<button class="pk${m.has(x.k) ? ' on' : ''}" data-a="pk" data-k="${x.k}"><img src="${x.img}" alt="" loading="lazy"><small>#${x.dex}</small>${esc(x.nome)}</button>`;
+    $('app').innerHTML = `<button class="btn vazio" data-a="volta">← Minhas coleções</button>
+      <div class="cab" style="margin-top:12px">${ICONE[c.tipo]}<div><h2>${esc(c.nome)}</h2><div class="tags">${tags(c)}</div></div></div>
+      <div class="prog"><span class="bar"><i style="width:${t ? f / t * 100 : 0}%"></i></span>${f} / ${t} (${t ? (f / t * 100).toFixed(2) : 0}%)</div>
+      <div class="acoes"><div class="seg" role="group">${[['todos', 'Todos'], ['tem', 'Tenho'], ['falta', 'Falta']].map(([k, n]) => `<button data-a="filtro" data-k="${k}" aria-pressed="${filtro === k}">${n}</button>`).join('')}</div>
+      <button class="btn" data-a="busca">📋 Copiar busca do jogo</button></div>
+      ${fundo ? '<p class="agn" style="color:var(--soft);margin:0">Cada card é um Pokémon com um fundo de localidade ou de evento. Toque para marcar; a bolinha mostra a versão brilhante. Listas de cada fundo: pogo.gg (fonte: Serebii).</p>' : ''}
+      <div class="chips">${secs.map(([n]) => `<button class="chip" data-a="vai" data-k="${n}">${n}</button>`).join('')}</div>
+      <div class="${c.sh ? 'sh' : ''}">${secs.map(([n, all, v]) => { const fr = all.filter(x => m.has(x.k)).length, fe = fechadas.has(n);
+        return `<section class="reg" id="r-${n}"><div class="rh"><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1a10 10 0 0 1 10 10c0 7-10 18-10 18S3 18 3 11A10 10 0 0 1 13 1z" fill="currentColor"/><circle cx="13" cy="11" r="4" fill="#0c1a2b"/></svg><div><b>${n}</b><small>${fr} / ${all.length} (${(fr / all.length * 100).toFixed(2)}%)</small> <button class="link" data-a="tudo" data-k="${n}">${fr === all.length ? 'Desmarcar tudo' : 'Selecionar tudo'}</button><button class="link" data-a="dobra" data-k="${n}">${fe ? 'Ver mais ↓' : 'Ver menos ↑'}</button></div></div>
+          ${fe ? '' : v.length ? `<div class="${fundo ? 'gridf' : 'grid'}">${v.map(card).join('')}</div>` : '<p class="vazio">Nada aqui com esse filtro.</p>'}</section>` }).join('') || '<p class="vazio">Essa coleção ainda não tem Pokémon.</p>'}</div>`;
+    view.l = l;
+  }
+
+  /* janela: nova coleção */
+  let nv = null;
+  const NOME = c => [TIPOS.find(t => t[0] === c.tipo)[1], c.sh && 'Brilhante', c.h100 && '100%', c.h0 && '0%', c.tam && c.tam.toUpperCase(), c.gen && 'com gênero', c.modo === 'uma' && c.tipo !== 'b' && '(espécies)'].filter(Boolean).join(' ');
+  function janela() {
+    const d = $('dlg'), so = ['n', 'r', 'l', 'o', 'p'].includes(nv.tipo);
+    d.innerHTML = `<div class="dlg"><button class="x" data-a="fecha" aria-label="Fechar">×</button><h2>Nova coleção</h2>
+      <h3>Tipo de coleção</h3><div class="tipos">${TIPOS.map(([k, n, breve]) => `<button class="tipo" data-a="tipo" data-k="${k}" aria-pressed="${nv.tipo === k}"${breve ? ' disabled' : ''}>${ICONE[k]}${n}${breve ? '<em>em breve</em>' : ''}</button>`).join('')}</div>
+      ${so ? `<h3>Modo Pokédex</h3><div class="modos"><button class="modo" data-a="modo" data-k="multi" aria-pressed="${nv.modo === 'multi'}"><span>Ⓐ Ⓑ Ⓒ</span>Multivariante</button><button class="modo" data-a="modo" data-k="uma" aria-pressed="${nv.modo === 'uma'}"><span>Ⓐ</span>Não variante</button></div>
+      <p class="expl">${nv.modo === 'multi' ? 'Pokémon com formas diferentes, como Unown, Vivillon e Castform, aparecem em todas as versões. O total não bate com o contador do jogo.' : 'Uma de cada espécie (as 1025), igual ao contador da Pokédex do jogo.'}</p>` : ''}
+      <h3>Outras características</h3>
+      <label class="sw">✨ Brilhante<input type="checkbox" data-a="sw" data-k="sh"${nv.sh ? ' checked' : ''}></label>
+      ${['n', 'r', 'o', 'p', 'l'].includes(nv.tipo) ? `<label class="sw">100% (Hundo)<input type="checkbox" data-a="sw" data-k="h100"${nv.h100 ? ' checked' : ''}></label>
+      <label class="sw">0% (Nundo)<input type="checkbox" data-a="sw" data-k="h0"${nv.h0 ? ' checked' : ''}></label>` : ''}
+      ${so && nv.modo === 'multi' ? `<label class="sw">♀♂ Gênero (fêmeas separadas)<input type="checkbox" data-a="sw" data-k="gen"${nv.gen ? ' checked' : ''}></label>` : ''}
+      ${['n', 'r'].includes(nv.tipo) ? `<div class="sw">Tamanho<span class="seg2">${[['', 'Todos'], ['xxl', 'XXL'], ['xxs', 'XXS']].map(([k, n]) => `<button data-a="tam" data-k="${k}" aria-pressed="${(nv.tam || '') === k}">${n}</button>`).join('')}</span></div>` : ''}
+      <h3>Nome da coleção</h3><input type="text" id="nnome" maxlength="30" placeholder="${esc(NOME(nv))}" value="${esc(nv.nome || '')}">
+      <div class="fim"><button class="btn verde" data-a="cria">Criar coleção</button></div></div>`;
+    if (!d.open) d.showModal();
+  }
+
+  document.addEventListener('click', e => {
+    const b = e.target.closest('[data-a]'); if (!b) return; const { a, k } = b.dataset;
+    if (a === 'abre') { if (e.target.closest('[data-a=del]')) return; filtro = 'todos'; fechadas = new Set(); abre(COLS.find(c => c.id === +b.dataset.id)); scrollTo(0, 0) }
+    else if (a === 'del') { const c = COLS.find(c => c.id === +b.dataset.id); if (confirm('Apagar a coleção "' + c.nome + '"? (no rascunho, as marcações ficam guardadas)')) { COLS = COLS.filter(x => x !== c); SS('cols', COLS); lista() } }
+    else if (a === 'volta') { lista(); scrollTo(0, 0) }
+    else if (a === 'nova') { nv = { tipo: 'n', modo: 'multi' }; janela() }
+    else if (a === 'fecha') $('dlg').close();
+    else if (a === 'tipo') { nv.nome = $('nnome').value; nv.tipo = k; janela() }
+    else if (a === 'modo') { nv.nome = $('nnome').value; nv.modo = k; if (k === 'uma') nv.gen = 0; janela() }
+    else if (a === 'tam') { nv.nome = $('nnome').value; nv.tam = k; janela() }
+    else if (a === 'cria') { const n = $('nnome').value.trim() || NOME(nv), c = { ...nv, nome: n, id: Date.now() }; if (!['n', 'r', 'l', 'o', 'p'].includes(c.tipo)) c.modo = 'uma'; COLS.push(c); SS('cols', COLS); $('dlg').close(); lista(); toast('Coleção criada!') }
+    else if (a === 'filtro') { filtro = k; abre(view) }
+    else if (a === 'vai') { const s = $('r-' + k); if (s) s.scrollIntoView({ behavior: 'smooth' }) }
+    else if (a === 'dobra') { fechadas.has(k) ? fechadas.delete(k) : fechadas.add(k); const y = scrollY; abre(view); scrollTo(0, y) }
+    else if (a === 'tudo') { const r = REG.find(x => x[0] === k), m = marcas(view), l = view.l.filter(x => x.dex >= r[1] && x.dex <= r[2]), todos = l.every(x => m.has(x.k)); l.forEach(x => todos ? m.delete(x.k) : m.add(x.k)); salvaM(view, m); const y = scrollY; abre(view); scrollTo(0, y) }
+    else if (a === 'pk') { const m = marcas(view), key = isNaN(k) ? k : +k; m.has(key) ? m.delete(key) : m.add(key); salvaM(view, m); b.classList.toggle('on', m.has(key)); const l = view.l, f = l.filter(x => m.has(x.k)).length; document.querySelector('.prog').lastChild.textContent = `${f} / ${l.length} (${(f / l.length * 100).toFixed(2)}%)`; document.querySelector('.prog .bar i').style.width = (f / l.length * 100) + '%' }
+    else if (a === 'busca') { const m = marcas(view), l = view.l.filter(x => filtro === 'todos' || (filtro === 'tem') === m.has(x.k)); if (!l.length) return toast('Nada para copiar com esse filtro'); const t = busca(view, l); (navigator.clipboard ? navigator.clipboard.writeText(t) : Promise.reject()).then(() => toast('Copiado! Cole na busca da bolsa do jogo'), () => prompt('Copie o texto:', t)) }
+  });
+  document.addEventListener('change', e => { const i = e.target.closest('[data-a=sw]'); if (i && nv) { nv.nome = $('nnome').value; nv[i.dataset.k] = i.checked ? 1 : 0; if (i.dataset.k === 'h100' && i.checked) nv.h0 = 0; if (i.dataset.k === 'h0' && i.checked) nv.h100 = 0; janela() } });
+  lista();
+})();
+</script>
+</body>
+</html>
