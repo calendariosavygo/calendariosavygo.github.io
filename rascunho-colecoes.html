@@ -121,10 +121,11 @@ dialog::backdrop{background:#06111ecc}
   /* selo com o símbolo oficial do filtro da bolsa do GO (img/sim) */
   const selo = (cor, sim, w = 12) => `<circle cx="38" cy="38" r="9.5" fill="${cor}" stroke="#0c1a2b" stroke-width="2"/><image href="img/sim/${sim}.webp" x="${38 - w / 2}" y="${38 - w / 2}" width="${w}" height="${w}"/>`;
   const CHAMA = '<defs><linearGradient id="gch" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6a1fb0"/><stop offset="1" stop-color="#d06bff"/></linearGradient></defs><path d="M24 1Q27 7 30 6Q30 10 34 10Q36 6 37 3Q41 9 40 14Q44 15 44 20Q46 23 45 27H3Q2 23 4 20Q4 15 8 14Q7 9 11 3Q12 6 14 10Q18 10 18 6Q21 7 24 1z" fill="url(#gch)" opacity=".9"/>';
-  const BONE = '<path d="M5.5 23C5.5-3.5 42.5-3.5 42.5 23z" fill="#e3262e" stroke="#222" stroke-width="2.2"/><path d="M14 20C14 3 34 3 34 20z" fill="#fff" stroke="#222" stroke-width="1.6"/><path d="M27.6 9.2a5 5 0 1 0 0 6.6" fill="none" stroke="#1faa4a" stroke-width="2.8" stroke-linecap="round"/><path d="M2 23.5Q24 15.5 46 23.5Q48 29 42 28Q24 22 6 28Q0 29 2 23.5z" fill="#e3262e" stroke="#222" stroke-width="2.2" stroke-linejoin="round"/>';
+  /* Fantasias: Pikachu com boné do Ash, imagem do GO usada nas Trocas */
+  const PIKA = '<image href="img/t/20125.png" x="19" y="15" width="31" height="31"/>';
   const ICONE = {
     n: bola('#ee4b4b'),
-    f: bola('#ee4b4b', '', BONE),
+    f: bola('#ee4b4b', '', PIKA),
     l: bola('#f2c230', '<circle cx="24" cy="26" r="20.5" fill="none" stroke="#ffd54a" stroke-width="3" opacity=".85"/>', selo('#c98a00', 'lucky', 13)),
     o: bola('#5b2a8c', CHAMA, selo('#7b3fb5', 'shadow', 11)),
     p: bola('#9fe3f5', '<circle cx="24" cy="26" r="20.5" fill="none" stroke="#bff0ff" stroke-width="3" opacity=".85"/>', selo('#3fb6d9', 'purified', 13)),
