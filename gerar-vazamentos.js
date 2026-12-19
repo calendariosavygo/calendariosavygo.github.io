@@ -9,6 +9,12 @@ const ent = s => s.replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1').replace(/<[^>]+>
   .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(n)).replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCharCode(parseInt(n, 16)))
   .replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#039;|&apos;/g, "'").replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ')
   .replace(/\s+/g, ' ').trim();
+const raw = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? m[1].replace(/<!\[CDATA\[([\s\S]*?)\]\]>/g, '$1') : '' };
+// Imagem da matéria: media:content, enclosure ou a primeira <img> do texto
+const imagem = x => { const m = x.match(/<media:(?:content|thumbnail)[^>]+url="([^"]+)"/) || x.match(/<enclosure[^>]+url="([^"]+)"[^>]*type="image/) || (raw(x, 'content:encoded') + raw(x, 'description')).match(/<img[^>]+src="([^"]+)"/); return m && /^https:\/\//.test(m[1]) ? m[1].replace(/&amp;/g, '&') : '' };
+// Primeiros parágrafos (até ~700 letras) para o leitor do site; a matéria inteira fica no link da fonte
+const pars = x => { const h = raw(x, 'content:encoded') || raw(x, 'description'), out = []; let n = 0; for (const m of h.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) { const p = ent(m[1]); if (p.length < 40 || /^The post |appeared first on/i.test(p)) continue; out.push(p); n += p.length; if (n > 700 || out.length >= 3) break } if (!out.length) { const t = ent(h).replace(/The post .*$/, "").replace(/\s*(Continue reading|Read more)[\s\S]*$/i, "").replace(/\s*\[(…|\.\.\.)\]\s*$/, "…"); if (t.length > 60) out.push(t.length < 700 ? t : t.slice(0, 700).replace(/\s+\S*$/, "") + "…") } return out };
+const ogimg = async l => { try { const h = await (await fetch(l, { headers: UA })).text(); const m = h.match(/<meta[^>]+property="og:image"[^>]+content="([^"]+)"/) || h.match(/<meta[^>]+content="([^"]+)"[^>]+property="og:image"/); return m && /^https:/.test(m[1]) ? m[1].replace(/&amp;/g, "&") : "" } catch { return "" } };
 const tag = (x, t) => { const m = x.match(new RegExp(`<${t}[^>]*>([\\s\\S]*?)</${t}>`)); return m ? ent(m[1]) : '' };
 
 async function traduz(t) {
@@ -30,6 +36,7 @@ const GL = [[/Spotlight Hour/gi, 'Hora do Holofote'], [/Hora em destaque/gi, 'Ho
 GL.push([/academias?/gi, m => m.length > 8 ? 'ginásios' : 'ginásio'], [/\b(d?)os reides\b/g, '$1as reides'], [/\b(n?)os reides\b/g, '$1as reides'], [/\bdo reide\b/g, 'da reide']);
 const PRE = [[/Super Mega Raid Day/g, 'Dia de Super Mega Reides'], [/Raid Day/g, 'Dia de Reides'], [/Raid Pass(es)?/g, 'Passes de Reide'],
   [/Lucky Trades?/g, 'Trocas da Sorte'], [/Spotlight Hour/g, 'Hora do Holofote'], [/Raid Hour/g, 'Hora da Reide'], [/Community Day/g, 'Dia Comunitário']];
+GL.push([/\braids\b/g, 'reides'], [/\braid\b/g, 'reide'], [/\bCandy\b/g, 'Doces']);
 GL.push([/\bbrilhantes? ([A-ZÀ-Ú][\w-]+)/g, '$1 brilhante'], [/\bDynamax\b/g, 'Dinamax']);
 const corta = s => s.length < 250 ? s : s.slice(0, 250).replace(/\s+\S*$/, '') + '…';
 const glos = s => GL.reduce((a, [r, v]) => a.replace(r, v), s);
@@ -60,7 +67,7 @@ async function noticias() {
       const xml = await r.text();
       xml.split('<item>').slice(1).map(x => {
         const cats = [...x.matchAll(/<category>([\s\S]*?)<\/category>/g)].map(m => ent(m[1]));
-        return { t: tag(x, 'title'), l: tag(x, 'link'), d: new Date(tag(x, 'pubDate')).toISOString(), c: cats, r: tag(x, 'description').replace(/The post .*$/, '').slice(0, 260), f: f.nome };
+        return { t: tag(x, 'title'), l: tag(x, 'link'), d: new Date(tag(x, 'pubDate')).toISOString(), c: cats, r: tag(x, 'description').replace(/The post .*$/, '').slice(0, 260), f: f.nome, img: imagem(x), p: pars(x) };
       }).filter(i => i.t && f.go(i) && !FORA.test(i.c[0] || '') && !FORA.test(i.t)).forEach(i => {
         if (VAZ.test(i.t + ' ' + i.c.join(' ') + ' ' + i.r)) vaz.push(i); else if (importante(i)) imp.push(i);
       });
@@ -70,8 +77,10 @@ async function noticias() {
   const junta = async (antigos, novos, dias, max) => {
     const lim = Date.now() - dias * 864e5, mapa = new Map((antigos || []).filter(n => n.pt && Date.parse(n.data) > lim).map(n => [n.link, n]));
     for (const i of novos) {
-      if (mapa.has(i.l) || Date.parse(i.d) < lim) continue;
-      mapa.set(i.l, { titulo: await traduz(i.t), resumo: corta(await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, ''))), link: i.l, pt: pt(i.l), data: i.d, fonte: i.f });
+      if (Date.parse(i.d) < lim) continue;
+      const tx = async () => { const o = []; for (const p of i.p) o.push(await traduz(p)); return o };
+      if (mapa.has(i.l)) { const n = mapa.get(i.l); if (!n.txt || !n.txt.length || !n.img) { n.img = i.img || n.img || await ogimg(i.l); n.txt = await tx() } continue }
+      mapa.set(i.l, { titulo: await traduz(i.t), resumo: corta(await traduz(i.r.replace(/\s*\[…\]|\s*\[\.\.\.\]/, ''))), link: i.l, pt: pt(i.l), data: i.d, fonte: i.f, img: i.img || await ogimg(i.l), txt: await tx() });
     }
     return [...mapa.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, max);
   };
@@ -106,10 +115,10 @@ async function arquivos() {
 }
 
 (async () => {
-  const novo = { ...old };
+  const antes = JSON.stringify({ n: old.noticias, i: old.importantes, a: old.arquivos }), novo = { ...old };
   try { const n = await noticias(); novo.noticias = n.vaz; novo.importantes = n.imp } catch (e) { console.error('notícias:', e.message) }
   try { novo.arquivos = await arquivos() } catch (e) { console.error('arquivos:', e.message) }
-  const antes = JSON.stringify({ n: old.noticias, i: old.importantes, a: old.arquivos }), depois = JSON.stringify({ n: novo.noticias, i: novo.importantes, a: novo.arquivos });
+  const depois = JSON.stringify({ n: novo.noticias, i: novo.importantes, a: novo.arquivos });
   if (antes === depois && fs.existsSync(OUT)) return console.log('sem novidade');
   novo.atualizado = new Date().toISOString();
   fs.writeFileSync(OUT, JSON.stringify(novo, null, 1));
