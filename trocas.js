@@ -262,7 +262,7 @@ window.Trocas = (() => {
     n: cbola('#ee4b4b'),
     f: cbola('#ee4b4b', '', '<image href="img/t/20125.png" x="19" y="15" width="31" height="31"/>'),
     l: cbola('#f2c230', '<circle cx="24" cy="26" r="20.5" fill="none" stroke="#ffd54a" stroke-width="3" opacity=".85"/>', cselo('#c98a00', 'lucky', 13)),
-    o: cbola('#5b2a8c', '<defs><linearGradient id="gch" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6a1fb0"/><stop offset="1" stop-color="#d06bff"/></linearGradient></defs><path d="M24 1Q27 7 30 6Q30 10 34 10Q36 6 37 3Q41 9 40 14Q44 15 44 20Q46 23 45 27H3Q2 23 4 20Q4 15 8 14Q7 9 11 3Q12 6 14 10Q18 10 18 6Q21 7 24 1z" fill="url(#gch)" opacity=".9"/>', cselo('#7b3fb5', 'shadow', 11)),
+    o: cbola('#5b2a8c', '', cselo('#7b3fb5', 'shadow', 12)),
     p: cbola('#9fe3f5', '<circle cx="24" cy="26" r="20.5" fill="none" stroke="#bff0ff" stroke-width="3" opacity=".85"/>', cselo('#3fb6d9', 'purified', 13)),
     d: cbola('#e0457b', '<g fill="#e8204f" opacity=".9"><circle cx="13" cy="12" r="6.5"/><circle cx="24" cy="7" r="7.5"/><circle cx="35" cy="12" r="6.5"/><circle cx="7.5" cy="19" r="5"/><circle cx="40.5" cy="19" r="5"/><circle cx="18" cy="3.5" r="3.5"/><circle cx="31" cy="4" r="3"/></g><g fill="#ff7a96" opacity=".8"><circle cx="21" cy="5" r="3"/><circle cx="11" cy="10" r="2.5"/><circle cx="34" cy="9.5" r="2.5"/></g>'),
     x: cbola('#b0124d', '<circle cx="24" cy="26" r="22" fill="#e0457b" opacity=".35"/>'),
@@ -356,7 +356,7 @@ window.Trocas = (() => {
       <div class="cl-chips">${secs.map(([n]) => `<button type="button" class="cl-chip" data-t="cvai" data-k="${n}">${n}</button>`).join('')}</div>
       <div class="${'sbey'.includes(campo(c)) ? 'cl-sh' : ''}">${secs.map(([n, all, v]) => { const [fr, tr] = cconta(c, all), fe = cfech.has(n);
         return `<section class="cl-reg" id="clr-${n}"><div class="cl-rh"><img class="cl-ri" src="img/reg/${n.toLowerCase()}.${n === 'Paldea' ? 'svg' : 'webp'}?v=3" alt=""><div><b>${n}</b><small>${fr} / ${tr} (${pct(fr, tr, 2)}%)</small> <button type="button" class="cl-link" data-t="ctudo" data-k="${n}">${tr && fr === tr ? 'Desmarcar tudo' : 'Selecionar tudo'}</button><button type="button" class="cl-link" data-t="cdobra" data-k="${n}" aria-expanded="${!fe}">${fe ? 'Ver mais ↓' : 'Ver menos ↑'}</button></div></div>
-          ${fe ? '' : v.length ? `<div class="${fundo ? 'cl-gridf' : 'cl-grid'}">${v.map(card).join('')}</div>` : '<p class="agn">Nada aqui com esse filtro.</p>'}</section>` }).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>'}</div>`;
+          ${fe ? '' : v.length ? `<div class="${fundo ? 'cl-gridf' : 'cl-grid'}" data-cor="${campo(c)}">${v.map(card).join('')}</div>` : '<p class="agn">Nada aqui com esse filtro.</p>'}</section>` }).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>'}</div>`;
     cview.l = l; cview.vis = vis; ctopo();
     if (topo) scrollTo(0, $('trocas').getBoundingClientRect().top + scrollY - 70);
   }
