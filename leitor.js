@@ -170,15 +170,20 @@ const LC = (() => {
     X = ctx; ROW = new Map(ctx.PD.map(r => [r[0], r])); const d = dlg(); d.innerHTML = DICAS; d.showModal();
     d.querySelector('[data-l=arq]').onchange = e => ler([...e.target.files]);
   }
+  /* enquanto lê: o Pikachu corre pela barra até o treinador de boné vermelho (desenho simples, não é arte oficial) e, no fim, pula nos braços dele */
+  const TREINADOR = '<svg viewBox="0 0 48 56" aria-hidden="true"><path d="M8 30q-6-6-4-12M40 30q6-6 4-12" stroke="#f2c39b" stroke-width="5" stroke-linecap="round" fill="none"/><rect x="13" y="28" width="22" height="18" rx="6" fill="#1e5fbf"/><rect x="15" y="28" width="4" height="18" fill="#f4f4f4"/><rect x="29" y="28" width="4" height="18" fill="#f4f4f4"/><rect x="15" y="45" width="7" height="10" rx="2" fill="#2b3a55"/><rect x="26" y="45" width="7" height="10" rx="2" fill="#2b3a55"/><circle cx="24" cy="19" r="10" fill="#f2c39b"/><path d="M13 17q1-11 11-11t11 11z" fill="#d62828"/><path d="M33 16h8q1 3-3 3h-6z" fill="#d62828"/><path d="M20 12a4 3 0 0 1 8 0z" fill="#fff"/><circle cx="20.5" cy="20" r="1.4" fill="#222"/><circle cx="27.5" cy="20" r="1.4" fill="#222"/><path d="M21 24q3 2.5 6 0" stroke="#222" stroke-width="1.3" fill="none" stroke-linecap="round"/><path d="M14 18l-3 4 4-1zM34 18l3 4-4-1z" fill="#222"/></svg>';
+  const CORRIDA = `<div class="ltrun" aria-hidden="true"><div class="ltpista"><div class="dxp ltp"><i id="ltb"></i></div><img id="ltpk" src="img/t/25.png" alt=""></div><span class="ltash">${TREINADOR}<b id="ltcor">❤️</b></span></div>`;
+  const anda = f => { const p = Math.max(0, Math.min(1, f)) * 100; const b = document.getElementById('ltb'), k = document.getElementById('ltpk'); if (b) b.style.width = p + '%'; if (k) k.style.left = p + '%' };
+  const chega = () => new Promise(r => { anda(1); const k = document.getElementById('ltpk'), c = document.getElementById('ltcor'); setTimeout(() => { if (k) k.classList.add('abraco'); if (c) c.classList.add('on') }, 350); setTimeout(r, 1500) });
   async function ler(fs) {
     const d = dlg(); if (!fs.length) return;
-    d.innerHTML = `<h2 id="ltt">Lendo os prints…</h2><div class="dxp ltp"><i id="ltb"></i></div><p class="agn" id="ltn">Baixando as referências…</p>`;
+    d.innerHTML = `<h2 id="ltt">Lendo os prints…</h2>${CORRIDA}<p class="agn" id="ltn">Baixando as referências…</p>`;
     try { await carrega() } catch (e) { d.innerHTML = `<h2 id="ltt">Ler prints da bolsa</h2><p class="note">Não deu para baixar as referências. Confira a internet e tente de novo.</p><div class="lta"><button type="button" class="cp" data-l="fecha">Fechar</button></div>`; return }
     const vis = new Map(), todos = []; let sem = 0;
     fs.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true }) || a.lastModified - b.lastModified);
     for (let i = 0; i < fs.length; i++) {
       if (!d.open) return;
-      document.getElementById('ltn').textContent = `Print ${i + 1} de ${fs.length}`; document.getElementById('ltb').style.width = (i / fs.length * 100) + '%';
+      document.getElementById('ltn').textContent = `Print ${i + 1} de ${fs.length}`; anda(i / fs.length);
       await new Promise(r => setTimeout(r, 0));
       let l = []; try { l = await lePrint(fs[i]) } catch (e) { }
       if (!l.length) sem++;
@@ -187,6 +192,7 @@ const LC = (() => {
     ordem(todos);
     for (const it of todos) { delete it.sf; const k = it.bit + TAG.map(([t]) => it.tg[t]).join(''); const v = vis.get(k); if (v) { v.n++; if (!it.duvida) v.duvida = false } else vis.set(k, { ...it, n: 1 }) }
     ITENS = [...vis.values()].sort((a, b) => b.duvida - a.duvida || ROW.get(a.bit)[3] - ROW.get(b.bit)[3]);
+    await chega(); if (!d.open) return;
     ITENS.sem = sem; LISTA = false; revisa();
   }
   /* resultado: já vem tudo preenchido; um botão confirma tudo. A lista para ajustar fica escondida, para quem quiser */
