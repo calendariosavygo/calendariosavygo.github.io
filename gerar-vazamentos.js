@@ -84,7 +84,30 @@ async function noticias() {
     }
     return [...mapa.values()].sort((a, b) => b.data.localeCompare(a.data)).slice(0, max);
   };
-  return { vaz: await junta(old.noticias, vaz, 120, 30), imp: await junta(old.importantes, imp, 45, 20) };
+  return { vaz: await junta(old.noticias, vaz, 120, 30), imp: await oficiais() };
+}
+// Notícias: só as oficiais, do site do Pokémon GO em português (link direto, sem tradutor)
+const OF = 'https://pokemongolive.com';
+async function oficiais() {
+  const h = await (await fetch(OF + '/pt_BR/news', { headers: UA })).text();
+  const cards = [...h.matchAll(/<a href="(\/pt_BR\/news\/[^"]+)"[^>]*class="_newsCard_[^"]*">([\s\S]*?)<\/a>/g)].map(m => {
+    const img = (m[2].match(/<img src="(https:\/\/[^"]+)"/) || [])[1] || '', ts = +(m[2].match(/timestamp="(\d+)"/) || [])[1] || 0;
+    const t = ent((m[2].match(/_newsCardTitle_[^"]*">([\s\S]*?)<\/div>/) || [])[1] || '');
+    return { link: OF + m[1], titulo: t, img: img.replace(/&amp;/g, '&'), data: ts ? new Date(ts).toISOString() : '' };
+  }).filter(c => c.titulo && c.data);
+  if (cards.length < 3) throw new Error('lista oficial vazia');
+  const ant = new Map((old.importantes || []).filter(n => n.of).map(n => [n.link, n])), out = [];
+  for (const c of cards.sort((a, b) => b.data.localeCompare(a.data)).slice(0, 20)) {
+    const o = ant.get(c.link);
+    if (o && o.txt && o.txt.length) { out.push({ ...o, titulo: c.titulo, img: c.img || o.img }); continue }
+    let txt = [];
+    try {
+      const a = await (await fetch(c.link, { headers: UA })).text();
+      for (const m of a.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)) { const p = ent(m[1]); if (p.length < 40 || p.length > 700 || /[{}]|schema\.org/.test(p)) continue; txt.push(p); if (txt.length >= 3 || txt.join(' ').length > 700) break }
+    } catch (e) { }
+    out.push({ titulo: c.titulo, resumo: corta(txt.join(' ')), link: c.link, pt: c.link, data: c.data, fonte: 'Pokémon GO (oficial)', img: c.img, txt, of: 1 });
+  }
+  return out;
 }
 const PAL = { HALLOWEEN: 'Halloween', ANNIVERSARY: 'aniversário', GIGANTAMAX: 'Gigantamax', METEOR: 'meteoro', BLUE: 'azul', GREEN: 'verde', RED: 'vermelho',
   INDIGO: 'anil', ORANGE: 'laranja', VIOLET: 'violeta', YELLOW: 'amarelo', HOLIDAY: 'festivo', WINTER: 'inverno', SUMMER: 'verão', SPRING: 'primavera', FALL: 'outono',
