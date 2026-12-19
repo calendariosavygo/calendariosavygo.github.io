@@ -23,6 +23,7 @@ window.Trocas = (() => {
   }));
   const num = s => { const m = /^(?:#|n[ºo°]?\s*)?(\d{1,4})$/.exec(s.trim()); return m ? +m[1] : 0 };
 
+  const MUITAS = 'Muitas tentativas com PIN errado neste aparelho. Espere 1 hora e tente de novo.';
   const store = (() => {
     const V = 'https://www.gstatic.com/firebasejs/12.0.0/';
     const CFG = { apiKey: 'AIzaSyDhVx6WtT-M--oFC86Qlouqr7p-BozvjSM', authDomain: 'calendariosavygo.firebaseapp.com', projectId: 'calendariosavygo', appId: '1:671764548792:web:4668e32ef277ab8551384d' };
@@ -42,7 +43,16 @@ window.Trocas = (() => {
       const un = l => Array.isArray(l) ? l.map(x => /^(\d+)(s?)(?:f(\d+))?$/.exec(x)).filter(Boolean).map(m => [+m[1], m[2] ? 1 : 0, m[3] == null ? null : +m[3]]) : [];
       return s.docs.map(d => ({ ...d.data(), uid: d.id, code: d.id, have: un(d.data().have), want: un(d.data().want) }));
     };
-    const own = (code, pin) => fs.setDoc(ref('donos', code), { uid, pin });
+    /* dono do código: cadastro novo ou o mesmo aparelho grava direto. Outro aparelho (código que já tem dono) registra antes
+       a tentativa em tent/{uid}: as regras só deixam 5 por hora em cada aparelho e conferem o PIN por ela (contra adivinhar PIN) */
+    const own = async (code, pin) => {
+      try { return await fs.setDoc(ref('donos', code), { uid, pin }) } catch (e) { if (e.code !== 'permission-denied') throw e }
+      const tr = ref('tent', uid), t = (await fs.getDoc(tr).catch(() => null))?.data(), at = t?.at?.toMillis?.() || 0;
+      const n = !t || Date.now() - at > 36e5 ? 1 : t.n + 1;
+      if (n > 5) throw Object.assign(new Error('muitas'), { code: 'muitas' });
+      try { await fs.setDoc(tr, { n, at: fs.serverTimestamp(), code, pin }) } catch (e) { throw t && n === 1 ? Object.assign(new Error('muitas'), { code: 'muitas' }) : e }
+      await fs.setDoc(ref('donos', code), { uid, pin });
+    };
     return {
       get me() { return get('eu') }, list,
       ready: () => !!g,
@@ -322,13 +332,13 @@ window.Trocas = (() => {
       if (!/^\d{4,8}$/.test(p)) { $('terr').textContent = 'O PIN tem de 4 a 8 números.'; return }
       b.disabled = true;
       try { await store.perfil(c, p); DX = null; await load(); dexPage() }
-      catch (x) { b.disabled = false; $('terr').textContent = x.code === 'permission-denied' ? 'Esse código já tem cadastro com outro PIN.' : 'Não deu para entrar. Tente de novo.' }
+      catch (x) { b.disabled = false; $('terr').textContent = x.code === 'muitas' ? MUITAS : x.code === 'permission-denied' ? 'Esse código já tem cadastro com outro PIN.' : 'Não deu para entrar. Tente de novo.' }
       return;
     }
     if (f === 'rec') {
       b.disabled = true;
       try { await store.recover($('rk').value.replace(/\D/g, ''), $('rp').value.trim()); DX = null; $('tform').innerHTML = ''; await load(); page() }
-      catch (x) { b.disabled = false; $('terr').textContent = 'Código ou PIN não confere.' }
+      catch (x) { b.disabled = false; $('terr').textContent = x.code === 'muitas' ? MUITAS : 'Código ou PIN não confere.' }
       return;
     }
     const pin = $('tpin') ? $('tpin').value.trim() : '';
