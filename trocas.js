@@ -93,25 +93,27 @@ window.Trocas = (() => {
   const PD = (window.PKD || []).slice().sort((a, b) => a[3] - b[3] || a[0] - b[0]), NB = PD.reduce((a, r) => Math.max(a, r[0] + 1), 0);
   /* aba Regionais: exclusivos de região; quem tem variação (Vivillon, Flabébé...) aparece pelas variações */
   const PR = new Set(window.PKR || []), PRV = new Set(PD.filter(r => r[5] === 'r').map(r => r[3]));
-  const PDR = PD.filter(r => r[5] === 'r' || r[1] === r[3] && PR.has(r[3]) && !PRV.has(r[3])), PDM = PD.filter(r => !'rcdx'.includes(r[5] || '-'));
+  const PDR = PD.filter(r => r[5] === 'r' || r[1] === r[3] && PR.has(r[3]) && !PRV.has(r[3])), PDM = PD.filter(r => !'rcdxey'.includes(r[5] || '-'));
   /* aba Fantasias: Pokémon com traje, clones e Mewtwo de Armadura (linhas com "c"; imagem e nome vêm do cadastro das Trocas) */
   const PDC = PD.filter(r => r[5] === 'c');
   /* abas Dinamax e Gigantamax (categorias da Pokédex do GO): linhas "d" (7º campo = imagem da forma normal) e "x" (imagem própria) */
   const PDD = PD.filter(r => r[5] === 'd'), PDX = PD.filter(r => r[5] === 'x');
+  /* brilhantes de Dinamax ("e") e Gigantamax ("y"): o botão Brilhantes dentro dessas abas troca d<->e e x<->y */
+  const PDE = PD.filter(r => r[5] === 'e'), PDY = PD.filter(r => r[5] === 'y'), ABA = m => ({ e: 'd', y: 'x' })[m] || m, BRI = { d: 'e', e: 'd', x: 'y', y: 'x' };
   /* Todas as modalidades, menos Sombroso e Purificado, mostram as variações (padrões de Vivillon, cores de Flabébé, cortes de Furfrou...) no lugar da linha única */
   const VM = new Set(['n', 's', 'h', 'b', 'z', 'g', 'q', 'l']), PDV = PDM.flatMap(r => r[1] === r[3] && PRV.has(r[3]) ? PD.filter(v => v[5] === 'r' && v[3] === r[3]) : [r]);
   /* Só as 1025 espécies: sem fêmeas, formas e variações (escolha guardada no aparelho) */
   const PESP = PDM.filter(r => typeof r[1] === 'number' && r[1] <= 1025);
   let desp = false; try { desp = localStorage.getItem('dex-esp') === '1' } catch (e) { }
-  const base = m => m === 'f' ? PDC : m === 'd' ? PDD : m === 'x' ? PDX : m === 'r' ? (desp ? PESP.filter(r => PR.has(r[3])) : PDR) : desp ? PESP : VM.has(m) ? PDV : PDM;
+  const base = m => m === 'f' ? PDC : m === 'd' ? PDD : m === 'x' ? PDX : m === 'e' ? PDE : m === 'y' ? PDY : m === 'r' ? (desp ? PESP.filter(r => PR.has(r[3])) : PDR) : desp ? PESP : VM.has(m) ? PDV : PDM;
   const linhas = () => base(dm).filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
-  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais']];
+  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
   const tem = (u, b) => u[b >> 3] >> (b & 7) & 1;
   /* Fantasias, Dinamax e Gigantamax ficam guardadas no campo da Normal (cada fantasia tem bit próprio, não se misturam): as regras do Firebase só aceitam as modalidades antigas */
-  const dxload = m => { const d = Object.fromEntries(MOD.filter(([k]) => !'fdx'.includes(k)).map(([k]) => [k, unb(m[k])])); d.f = d.d = d.x = d.n; return d };
+  const dxload = m => { const d = Object.fromEntries(MOD.filter(([k]) => !'fdxey'.includes(k)).map(([k]) => [k, unb(m[k])])); d.f = d.d = d.x = d.e = d.y = d.n; return d };
   /* o que existe em cada modalidade no GO (window.PKA, gerado por disponiveis.js). Só isso entra na conta,
      para a dex poder ser completada. Na Normal, os que ainda não chegaram aparecem tracejados, fora da conta. */
   const PKA = window.PKA || {}, DK = { n: 'n', h: 'n', z: 'n', g: 'n', q: 'n', s: 's', b: 's', o: 'o', p: 'o', l: 'l' };
@@ -174,7 +176,7 @@ window.Trocas = (() => {
       catch (e) { $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p class="note">${e.code === 'permission-denied' ? 'Este aparelho perdeu o acesso ao seu perfil. Entre de novo com seu código e PIN.' : 'Não deu para carregar. Tente de novo.'}</p>`; if (e.code === 'permission-denied') store.forget(); return }
     }
     $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><button type="button" class="dxesp" id="dxesp" data-t="desp" aria-pressed="${desp}" title="Mostra só uma de cada espécie, sem fêmeas, formas e variações">Só as 1025 espécies</button><span class="dxst" id="dxst" aria-live="polite"></span></div>
-      <div class="dxmod" role="tablist">${MOD.map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === dm}">${t}</button>`).join('')}</div>
+      <div class="dxmod" role="tablist">${MOD.filter(([k]) => !'ey'.includes(k)).map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === ABA(dm)}">${t}</button>`).join('')}</div><div id="dxsub"></div>
       <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
@@ -193,7 +195,7 @@ window.Trocas = (() => {
     const bar = root.querySelector('.dxbar'); if (bar) bar.classList.toggle('dxok', fim);
     const parabens = fim ? `<p class="dxfim">🏆 Living Dex ${md} completa! Você pegou todos os ${total}.</p>` : '';
     $('dxpb').style.width = (total ? feitos / total * 100 : 0).toFixed(1) + '%';
-    const NOMEC = { r: 'regionais e variações', f: 'fantasias', d: 'Dinamax', x: 'Gigantamax' };
+    const NOMEC = { r: 'regionais e variações', f: 'fantasias', d: 'Dinamax', x: 'Gigantamax', e: 'Dinamax brilhantes', y: 'Gigantamax brilhantes' };
     if (NOMEC[dm]) { $('dxcnt').innerHTML = parabens + `<b>${feitos}</b> de ${total} ${NOMEC[dm]}`; return }
     const esp = new Map(); for (const r of base(dm)) if (existe(dm, r) && (typeof r[1] === 'number' && r[1] <= 1025 || r[5] === 'r')) esp.set(r[3], esp.get(r[3]) || !!tem(u, r[0]));
     const oks = [...esp.values()].filter(Boolean).length, ns = esp.size, [okr, nr] = c(r => r[1] > 1025), [okf, nf] = c(r => typeof r[1] === 'string' && !r[5]), [oka, na] = c(r => r[5] === 'a'), [okv, nv] = c(r => r[5] === 'r'), sp = { length: ns };
@@ -206,26 +208,27 @@ window.Trocas = (() => {
     if (!p.length) return null;
     const lista = p.length > 1 || /\d\s*-\s*#?\d/.test(s);
     const fs = p.map(t => {
-      const f = /^#?(\d{1,4})\s*-\s*#?(\d{1,4})$/.exec(t); if (f) { const a = Math.min(+f[1], +f[2]), b = Math.max(+f[1], +f[2]); return r => ('cdx'.includes(r[5] || '-') || (typeof r[1] === 'number' ? r[1] <= 1025 : r[5] === 'r')) && r[3] >= a && r[3] <= b }
-      const n = num(t); if (n) return lista ? r => r[1] === n || 'rcdx'.includes(r[5] || '-') && r[3] === n : r => r[3] === n;
+      const f = /^#?(\d{1,4})\s*-\s*#?(\d{1,4})$/.exec(t); if (f) { const a = Math.min(+f[1], +f[2]), b = Math.max(+f[1], +f[2]); return r => ('cdxey'.includes(r[5] || '-') || (typeof r[1] === 'number' ? r[1] <= 1025 : r[5] === 'r')) && r[3] >= a && r[3] <= b }
+      const n = num(t); if (n) return lista ? r => r[1] === n || 'rcdxey'.includes(r[5] || '-') && r[3] === n : r => r[3] === n;
       const w = norm(t); return r => norm(r[2]).includes(w);
     });
     return r => fs.some(f => f(r));
   }
   let dvis = [];
   function dgrid() {
-    const u = DX[dm], bq = dbusca(dq), sh = dm === 's' || dm === 'b', g = GEN[dg - 1];
+    const u = DX[dm], bq = dbusca(dq), sh = 'sbey'.includes(dm), g = GEN[dg - 1];
+    $('dxsub').innerHTML = 'dx'.includes(ABA(dm)) ? `<button type="button" class="dxesp dxbri" data-t="dshiny" aria-pressed="${'ey'.includes(dm)}">✨ Brilhantes</button>` : '';
     const l = dvis = linhas().filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (!bq || bq(r)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
     const falta = l.filter(r => !tem(u, r[0])).length, md = MOD.find(m => m[0] === dm)[1];
     $('dxacts').innerHTML = (bq || g) && l.length ? `<button type="button" class="wa" data-t="dxall" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === l.length ? 'os' : 'os que faltam dos'} ${l.length} em ${md}</button>${l.length - falta ? `<button type="button" class="cp" data-t="dxall" data-v="0">Desmarcar ${l.length - falta}</button>` : ''}` : '';
     $('dxgrid').dataset.mod = dm;
-    $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr([r[5] === 'd' ? r[6] : r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
+    $('dxgrid').innerHTML = l.map(r => `<button type="button" class="dx${tem(u, r[0]) ? ' on' : ''}${r[4] === 0 ? ' nr' : ''}" data-t="dx" data-b="${r[0]}" aria-pressed="${!!tem(u, r[0])}"${r[4] === 0 ? ' title="Ainda não chegou ao Pokémon GO"' : ''}><img src="${spr(['d', 'e'].includes(r[5]) ? [r[6], sh ? 1 : 0] : [r[1], sh ? 1 : 0])}" alt="" loading="lazy"><small>#${r[3]}</small><span>${esc(r[2])}</span></button>`).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>';
     dcount();
   }
   async function dsalva() {
     clearTimeout(dtimer); if (!dsujo || !DX) return; dsujo = false;
     const st = $('dxst'); if (st) st.textContent = 'Salvando…';
-    try { await store.dexSave(Object.fromEntries(MOD.filter(([k]) => !'fdx'.includes(k)).map(([k]) => [k, b64(DX[k])]))); if ($('dxst')) $('dxst').textContent = 'Salvo ✓' }
+    try { await store.dexSave(Object.fromEntries(MOD.filter(([k]) => !'fdxey'.includes(k)).map(([k]) => [k, b64(DX[k])]))); if ($('dxst')) $('dxst').textContent = 'Salvo ✓' }
     catch (e) { dsujo = true; if ($('dxst')) $('dxst').textContent = e.code === 'permission-denied' ? 'Sem acesso: entre de novo com seu PIN' : 'Não salvou. Tentando de novo…'; if (e.code !== 'permission-denied') dtimer = setTimeout(dsalva, 5000) }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) dsalva() });
@@ -341,7 +344,8 @@ window.Trocas = (() => {
     else if (t === 'dxfecha') { fx = ofertas().map(osig); try { localStorage.setItem('dex-fecha', JSON.stringify(fx)) } catch (x) { } dof(); selo() }
     else if (t === 'pushx') { try { localStorage.setItem('dex-pushx', '1') } catch (x) { } avisoBox() }
     else if (t === 'desp') { desp = !desp; try { localStorage.setItem('dex-esp', desp ? '1' : '0') } catch (x) { } b.setAttribute('aria-pressed', desp); dgrid() }
-    else if (t === 'dmod') { dm = k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
+    else if (t === 'dmod') { dm = 'ey'.includes(dm) && 'dx'.includes(k) ? BRI[k] : k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
+    else if (t === 'dshiny') { dm = BRI[dm] || dm; dgrid() }
     else if (t === 'dxall') {
       const v = b.dataset.v === '1', u = DX[dm], l = dvis.filter(r => !!tem(u, r[0]) !== v);
       if (l.length > 30 && !confirm((v ? 'Marcar ' : 'Desmarcar ') + l.length + ' Pokémon?')) return;
