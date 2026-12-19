@@ -69,7 +69,7 @@ dialog::backdrop{background:#06111ecc}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px;position:sticky;top:48px;z-index:4;background:var(--bg);padding:8px 0}
 .chip{min-height:36px;padding:0 14px;border-radius:99px;border:2px solid #5a6470;background:#2a3542;color:#7fe0bf;font-weight:800}
 .reg{margin-top:18px;scroll-margin-top:110px}
-.rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rh svg{width:26px;height:30px;color:#1fbf7a}
+.rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rh .ri{height:44px;width:auto;flex:none}
 .rh b{font:800 20px "Baloo 2",sans-serif;display:block}.rh small{color:var(--soft);font-weight:700}
 .link{border:0;background:none;color:#4fd1a5;font-weight:800;padding:0 6px;min-height:32px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
@@ -117,12 +117,17 @@ dialog::backdrop{background:#06111ecc}
   const REG = [['Kanto', 1, 151], ['Johto', 152, 251], ['Hoenn', 252, 386], ['Sinnoh', 387, 493], ['Unova', 494, 649], ['Kalos', 650, 721], ['Alola', 722, 809], ['Galar', 810, 898], ['Hisui', 899, 905], ['Paldea', 906, 1025]];
 
   /* ícones: pokébola com a marca de cada tipo */
-  const bola = (cima, extra = '', aro = '#222') => `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${extra}<circle cx="24" cy="26" r="17" fill="#fff" stroke="${aro}" stroke-width="2.5"/><path d="M7 26a17 17 0 0 1 34 0z" fill="${cima}" stroke="${aro}" stroke-width="2.5"/><path d="M7 26h34" stroke="${aro}" stroke-width="2.5"/><circle cx="24" cy="26" r="5" fill="#fff" stroke="${aro}" stroke-width="2.5"/></svg>`;
+  const bola = (cima, extra = '', frente = '', aro = '#222') => `<svg class="ic" viewBox="0 0 48 48" aria-hidden="true">${extra}<circle cx="24" cy="26" r="17" fill="#fff" stroke="${aro}" stroke-width="2.5"/><path d="M7 26a17 17 0 0 1 34 0z" fill="${cima}" stroke="${aro}" stroke-width="2.5"/><path d="M7 26h34" stroke="${aro}" stroke-width="2.5"/><circle cx="24" cy="26" r="5" fill="#fff" stroke="${aro}" stroke-width="2.5"/>${frente}</svg>`;
+  /* selo com o símbolo oficial do filtro da bolsa do GO (img/sim) */
+  const selo = (cor, sim, w = 12) => `<circle cx="38" cy="38" r="9.5" fill="${cor}" stroke="#0c1a2b" stroke-width="2"/><image href="img/sim/${sim}.webp" x="${38 - w / 2}" y="${38 - w / 2}" width="${w}" height="${w}"/>`;
+  const CHAMA = '<defs><linearGradient id="gch" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#6a1fb0"/><stop offset="1" stop-color="#d06bff"/></linearGradient></defs><path d="M24 1Q27 7 30 6Q30 10 34 10Q36 6 37 3Q41 9 40 14Q44 15 44 20Q46 23 45 27H3Q2 23 4 20Q4 15 8 14Q7 9 11 3Q12 6 14 10Q18 10 18 6Q21 7 24 1z" fill="url(#gch)" opacity=".9"/>';
+  const BONE = '<path d="M5.5 23C5.5-3.5 42.5-3.5 42.5 23z" fill="#e3262e" stroke="#222" stroke-width="2.2"/><path d="M14 20C14 3 34 3 34 20z" fill="#fff" stroke="#222" stroke-width="1.6"/><path d="M27.6 9.2a5 5 0 1 0 0 6.6" fill="none" stroke="#1faa4a" stroke-width="2.8" stroke-linecap="round"/><path d="M2 23.5Q24 15.5 46 23.5Q48 29 42 28Q24 22 6 28Q0 29 2 23.5z" fill="#e3262e" stroke="#222" stroke-width="2.2" stroke-linejoin="round"/>';
   const ICONE = {
-    n: bola('#ee4b4b'), f: bola('#ee4b4b', '<path d="M18 9l6-8 6 8z" fill="#7ad151"/><circle cx="24" cy="1.5" r="1.8" fill="#ffd23f"/>'),
-    l: bola('#f2c230', '<g fill="#fff"><circle cx="16" cy="19" r="1.6"/><circle cx="24" cy="15" r="1.6"/><circle cx="32" cy="19" r="1.6"/></g>'),
-    o: bola('#7b3fb5', '<path d="M24 0c4 6 12 9 14 18 1 6-5 10-14 10S9 24 10 18c2-9 10-12 14-18z" fill="#9b59d6" opacity=".85"/>'),
-    p: bola('#7fd8c6', '<circle cx="24" cy="26" r="21" fill="none" stroke="#7fd8c6" stroke-width="2" stroke-dasharray="3 4"/>'),
+    n: bola('#ee4b4b'),
+    f: bola('#ee4b4b', '', BONE),
+    l: bola('#f2c230', '<circle cx="24" cy="26" r="20.5" fill="none" stroke="#ffd54a" stroke-width="3" opacity=".85"/>', selo('#c98a00', 'lucky', 13)),
+    o: bola('#5b2a8c', CHAMA, selo('#7b3fb5', 'shadow', 11)),
+    p: bola('#9fe3f5', '<circle cx="24" cy="26" r="20.5" fill="none" stroke="#bff0ff" stroke-width="3" opacity=".85"/>', selo('#3fb6d9', 'purified', 13)),
     d: bola('#e0457b', '<path d="M10 20h28M12 15h24M17 10l3 16M31 10l-3 16" stroke="#fff" stroke-width="1.4" opacity=".7"/>'),
     x: bola('#b0124d', '<circle cx="24" cy="26" r="22" fill="#e0457b" opacity=".35"/>'),
     r: bola('#2b93c9', '<circle cx="38" cy="10" r="7" fill="#2b93c9" stroke="#fff" stroke-width="1.5"/><path d="M31 10h14M38 3v14" stroke="#fff" stroke-width="1"/>'),
@@ -189,7 +194,7 @@ dialog::backdrop{background:#06111ecc}
       ${fundo ? '<p class="agn" style="color:var(--soft);margin:0">Cada card é um Pokémon com um fundo de localidade ou de evento. Toque para marcar; a bolinha mostra a versão brilhante. Listas de cada fundo: pogo.gg (fonte: Serebii).</p>' : ''}
       <div class="chips">${secs.map(([n]) => `<button class="chip" data-a="vai" data-k="${n}">${n}</button>`).join('')}</div>
       <div class="${c.sh ? 'sh' : ''}">${secs.map(([n, all, v]) => { const fr = all.filter(x => m.has(x.k)).length, fe = fechadas.has(n);
-        return `<section class="reg" id="r-${n}"><div class="rh"><svg viewBox="0 0 26 30" aria-hidden="true"><path d="M13 1a10 10 0 0 1 10 10c0 7-10 18-10 18S3 18 3 11A10 10 0 0 1 13 1z" fill="currentColor"/><circle cx="13" cy="11" r="4" fill="#0c1a2b"/></svg><div><b>${n}</b><small>${fr} / ${all.length} (${(fr / all.length * 100).toFixed(2)}%)</small> <button class="link" data-a="tudo" data-k="${n}">${fr === all.length ? 'Desmarcar tudo' : 'Selecionar tudo'}</button><button class="link" data-a="dobra" data-k="${n}">${fe ? 'Ver mais ↓' : 'Ver menos ↑'}</button></div></div>
+        return `<section class="reg" id="r-${n}"><div class="rh"><img class="ri" src="img/reg/${n.toLowerCase()}.webp" alt=""><div><b>${n}</b><small>${fr} / ${all.length} (${(fr / all.length * 100).toFixed(2)}%)</small> <button class="link" data-a="tudo" data-k="${n}">${fr === all.length ? 'Desmarcar tudo' : 'Selecionar tudo'}</button><button class="link" data-a="dobra" data-k="${n}">${fe ? 'Ver mais ↓' : 'Ver menos ↑'}</button></div></div>
           ${fe ? '' : v.length ? `<div class="${fundo ? 'gridf' : 'grid'}">${v.map(card).join('')}</div>` : '<p class="vazio">Nada aqui com esse filtro.</p>'}</section>` }).join('') || '<p class="vazio">Essa coleção ainda não tem Pokémon.</p>'}</div>`;
     view.l = l;
   }
