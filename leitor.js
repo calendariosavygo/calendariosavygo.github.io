@@ -144,7 +144,7 @@ const LC = (() => {
   let X = null, ROW = new Map(), ITENS = [];
   const TAG = [['sh', '✨', 'Brilhante'], ['so', '🟣', 'Sombroso'], ['pu', '⚪', 'Purificado'], ['lu', '🍀', 'Sortudo'], ['dy', '🔴', 'Dinamax'], ['gm', '🔺', 'Gigantamax']];
   function destinos(r, t) {
-    if (r[5] === 'c') return [['f', r[0]]];
+    if (r[5] === 'c') return t.sh ? [['f', r[0]], ['sf', r[0]]] : [['f', r[0]]];
     if (r[5] === 't' || r[5] === 'u') { const o = X.PD.find(x => x[5] === (t.sh ? 'u' : 't') && x[1] === r[1]); return o ? [[o[5], o[0]]] : [] }
     const esp = r[5] === 'r' ? X.PD.find(x => x[1] === r[3]) || r : r, out = [];
     if (t.dy || t.gm) {
@@ -153,6 +153,7 @@ const LC = (() => {
       return out;
     }
     if (t.so) out.push(['o', esp[0]]); else if (t.pu) out.push(['p', esp[0]]); else if (t.lu) out.push(['l', r[0]]);
+    if (t.sh && out.length) out.push([{ o: 'v', p: 'w', l: 'sl' }[out[0][0]], out[0][1]]);
     if (t.sh) out.push(['s', r[0]]); else if (!out.length) out.push(['n', r[0]]);
     return out;
   }
@@ -204,7 +205,7 @@ const LC = (() => {
   }
   /* resultado: já vem tudo preenchido; um botão confirma tudo. A lista para ajustar fica escondida, para quem quiser */
   let LISTA = false;
-  const NOMES = { n: ['normal', 'normais'], s: ['brilhante', 'brilhantes'], o: ['sombroso', 'sombrosos'], p: ['purificado', 'purificados'], l: ['sortudo', 'sortudos'], f: ['fantasia', 'fantasias'], d: ['Dinamax', 'Dinamax'], x: ['Gigantamax', 'Gigantamax'], e: ['Dinamax brilhante', 'Dinamax brilhantes'], y: ['Gigantamax brilhante', 'Gigantamax brilhantes'] };
+  const NOMES = { n: ['normal', 'normais'], s: ['brilhante', 'brilhantes'], o: ['sombroso', 'sombrosos'], p: ['purificado', 'purificados'], l: ['sortudo', 'sortudos'], f: ['fantasia', 'fantasias'], d: ['Dinamax', 'Dinamax'], x: ['Gigantamax', 'Gigantamax'], e: ['Dinamax brilhante', 'Dinamax brilhantes'], y: ['Gigantamax brilhante', 'Gigantamax brilhantes'], v: ['sombroso brilhante', 'sombrosos brilhantes'], w: ['purificado brilhante', 'purificados brilhantes'], sl: ['sortudo brilhante', 'sortudos brilhantes'], sf: ['fantasia brilhante', 'fantasias brilhantes'] };
   function revisa(aberto) {
     if (aberto != null) LISTA = true;
     const d = dlg(), vivos = ITENS.filter(x => !x.fora), n = vivos.length, dv = vivos.filter(x => x.duvida).length, cont = {};
