@@ -127,7 +127,7 @@ window.Trocas = (() => {
   let desp = false; try { desp = localStorage.getItem('dex-esp') === '1' } catch (e) { }
   const base = (m, e = desp) => m === 'f' ? PDC : m === 'd' ? PDD : m === 'x' ? PDX : m === 'e' ? PDE : m === 'y' ? PDY : m === 't' ? PDT : m === 'u' ? PDU : m === 'r' ? (e ? PESP.filter(r => PR.has(r[3])) : PDR) : e ? PESP : VM.has(m) ? PDV : PDM;
   const linhas = () => base(dm).filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
-  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['k', 'Brilhante 0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante'], ['t', 'Mega'], ['u', 'Mega brilhante']];
+  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['k', 'Brilhante 0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante'], ['t', 'Megas'], ['u', 'Megas brilhantes']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
@@ -288,9 +288,9 @@ window.Trocas = (() => {
   const ccorgrade = c => hexrgb(c.k) ? `data-cor="k-cus" style="--kr:${hexrgb(c.k)};--kb:${c.k}"` : `data-cor="${c.k ? 'k-' + c.k : campo(c)}"`;
   const qrgb = q => CRGB[q] || hexrgb(q);
   const CQS = [['', 'Padrão'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'], ['azul', 'Azul'], ['preto', 'Preto'], ['branco', 'Branco']];
-  const CTIPOS = [['n', 'Normal'], ['f', 'Fantasias'], ['l', 'Sortudo'], ['o', 'Sombroso'], ['p', 'Purificado'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['b', 'Fundos e localidades'], ['m', 'Mega']];
+  const CTIPOS = [['n', 'Normal'], ['f', 'Fantasias'], ['l', 'Sortudo'], ['o', 'Sombroso'], ['p', 'Purificado'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['b', 'Fundos e localidades'], ['m', 'Megas']];
   /* coleção = { t: tipo, u: 1 = não variante (só as espécies), s: brilhante, h: 100%, z: 0%, g: 1 = com fêmeas, m: 'xxl'|'xxs', n: nome } */
-  const CPAD = [['Normal', { t: 'n' }], ['Brilhante', { t: 'n', s: 1 }], ['Brilhante 100% (Shundo)', { t: 'n', s: 1, h: 1 }], ['100% (Hundo)', { t: 'n', h: 1 }], ['0% (Nundo)', { t: 'n', z: 1 }], ['Sombroso', { t: 'o' }], ['Purificado', { t: 'p' }], ['Sortudo', { t: 'l' }], ['Fantasias', { t: 'f' }], ['XXL', { t: 'n', m: 'xxl' }], ['XXS', { t: 'n', m: 'xxs' }], ['Dinamax', { t: 'd' }], ['Gigantamax', { t: 'x' }], ['Mega', { t: 'm' }], ['Regionais', { t: 'r' }], ['Fundos e localidades', { t: 'b' }]].map(([n, c]) => ({ ...c, g: 1, n }));
+  const CPAD = [['Normal', { t: 'n' }], ['Brilhante', { t: 'n', s: 1 }], ['Brilhante 100% (Shundo)', { t: 'n', s: 1, h: 1 }], ['100% (Hundo)', { t: 'n', h: 1 }], ['0% (Nundo)', { t: 'n', z: 1 }], ['Sombroso', { t: 'o' }], ['Purificado', { t: 'p' }], ['Sortudo', { t: 'l' }], ['Fantasias', { t: 'f' }], ['XXL', { t: 'n', m: 'xxl' }], ['XXS', { t: 'n', m: 'xxs' }], ['Dinamax', { t: 'd' }], ['Gigantamax', { t: 'x' }], ['Megas', { t: 'm' }], ['Regionais', { t: 'r' }], ['Fundos e localidades', { t: 'b' }]].map(([n, c]) => ({ ...c, g: 1, n }));
   const cmulti = t => 'nrlop'.includes(t);
   /* campo do Firebase de cada coleção; null = combinação que ainda não tem campo */
   const campo = c => {
@@ -306,6 +306,7 @@ window.Trocas = (() => {
   function cini() {
     try { const j = DXE.c ? JSON.parse(new TextDecoder().decode(u8(DXE.c))) : null; COLS = Array.isArray(j) && j.length ? j.filter(c => c && CTIPOS.some(t => t[0] === c.t) && campo(c)) : null } catch (e) { COLS = null }
     if (!COLS || !COLS.length) COLS = CPAD.map(c => ({ ...c }));
+    for (const c of COLS) if (c.t === 'm' && c.n === 'Mega') c.n = 'Megas';
     FSET = new Set(); const u = u8((DXE.a || '') + (DXE.i || '') + (DXE.j || ''));
     for (let p = 0; p + 20 <= u.length * 8; p += 20) { let v = 0; for (let k = 0; k < 20; k++) v = v * 2 + (u[p + k >> 3] >> 7 - (p + k & 7) & 1); if (v) FSET.add((v >> 11) + '-' + (v & 2047)) }
   }
