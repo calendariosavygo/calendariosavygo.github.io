@@ -69,7 +69,7 @@ dialog::backdrop{background:#06111ecc}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 6px;position:sticky;top:48px;z-index:4;background:var(--bg);padding:8px 0}
 .chip{min-height:36px;padding:0 14px;border-radius:99px;border:2px solid #5a6470;background:#2a3542;color:#7fe0bf;font-weight:800}
 .reg{margin-top:18px;scroll-margin-top:110px}
-.rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rh .ri{width:40px;height:46px;flex:none;background:#1fbf7a;-webkit-mask:var(--m) center/contain no-repeat;mask:var(--m) center/contain no-repeat}
+.rh{display:flex;align-items:center;gap:10px;margin-bottom:8px}.rh .ri{width:40px;height:46px;flex:none;object-fit:contain}
 .rh b{font:800 20px "Baloo 2",sans-serif;display:block}.rh small{color:var(--soft);font-weight:700}
 .link{border:0;background:none;color:#4fd1a5;font-weight:800;padding:0 6px;min-height:32px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:6px}
@@ -195,7 +195,7 @@ dialog::backdrop{background:#06111ecc}
       ${fundo ? '<p class="agn" style="color:var(--soft);margin:0">Cada card é um Pokémon com um fundo de localidade ou de evento. Toque para marcar; a bolinha mostra a versão brilhante. Listas de cada fundo: pogo.gg (fonte: Serebii).</p>' : ''}
       <div class="chips">${secs.map(([n]) => `<button class="chip" data-a="vai" data-k="${n}">${n}</button>`).join('')}</div>
       <div class="${c.sh ? 'sh' : ''}">${secs.map(([n, all, v]) => { const fr = all.filter(x => m.has(x.k)).length, fe = fechadas.has(n);
-        return `<section class="reg" id="r-${n}"><div class="rh"><span class="ri" style="--m:url(img/reg/${n.toLowerCase()}.${n === 'Paldea' ? 'svg' : 'webp'})"></span><div><b>${n}</b><small>${fr} / ${all.length} (${(fr / all.length * 100).toFixed(2)}%)</small> <button class="link" data-a="tudo" data-k="${n}">${fr === all.length ? 'Desmarcar tudo' : 'Selecionar tudo'}</button><button class="link" data-a="dobra" data-k="${n}">${fe ? 'Ver mais ↓' : 'Ver menos ↑'}</button></div></div>
+        return `<section class="reg" id="r-${n}"><div class="rh"><img class="ri" src="img/reg/${n.toLowerCase()}.${n === 'Paldea' ? 'svg' : 'webp'}" alt=""><div><b>${n}</b><small>${fr} / ${all.length} (${(fr / all.length * 100).toFixed(2)}%)</small> <button class="link" data-a="tudo" data-k="${n}">${fr === all.length ? 'Desmarcar tudo' : 'Selecionar tudo'}</button><button class="link" data-a="dobra" data-k="${n}">${fe ? 'Ver mais ↓' : 'Ver menos ↑'}</button></div></div>
           ${fe ? '' : v.length ? `<div class="${fundo ? 'gridf' : 'grid'}">${v.map(card).join('')}</div>` : '<p class="vazio">Nada aqui com esse filtro.</p>'}</section>` }).join('') || '<p class="vazio">Essa coleção ainda não tem Pokémon.</p>'}</div>`;
     view.l = l;
   }
