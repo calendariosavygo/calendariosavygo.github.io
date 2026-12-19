@@ -92,20 +92,46 @@ window.DexMais = (() => {
 
   /* ---------- compartilhar (imagem só com números: sem código, PIN nem nome) ---------- */
   async function share(A) {
-    const c = A.cview; if (!c) return; const [f, t] = conta(A, c), p = A.pct(f, t, 1), tr = A.COLS.filter(x => { const [a, b] = conta(A, x); return b && a === b }).length;
-    const cv = document.createElement('canvas'); cv.width = 1080; cv.height = 1080; const x = cv.getContext('2d');
-    try { await document.fonts.load('800 40px "Baloo 2"') } catch (e) { }
-    const g = x.createLinearGradient(0, 0, 1080, 1080); g.addColorStop(0, '#5b21b6'); g.addColorStop(1, '#db2777'); x.fillStyle = g; x.fillRect(0, 0, 1080, 1080);
-    x.fillStyle = '#ffffff14'; for (let i = 0; i < 9; i++) { x.beginPath(); x.arc(980 - i * 40, 120 + i * 30, 160 - i * 12, 0, 7); x.fill() }
-    x.fillStyle = '#fff'; x.textAlign = 'center'; x.font = '800 54px "Baloo 2",sans-serif'; x.fillText('Minha Living Dex', 540, 170);
-    x.font = '800 72px "Baloo 2",sans-serif'; const nm = c.n.length > 26 ? c.n.slice(0, 25) + '…' : c.n; x.fillText(nm, 540, 300);
-    x.font = '800 220px "Baloo 2",sans-serif'; x.fillText(String(p).replace('.', ',') + '%', 540, 560);
-    x.fillStyle = '#ffffff33'; x.beginPath(); x.roundRect(140, 620, 800, 44, 22); x.fill(); x.fillStyle = f === t && t ? '#ffd23f' : '#4fd1a5'; x.beginPath(); x.roundRect(140, 620, Math.max(44, 800 * f / (t || 1)), 44, 22); x.fill();
-    x.fillStyle = '#fff'; x.font = '700 48px "Nunito Sans",sans-serif'; x.fillText(`${f.toLocaleString('pt-BR')} de ${t.toLocaleString('pt-BR')}`, 540, 740);
-    x.font = '800 52px "Baloo 2",sans-serif'; x.fillText(`🏆 ${tr} ${tr === 1 ? 'troféu' : 'troféus'}`, 540, 850);
-    x.font = '700 34px "Nunito Sans",sans-serif'; x.fillStyle = '#ffffffcc'; x.fillText('Calendário SavyGO', 540, 1010);
-    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), file = new File([blob], 'living-dex.png', { type: 'image/png' }), url = URL.createObjectURL(blob);
-    caixa(`<h2>📤 Compartilhar</h2><p class="dmn">A imagem mostra só o nome da coleção e os números. Não vai seu código, PIN, apelido nem a lista dos seus Pokémon.</p><img src="${url}" alt="Imagem do seu progresso" style="width:100%;border-radius:12px"><div class="dmf"><a class="cp" href="${url}" download="living-dex.png">⬇️ Baixar</a>${navigator.canShare && navigator.canShare({ files: [file] }) ? '<button type="button" class="wa" data-dm="sh">📤 Enviar</button>' : ''}</div>`);
+    const c = A.cview; if (!c) return; const l = c.l || A.citens(c), [f, t] = conta(A, c, l), p = String(A.pct(f, t, 1)).replace('.', ','), fim = t > 0 && f === t;
+    const tr = A.COLS.filter(x => { const [a, b] = conta(A, x); return b && a === b }).length;
+    A.ctoast('Montando o cartão…');
+    const W = 1080, H = 1350, cv = document.createElement('canvas'); cv.width = W; cv.height = H; const x = cv.getContext('2d');
+    const im = s => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = s });
+    try { await Promise.all(['900 80px "Baloo 2"', '800 40px "Nunito Sans"'].map(s => document.fonts.load(s))) } catch (e) { }
+    const tem = l.filter(y => !y.nr && A.ctem(c, y)), amostra = (tem.length ? tem : l).filter((y, i, a) => i % Math.max(1, Math.floor(a.length / 7)) === 0).slice(0, 7);
+    const [bg, logo, savy, ...pk] = await Promise.all([im('img/fundo-inverno.jpg'), im('img/logo.png'), im('img/app/icone-512.png'), ...amostra.map(y => im(y.img))]);
+    const rr = (X, Y, w, h, r) => { x.beginPath(); x.roundRect(X, Y, w, h, r) };
+    const texto = (s, X, Y, tam, fill, stroke, lw) => { x.font = `900 ${tam}px "Baloo 2",sans-serif`; x.lineJoin = 'round'; if (stroke) { x.lineWidth = lw; x.strokeStyle = stroke; x.strokeText(s, X, Y) } x.fillStyle = fill; x.fillText(s, X, Y) };
+    const cabe = (s, max, tam) => { x.font = `900 ${tam}px "Baloo 2",sans-serif`; while (tam > 30 && x.measureText(s).width > max) { tam -= 4; x.font = `900 ${tam}px "Baloo 2",sans-serif` } return tam };
+    // fundo: banner do site + degradê roxo do SavyGO
+    if (bg) { const k = Math.max(W / bg.width, H / bg.height) * 1.25; x.filter = 'blur(26px) saturate(1.3)'; x.drawImage(bg, (W - bg.width * k) / 2, (H - bg.height * k) / 2, bg.width * k, bg.height * k); x.filter = 'none' } else { x.fillStyle = '#1d3b6e'; x.fillRect(0, 0, W, H) }
+    let g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, '#1b2f6b88'); g.addColorStop(.3, '#4a1d96dd'); g.addColorStop(.75, '#2a0b5cf2'); g.addColorStop(1, '#12062aff'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+    // pokébola marca d'água
+    x.save(); x.globalAlpha = .07; x.strokeStyle = '#fff'; x.lineWidth = 34; x.beginPath(); x.arc(W - 120, 560, 330, 0, 7); x.stroke(); x.beginPath(); x.moveTo(W - 450, 560); x.lineTo(W + 210, 560); x.stroke(); x.beginPath(); x.arc(W - 120, 560, 90, 0, 7); x.stroke(); x.restore();
+    // topo: logo Pokémon GO + selo SavyGO
+    if (logo) { const w = 470, h = logo.height * w / logo.width; x.drawImage(logo, 60, 50, w, h) }
+    if (savy) { x.save(); x.shadowColor = '#0008'; x.shadowBlur = 24; x.beginPath(); x.arc(W - 170, 170, 120, 0, 7); x.clip(); x.drawImage(savy, W - 290, 50, 240, 240); x.restore() }
+    x.textAlign = 'center';
+    texto('MINHA LIVING DEX', W / 2, 420, 74, '#ffcb05', '#2a4fa8', 16);
+    const nm = c.n.length > 30 ? c.n.slice(0, 29) + '…' : c.n; texto(nm, W / 2, 510, cabe(nm, 940, 70), '#fff', '#1b0b3a', 12);
+    // cartão central
+    x.save(); x.shadowColor = '#0009'; x.shadowBlur = 40; rr(70, 560, W - 140, 440, 44); x.fillStyle = '#ffffff1f'; x.fill(); x.restore();
+    rr(70, 560, W - 140, 440, 44); x.lineWidth = 4; x.strokeStyle = fim ? '#ffcb05' : '#ffffff55'; x.stroke();
+    texto(p + '%', W / 2, 760, cabe(p + '%', 860, 210), fim ? '#ffcb05' : '#fff', '#2a4fa8', 22);
+    rr(140, 805, W - 280, 52, 26); x.fillStyle = '#00000055'; x.fill();
+    const bw = Math.max(52, (W - 280) * (t ? f / t : 0)); g = x.createLinearGradient(140, 0, 140 + bw, 0); g.addColorStop(0, fim ? '#ffcb05' : '#31c48d'); g.addColorStop(1, fim ? '#ffe680' : '#7ef0c3'); rr(140, 805, bw, 52, 26); x.fillStyle = g; x.fill();
+    rr(150, 812, bw - 20, 14, 7); x.fillStyle = '#ffffff55'; x.fill();
+    x.font = '800 46px "Nunito Sans",sans-serif'; x.fillStyle = '#fff'; x.fillText(`${f.toLocaleString('pt-BR')} de ${t.toLocaleString('pt-BR')} Pokémon`, W / 2, 935);
+    // selo de completa
+    if (fim) { x.save(); x.translate(W - 150, 590); x.rotate(.18); rr(-150, -42, 300, 84, 42); x.fillStyle = '#ffcb05'; x.fill(); x.lineWidth = 6; x.strokeStyle = '#2a4fa8'; x.stroke(); x.fillStyle = '#2a4fa8'; x.font = '900 40px "Baloo 2",sans-serif'; x.fillText('COMPLETA!', 0, 14); x.restore() }
+    // prateleira de Pokémon da coleção
+    const n = pk.filter(Boolean).length, sz = 128, gap = 10, tot = n * sz + (n - 1) * gap; let px = (W - tot) / 2;
+    rr(60, 1040, W - 120, 170, 40); x.fillStyle = '#00000040'; x.fill();
+    for (const i of pk) { if (!i) continue; const k = Math.min(sz / i.width, sz / i.height), w = i.width * k, h = i.height * k; x.save(); x.shadowColor = '#000a'; x.shadowBlur = 14; x.drawImage(i, px + (sz - w) / 2, 1060 + (sz - h) / 2, w, h); x.restore(); px += sz + gap }
+    // rodapé: troféus
+    x.font = '900 50px "Baloo 2",sans-serif'; x.fillStyle = '#ffcb05'; x.fillText(`🏆 ${tr} ${tr === 1 ? 'troféu' : 'troféus'} no SavyGO`, W / 2, 1290);
+    const blob = await new Promise(r => cv.toBlob(r, 'image/png')), file = new File([blob], 'living-dex-savygo.png', { type: 'image/png' }), url = URL.createObjectURL(blob);
+    caixa(`<h2>📤 Compartilhar</h2><p class="dmn">O cartão mostra só o nome da coleção, os números e alguns Pokémon dela. Não vai seu código, PIN nem apelido.</p><img src="${url}" alt="Cartão do seu progresso" style="width:100%;border-radius:12px"><div class="dmf"><a class="cp" href="${url}" download="living-dex-savygo.png">⬇️ Baixar</a>${navigator.canShare && navigator.canShare({ files: [file] }) ? '<button type="button" class="wa" data-dm="sh">📤 Enviar</button>' : ''}</div>`);
     const b = dl.querySelector('[data-dm=sh]'); if (b) b.onclick = () => navigator.share({ files: [file], title: 'Minha Living Dex' }).catch(() => { });
   }
 
