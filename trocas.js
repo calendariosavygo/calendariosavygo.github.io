@@ -330,7 +330,7 @@ window.Trocas = (() => {
   function cbusca(c, l) {
     const ns = [...new Set(l.map(x => x.dex))].sort((a, b) => a - b), p = [];
     for (let i = 0; i < ns.length; i++) { let j = i; while (j + 1 < ns.length && ns[j + 1] === ns[j] + 1) j++; p.push(j > i ? ns[i] + '-' + ns[j] : '' + ns[i]); i = j }
-    const w = [{ f: 'fantasia', l: 'sortudo', o: 'sombroso', p: 'purificado', d: 'dinamax', x: 'gigantamax' }[c.t], c.s && 'brilhante', c.h && '4*', c.z && '0*', c.m].filter(Boolean);
+    const w = [{ f: 'traje', b: 'fundo', l: 'sortudo', o: 'sombroso', p: 'purificado', d: 'dinamax', x: 'gigantamax' }[c.t], c.s && 'brilhante', c.h && '4*', c.z && '0ataque&0defesa&0ps', c.m].filter(Boolean);
     return p.join(',') + w.map(x => '&' + x).join('');
   }
 

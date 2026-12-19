@@ -231,7 +231,7 @@ window.PKF=[[1,"Festival de Inverno de Pyeongchang 2025",0,"lc_2025_kr_pyeongcha
 [229,"GO Fest 2024 · Ultrafenda",1,"sb_GoFest2024_wormhole.png",[793,794,795,796,797,798,799,800,805,806]],
 [230,"GO Fest 2024 · Ultrafenda da Lua",1,"sb_GoFest2024_wormhole_moon.png",[800]],
 [231,"GO Fest 2024 · Ultrafenda do Sol",1,"sb_GoFest2024_wormhole_sun.png",[800]],
-[232,"GO Fest 2025",1,"sb_GoFest2025.png",[377,378,379,486,894,895]],
+[232,"Ancients Recovered · Regis (GO Fest 2025)",1,"sb_GoFest2025.png",[377,378,379,486,894,895]],
 [233,"GO Fest 2025 · Eternatus (Max Finale)",1,"sb_GoFest2025_Eternatus.png",[1,3,4,6,7,9,10,12,25,58,63,66,68,92,94,98,99,106,107,111,113,125,126,131,133,138,140,143,144,145,146,163,213,237,243,244,245,280,302,320,328,374,380,381,415,519,524,527,529,554,568,615,633,686,761,766,780,810,812,813,815,816,818,819,821,831,848,849,850,856,857,870,884]],
 [234,"GO Fest 2026 (global)",1,"sb_GoFest2026_global.png",0],
 [235,"GO Fest 2026 · Mewtwo (DNA)",1,"sb_GoFest2026_mewtwo.png",[150]],
