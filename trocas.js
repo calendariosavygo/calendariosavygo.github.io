@@ -161,7 +161,7 @@ window.Trocas = (() => {
   }
   function dof() {
     const el = $('dxof'); if (!el) return; const o = visiveis();
-    el.innerHTML = o.length ? `<div class="dxtroca"><button type="button" class="dxx" data-t="dxfecha" aria-label="Fechar aviso" title="Fechar">×</button><h3>Tem Pokémon que falta na sua dex nas trocas do grupo</h3><ul>${o.map(({ p, l }) => `<li><span><b>${esc(p.nick)}</b> tem ${l.map(x => esc(label(x))).join(', ')}</span><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></li>`).join('')}</ul></div>` : '';
+    el.innerHTML = o.length ? `<div class="dxtroca dxd"><button type="button" class="dxx" data-t="dxfecha" aria-label="Fechar aviso" title="Fechar">×</button><details><summary><span class="t"><b>🤝 Trocas que te servem</b><small>${o.length} ${o.length === 1 ? 'pessoa tem' : 'pessoas têm'} Pokémon que falta na sua dex</small></span></summary><ul>${o.map(({ p, l }) => `<li><span><b>${esc(p.nick)}</b> tem ${l.map(x => esc(label(x))).join(', ')}</span><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></li>`).join('')}</ul></details></div>` : '';
   }
   /* avisos no celular (Firebase Cloud Messaging). VAPID = chave pública de "Certificados push da Web" no console. */
   const VAPID = 'BM83A8bvtivmBVJljgbBz3Bqxya81U3QSDmMSr6yB9XtLIefv0uaCJhBpHvO61QOo3mMFbuB8WTih6_u4SfAntI';
@@ -174,7 +174,7 @@ window.Trocas = (() => {
     if (!('Notification' in window)) { el.innerHTML = ''; return }
     const ok = Notification.permission === 'granted' && localStorage.getItem('savygo-push') === store.me;
     el.innerHTML = ok ? '<p class="agn">🔔 Avisos ligados neste aparelho.</p>' : Notification.permission === 'denied' ? '<p class="agn">🔕 As notificações estão bloqueadas para o site. Libere nas configurações do navegador para receber avisos.</p>'
-      : localStorage.getItem('dex-pushx') ? '' : '<div class="dxtroca"><button type="button" class="dxx" data-t="pushx" aria-label="Fechar aviso" title="Fechar">×</button><h3>🔔 Receber aviso no celular</h3><p class="agn" style="margin:0 0 8px">Quando alguém do grupo colocar para troca um Pokémon que falta na sua dex, chega uma notificação.</p><button type="button" class="wa" data-t="push">Ativar avisos</button></div>';
+      : localStorage.getItem('dex-pushx') ? '' : '<div class="dxtroca dxd"><button type="button" class="dxx" data-t="pushx" aria-label="Fechar aviso" title="Fechar">×</button><details><summary><span class="t"><b>🔔 Avisos no celular</b><small>Saiba quando aparecer troca para a sua dex</small></span></summary><p class="agn" style="margin:4px 0 8px">Quando alguém do grupo colocar para troca um Pokémon que falta na sua dex, chega uma notificação.</p><button type="button" class="wa" data-t="push">Ativar avisos</button></details></div>';
   }
   async function pushOn(b) {
     b.disabled = true; b.textContent = 'Ativando…';
@@ -390,7 +390,7 @@ window.Trocas = (() => {
     if (!out.length) return;
     const dt = ev => { const a = new Date(ev.s), o = { day: 'numeric', month: 'numeric' }; return a <= now ? 'rolando agora' : a.toLocaleDateString('pt-BR', o) };
     const U = [...new Map(out.flatMap(o => o.f).map(o => [o.x.nome, o])).values()];
-    el.innerHTML = `<details class="dxev"><summary><span class="t">📅 <b>${U.length}</b> de eventos ${U.length === 1 ? 'falta' : 'faltam'} na dex</span><span class="m">${U.slice(0, 4).map(o => `<img src="${o.n ? o.x.img : o.sx.img}" alt="" title="${esc(o.x.nome)}" loading="lazy">`).join('')}${U.length > 4 ? `<small>+${U.length - 4}</small>` : ''}</span></summary>${out.slice(0, 4).map(({ ev, f }) => `<div class="dxevi"><b>${esc(ev.t)} <small>${dt(ev)}</small></b><div>${f.slice(0, 10).map(o => `<span title="${esc(o.x.nome)}${o.n ? '' : ' (falta o brilhante)'}"><img src="${o.n ? o.x.img : o.sx.img}" alt="" loading="lazy">${o.s ? '<i>✨</i>' : ''}<small>${esc(o.x.nome)}</small></span>`).join('')}</div></div>`).join('')}<p>Pela coleção Normal; ✨ = falta o brilhante e o evento pode ter brilhante.</p></details>`;
+    el.innerHTML = `<details class="dxev"><summary><span class="t"><b>📅 Nos próximos eventos</b><small>${U.length} Pokémon que você não tem</small></span><span class="m">${U.slice(0, 3).map(o => `<img src="${o.n ? o.x.img : o.sx.img}" alt="" title="${esc(o.x.nome)}" loading="lazy">`).join('')}${U.length > 3 ? `<small>+${U.length - 3}</small>` : ''}</span></summary>${out.slice(0, 4).map(({ ev, f }) => `<div class="dxevi"><b>${esc(ev.t)} <small>${dt(ev)}</small></b><div>${f.slice(0, 10).map(o => `<span title="${esc(o.x.nome)}${o.n ? '' : ' (falta o brilhante)'}"><img src="${o.n ? o.x.img : o.sx.img}" alt="" loading="lazy">${o.s ? '<i>✨</i>' : ''}<small>${esc(o.x.nome)}</small></span>`).join('')}</div></div>`).join('')}<p>Pela coleção Normal; ✨ = falta o brilhante e o evento pode ter brilhante.</p></details>`;
   }
   function colList() {
     cview = null; const CC = COLS.map(c => cconta(c)), TR = CC.filter(([f, t]) => t && f === t).length;
