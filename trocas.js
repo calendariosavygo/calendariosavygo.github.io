@@ -334,7 +334,7 @@ window.Trocas = (() => {
   /* tela 1: minhas coleções */
   function colList() {
     cview = null;
-    $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><span class="dxst" id="dxst" aria-live="polite"></span></div><div class="cl-ltw"><button type="button" class="cl-lt" data-t="leitor">📷 Ler prints da bolsa</button></div>
+    $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><span class="dxst" id="dxst" aria-live="polite"></span></div><div class="cl-ltw"><button type="button" class="cl-lt" data-t="leitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/><circle cx="12" cy="13" r="1.4" class="f"/><path d="M17.5 9h.01"/></svg><span>Ler prints da bolsa<small>Marca sozinho o que você tem</small></span></button></div>
       <div id="dxof"></div><div id="dxpush"></div>
       <h3 class="cl-h">Minhas coleções</h3>
       <div class="cl-cols">${COLS.map((c, i) => { const [f, t] = cconta(c);
