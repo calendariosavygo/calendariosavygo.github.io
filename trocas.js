@@ -74,13 +74,15 @@ window.Trocas = (() => {
       recover: async (code, pin) => { await open(); await own(code, pin); set('eu', code) },
       save: async (p, pin) => {
         await open(); if (pin) await own(p.code, pin);
-        await fs.setDoc(ref('trocas', p.code), { nick: p.nick, have: p.have.map(key), want: p.want.map(key), at: fs.serverTimestamp() });
+        await fs.setDoc(ref('trocas', p.code), { nick: p.nick, have: p.have.map(key), want: p.want.map(key), ...(p.bd ? { bd: p.bd, bx: p.bx || '' } : {}), at: fs.serverTimestamp() });
         set('eu', p.code);
       },
       remove: async () => { await open(); const c = get('eu'); await fs.deleteDoc(ref('trocas', c)); await fs.deleteDoc(ref('dex', c)); await fs.deleteDoc(ref('donos', c)); set('eu', '') },
       /* Living Dex: grupos/{g}/dex/{código} = { m: { modalidade: bits em base64url }, at }; só o dono lê e grava */
       perfil: async (code, pin) => { await open(); await own(code, pin); set('eu', code) },
       dexGet: async () => { await open(); const s = await fs.getDoc(ref('dex', get('eu'))); return s.exists() ? s.data().m || {} : {} },
+      badges: async (bd, bx) => { await open(); await fs.setDoc(ref('trocas', get('eu')), { bd, bx, at: fs.serverTimestamp() }, { merge: true }) },
+      meGet: async () => { await open(); const s = await fs.getDoc(ref('trocas', get('eu'))); return s.exists() ? s.data() : null },
       dexSave: async m => { await open(); await fs.setDoc(ref('dex', get('eu')), { m, at: fs.serverTimestamp() }) },
       /* avisos no celular: o token do aparelho fica em push/{código}; só o robô (GitHub Actions) lê */
       pushSave: async tk => { await open(); await fs.setDoc(ref('push', get('eu')), { t: fs.arrayUnion(tk), at: fs.serverTimestamp() }, { merge: true }) },
@@ -90,7 +92,7 @@ window.Trocas = (() => {
 
   let all = [], mine = null, draft = null, q = '';
   const clean = p => ({
-    uid: p.uid, nick: String(p.nick || '').slice(0, 20), code: String(p.code || '').replace(/\D/g, '').slice(0, 12),
+    uid: p.uid, nick: String(p.nick || '').slice(0, 20), bd: String(p.bd || '').replace(/[^a-z0-9,]/g, '').slice(0, 160), bx: String(p.bx || '').replace(/[^a-z0-9]/g, '').slice(0, 12), code: String(p.code || '').replace(/\D/g, '').slice(0, 12),
     ...Object.fromEntries(['have', 'want'].map(k => [k, (p[k] || []).filter(x => NAME.has(x[0]) && (x[2] == null || x[2] === 0 || FUN.has(x[2]))).slice(0, MAX)]))
   });
   const load = async () => {
@@ -194,7 +196,7 @@ window.Trocas = (() => {
     }
     if (!DX) {
       $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p>Carregando…</p>`;
-      try { const m = await store.dexGet(); DX = dxload(m) }
+      try { const m = await store.dexGet(); DX = dxload(m); bdsync() }
       catch (e) { $('trocas').innerHTML = `${vbar()}<h2>Minha Living Dex</h2><p class="note">${e.code === 'permission-denied' ? 'Este aparelho perdeu o acesso ao seu perfil. Entre de novo com seu código e PIN.' : 'Não deu para carregar. Tente de novo.'}</p>`; if (e.code === 'permission-denied') store.forget(); return }
     }
     if (!COLS) cini();
@@ -252,7 +254,7 @@ window.Trocas = (() => {
   async function dsalva() {
     clearTimeout(dtimer); if (!dsujo || !DX) return; dsujo = false;
     const st = $('dxst'); if (st) st.textContent = 'Salvando…';
-    try { await store.dexSave({ ...Object.fromEntries(MOD.map(([k]) => [k, b64(DX[k])])), ...extras() }); if ($('dxst')) $('dxst').textContent = 'Salvo ✓' }
+    try { await store.dexSave({ ...Object.fromEntries(MOD.map(([k]) => [k, b64(DX[k])])), ...extras() }); if ($('dxst')) $('dxst').textContent = 'Salvo ✓'; bdsync() }
     catch (e) { dsujo = true; if ($('dxst')) $('dxst').textContent = e.code === 'permission-denied' ? 'Sem acesso: entre de novo com seu PIN' : 'Não salvou. Tentando de novo…'; if (e.code !== 'permission-denied') dtimer = setTimeout(dsalva, 5000) }
   }
   document.addEventListener('visibilitychange', () => { if (document.hidden) dsalva() });
@@ -349,6 +351,8 @@ window.Trocas = (() => {
   const DAPI = { get COLS() { return COLS }, get DX() { return DX }, get FSET() { return FSET }, get cview() { return cview }, CREG, PD, MOD, campo, citens, cbusca, cconta, ctem, spr, esc, pct, ctoast, b64, unb, extras,
     PKF: () => window.PKF || [], fundosB64: () => { const f = fenc(); return f.a + f.i + f.j }, fundosSet: fdec,
     marcaFundos: l => { for (const k of l) FSET.add(k); cguarda(); if (cview) credesenha(); else colList() },
+    get BDG() { return BDG }, get BDM() { return BDM }, get BX() { return mine ? mine.bx || '' : BXL || '' },
+    destaca: async c => { const bd = (await dmais()).badges(DAPI); try { await store.badges(bd, c); BXL = c; if (mine) { mine.bd = bd; mine.bx = c } ctoast('Destaque do perfil: ' + BDM[c][1] + ' ' + BDM[c][2]) } catch (e) { ctoast(store.me ? 'Não deu para salvar agora. Tente mais tarde.' : 'Crie seu perfil nas Trocas para mostrar os badges.') } },
     restaura: m => { DX = dxload(m); cini(); cview = null; dsujo = true; dsalva(); colList() } };
   async function dmx(f, ...a) { try { (await dmais())[f](DAPI, ...a) } catch (e) { ctoast('Não deu para abrir. Confira a internet e tente de novo.') } }
   const CTROF = c => '<svg viewBox="0 0 24 24" class="' + c + '" aria-hidden="true"><path d="M7 3h10v2h3v2.5A4.5 4.5 0 0 1 16.2 12 5.5 5.5 0 0 1 13 14.8V17h3v2H8v-2h3v-2.2A5.5 5.5 0 0 1 7.8 12 4.5 4.5 0 0 1 4 7.5V5h3zm0 4H6v.5a2.5 2.5 0 0 0 1.4 2.2A6 6 0 0 1 7 8zm10 0v1a6 6 0 0 1-.4 1.7A2.5 2.5 0 0 0 18 7.5V7z"/><rect x="7" y="19" width="10" height="2.5" rx="1"/></svg>';
@@ -516,11 +520,19 @@ window.Trocas = (() => {
     const names = l => l.map(x => esc(label(x))).join(', ');
     const list = (t, l, hits) => `<h4>${t}</h4>${l.length ? `<ul class="tl">${l.map(x => chip(x, 0, hits.includes(x) || hit(x))).join('')}</ul>` : '<p class="agn">Nada na lista.</p>'}`;
     $('twall').innerHTML = rows.map(({ p, me, give, take, dx }) => `<article class="tc${me ? ' me' : ''}">
-      <header><div><h3>${esc(p.nick)}${me ? ' <small>(você)</small>' : ''}</h3><p>${p.code.replace(/(\d{4})(?=\d)/g, '$1 ')}</p></div><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></header>
+      <header><div><h3>${esc(p.nick)}${me ? ' <small>(você)</small>' : ''}</h3>${bdlinha(p)}<p>${p.code.replace(/(\d{4})(?=\d)/g, '$1 ')}</p></div><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></header>
       ${give.length && take.length ? `<p class="note">Combina com você! Tem ${names(give)} e procura ${names(take)}.</p>` : give.length ? `<p class="note">Tem o que você procura: ${names(give)}.</p>` : take.length ? `<p class="note">Procura o que você tem: ${names(take)}.</p>` : ''}${dx.length ? `<p class="note dexn">Tem para a sua Living Dex: ${names(dx)}.</p>` : ''}
       <div class="t2"><div>${list('Tem para trocar', p.have, give)}</div><div>${list('Procura', p.want, take)}</div></div></article>`).join('')
       || `<p class="note">${w ? 'Ninguém tem nem procura isso ainda.' : 'Ninguém se cadastrou ainda. Crie a primeira lista!'}</p>`;
   }
+  /* badges do perfil (conquistas da Living Dex) */
+  const BDG = [['pp','🌱','Primeiros passos','Marcar o primeiro Pokémon'],['c1','📘','Colecionador','100 na Normal'],['s50','✨','Brilho no olhar','50 brilhantes'],['h1','💯','Hundo!','Primeiro 100%'],['z1','🎲','Nundo!','Primeiro 0%'],['kt','🏠','Kanto completo','Os 151 de Kanto na Normal'],['f10','🖼️','Fotógrafo','10 fundos'],['o50','🟣','Lado sombrio','50 sombrosos'],['p50','🤍','Purificador','50 purificados'],['l50','🍀','Sorte grande','50 sortudos'],['fa30','🎭','Desfile de trajes','30 Fantasias'],['g20','🐘','Gigantões','20 XXL'],['q20','🐭','Miudinhos','20 XXS'],['r50','🌍','Viajante','50 regionais'],['d50','⚡','Força Dinamax','50 Dinamax'],['b1','💎','Shundo!','Primeiro brilhante 100%'],['k1','🌑','Nundo brilhante','Primeiro brilhante 0%'],['c5','📗','Pokédex de respeito','500 na Normal'],['h50','🔥','Coleção de Hundos','50 Pokémon 100%'],['u10','💠','Mega brilho','10 Megas brilhantes'],['t1','🏆','Primeiro troféu','Completar uma coleção'],['s300','🌟','Caçador de brilhantes','300 brilhantes'],['c10','📕','Quase lá','1.000 na Normal'],['f50','📸','Fotógrafo profissional','50 fundos'],['gx','🌋','Gigantes','Todos os Gigantamax'],['rg','🗺️','Volta ao mundo','Todos os regionais'],['mg','🧬','Mestre Mega','Todos os Megas'],['t5','🥇','Estante cheia','5 troféus'],['s1k','🌠','Lenda brilhante','1.000 brilhantes'],['dx','📚','Pokédex completa','Coleção Normal completa'],['t10','🏛️','Museu','10 troféus'],['lnd','👑','Lenda do SavyGO','Todas as coleções']];
+  const BDM = Object.fromEntries(BDG.map(b => [b[0], b]));
+  const bdl = p => (p.bd || '').split(',').filter(c => BDM[c]);
+  const bdtop = p => { const l = bdl(p); return l.includes(p.bx) ? p.bx : l.sort((a, b) => BDG.indexOf(BDM[b]) - BDG.indexOf(BDM[a]))[0] };
+  const bdlinha = p => { const l = bdl(p); if (!l.length) return ''; const t = BDM[bdtop(p)]; return `<button type="button" class="tbd" data-t="tbd" data-n="${esc(l.map(c => BDM[c][1] + ' ' + BDM[c][2]).join(' · '))}" title="Conquistas da Living Dex"><b>${t[1]} ${t[2]}</b><span>${l.filter(c => c !== t[0]).map(c => BDM[c][1]).join('')}</span></button>`; };
+  let bdT = 0, BXL = null;
+  const bdsync = () => { if (!store.me) return; clearTimeout(bdT); bdT = setTimeout(async () => { try { const D = await dmais(), bd = D.badges(DAPI); let cur = mine; if (!cur) { cur = await store.meGet(); if (!cur) return } const bx = bd.split(',').includes(cur.bx) ? cur.bx : ''; BXL = bx; if ((cur.bd || '') === bd && (cur.bx || '') === bx) return; await store.badges(bd, bx); if (mine) { mine.bd = bd; mine.bx = bx } } catch (e) { } }, 4000) };
   function form() {
     const side = (k, t) => `<fieldset><legend>${t}</legend><input type="search" data-add="${k}" placeholder="Nome ou número (ex.: #151)" aria-label="${t}: buscar Pokémon por nome ou número" autocomplete="off"><div class="sug" id="s-${k}"></div><ul class="tl ed" id="l-${k}"></ul><div class="fp" id="fp-${k}"></div></fieldset>`;
     $('tform').innerHTML = `<form class="tf wide" data-f="save"><div class="t2"><p><label for="tn">Seu nick no jogo</label><input id="tn" maxlength="20" required value="${esc(draft.nick)}"></p><p><label for="tk">Código de treinador</label><input id="tk" inputmode="numeric" maxlength="16" placeholder="0000 0000 0000" required ${mine ? 'readonly' : ''} value="${draft.code.replace(/(\d{4})(?=\d)/g, '$1 ')}"></p></div>${mine ? '' : `<p style="margin-top:14px"><label for="tpin">Crie um PIN de 4 a 8 números</label><input id="tpin" inputmode="numeric" maxlength="8" autocomplete="off" required></p><p class="agn">Guarde o PIN. Com ele você edita sua lista em outro aparelho. Não use o do banco nem o do celular.</p>`}
@@ -657,6 +669,7 @@ window.Trocas = (() => {
       if (!l.some((y, j) => j !== n && key(y) === key(x))) l[n] = x;
       $('fp-' + pick.side).innerHTML = ''; pick = null; chips();
     }
+    else if (t === 'tbd') ctoast(b.dataset.n);
     else if (t === 'copy') { try { await navigator.clipboard.writeText(code); b.textContent = 'Copiado!' } catch (x) { b.textContent = 'Não deu' } setTimeout(() => b.textContent = 'Copiar código', 1800) }
     else if (t === 'remove' && confirm('Apagar seu cadastro das Trocas?')) { try { await store.remove(); DX = null; draft = null; $('tform').innerHTML = ''; await load(); page() } catch (x) { $('terr').textContent = 'Não deu para apagar. Tente de novo.' } }
   });

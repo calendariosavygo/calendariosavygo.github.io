@@ -5,7 +5,7 @@ window.DexMais = (() => {
 .dmx::backdrop{background:#0a1220cc}.dmx h2{font:800 22px "Baloo 2",sans-serif;margin:0 0 8px}.dmx h3{font:800 16px "Baloo 2",sans-serif;margin:16px 0 6px}
 .dmx .dmf{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;margin-top:14px}.dmx .dmx-x{position:absolute;top:10px;right:12px;border:0;background:none;color:inherit;font-size:22px;cursor:pointer}
 .dmr{display:grid;grid-template-columns:90px 1fr auto;gap:8px;align-items:center;margin:5px 0;font-size:14px}.dmr b{font-weight:800}.dmb{height:9px;border-radius:9px;background:#ffffff1f;overflow:hidden}.dmb i{display:block;height:100%;background:linear-gradient(90deg,#1fbf7a,#4fd1a5);border-radius:9px}.dmb.ok i{background:linear-gradient(90deg,#f5c542,#ffdf7e)}
-.dmc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.dmc>div{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line,#2a3d57);font-size:13px;line-height:1.2}.dmc>div.on{border-color:#f5c542;background:linear-gradient(120deg,#f5c54233,transparent)}.dmc>div:not(.on){opacity:.55;filter:grayscale(1)}.dmc span{font-size:22px}.dmc small{display:block;opacity:.8;font-size:11px}
+.dmc{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}.dmc>div{display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;border:2px solid var(--line,#2a3d57);font-size:13px;line-height:1.2}.dmc>div.on{border-color:#f5c542;background:linear-gradient(120deg,#f5c54233,transparent)}.dmc>div.on{cursor:pointer}.dmc>div.bx{box-shadow:0 0 0 2px #f5c542,0 0 14px #f5c54288}.dmc>div:not(.on){opacity:.55;filter:grayscale(1)}.dmc span{font-size:22px}.dmc small{display:block;opacity:.8;font-size:11px}
 .dmg{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:6px;max-height:52vh;overflow:auto;padding:2px}.dmg>div{position:relative;text-align:center;font-size:11px;padding:4px;border-radius:10px;border:2px solid var(--line,#2a3d57)}.dmg img{width:100%;aspect-ratio:1;object-fit:contain}.dmg .a{border-color:#4fd1a5}.dmg .b{border-color:#ff8fab}
 .dmx select,.dmx textarea{width:100%;font:inherit;padding:8px;border-radius:10px;border:2px solid var(--line,#2a3d57);background:var(--bg,#0c1a2b);color:inherit}.dmx textarea{min-height:180px}
 .dmx .dmseg{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}.dmx .dmseg button{flex:1;min-width:110px}.dmx .dmseg button[aria-pressed=true]{background:#1c6b55;border-color:#4fd1a5;color:#fff}
@@ -26,16 +26,12 @@ window.DexMais = (() => {
     const n = d => conta(A, d)[0], tot = d => conta(A, d), cols = A.COLS.map(c => conta(A, c)), tr = cols.filter(([f, t]) => t && f === t).length;
     const N = n({ t: 'n' }), S = n({ t: 'n', s: 1 }), H = n({ t: 'n', h: 1 }), O = n({ t: 'o' }), R = n({ t: 'r' }), F = A.FSET ? A.FSET.size : 0, [mf, mt] = tot({ t: 'm' });
     const kanto = (() => { const c = { t: 'n' }, l = A.citens(c).filter(x => x.dex <= 151); const [f, t] = conta(A, c, l); return t && f === t })();
-    return [
-      ['🌱', 'Primeiros passos', 'Marcar o primeiro Pokémon', N + S + H + O > 0],
-      ['📘', 'Colecionador', '100 na Normal', N >= 100], ['📗', 'Pokédex de respeito', '500 na Normal', N >= 500], ['📕', 'Quase lá', '1.000 na Normal', N >= 1000],
-      ['🏠', 'Kanto completo', 'Os 151 de Kanto na Normal', kanto],
-      ['✨', 'Brilho no olhar', '50 brilhantes', S >= 50], ['🌟', 'Caçador de brilhantes', '300 brilhantes', S >= 300],
-      ['💯', 'Hundo!', 'Primeiro 100%', H >= 1], ['🔥', 'Coleção de Hundos', '50 Pokémon 100%', H >= 50],
-      ['🟣', 'Lado sombrio', '50 sombrosos', O >= 50], ['🌍', 'Viajante', '50 regionais', R >= 50], ['🖼️', 'Fotógrafo', '10 fundos', F >= 10],
-      ['🧬', 'Mestre Mega', 'Todos os Megas', mt > 0 && mf === mt],
-      ['🏆', 'Primeiro troféu', 'Completar uma coleção', tr >= 1], ['🥇', 'Estante cheia', '5 troféus', tr >= 5], ['👑', 'Lenda do SavyGO', 'Todas as coleções', A.COLS.length > 0 && tr === A.COLS.length]
-    ];
+    const T = c => { const [f, t] = tot(c); return t > 0 && f === t };
+    const ok = { pp: N + S + H + O > 0, c1: N >= 100, c5: N >= 500, c10: N >= 1000, kt: kanto, s50: S >= 50, s300: S >= 300, s1k: S >= 1000, h1: H >= 1, h50: H >= 50,
+      z1: n({ t: 'n', z: 1 }) >= 1, b1: n({ t: 'n', s: 1, h: 1 }) >= 1, k1: n({ t: 'n', s: 1, z: 1 }) >= 1, o50: O >= 50, p50: n({ t: 'p' }) >= 50, l50: n({ t: 'l' }) >= 50,
+      fa30: n({ t: 'f' }) >= 30, g20: n({ t: 'n', m: 'xxl' }) >= 20, q20: n({ t: 'n', m: 'xxs' }) >= 20, r50: R >= 50, rg: T({ t: 'r' }), d50: n({ t: 'd' }) >= 50, gx: T({ t: 'x' }),
+      f10: F >= 10, f50: F >= 50, mg: mt > 0 && mf === mt, u10: n({ t: 'm', s: 1 }) >= 10, dx: T({ t: 'n' }), t1: tr >= 1, t5: tr >= 5, t10: tr >= 10, lnd: A.COLS.length > 0 && tr === A.COLS.length };
+    return A.BDG.map(([c, e, nm, d]) => [e, nm, d, !!ok[c], c]);
   }
 
   /* ---------- estatísticas ---------- */
@@ -50,7 +46,8 @@ window.DexMais = (() => {
       <h3>Mais perto de completar</h3>${perto.length ? perto.map(x => `<div class="dmr"><b>${A.esc(x.c.n)}</b>${bar(...x.v)}<span>faltam ${x.v[1] - x.v[0]}</span></div>`).join('') : '<p class="dmn">Tudo completo! 👑</p>'}
       <h3>Por região</h3><select data-dm="sel">${A.COLS.map((x, i) => `<option value="${i}"${i === sel ? ' selected' : ''}>${A.esc(x.n)}</option>`).join('')}</select>
       ${por.length ? por.map(([n, [f, t]]) => `<div class="dmr"><b>${n}</b>${bar(f, t)}<span>${f}/${t}</span></div>`).join('') : '<p class="dmn">Essa coleção não é dividida por região.</p>'}
-      <h3>Conquistas (${ok}/${cq.length})</h3><div class="dmc">${cq.map(([e, n, d, on]) => `<div class="${on ? 'on' : ''}"><span>${e}</span><div><b>${n}</b><small>${d}</small></div></div>`).join('')}</div>`);
+      <h3>Conquistas (${ok}/${cq.length})</h3><p class="dmn">Toque numa conquista que você já tem para destacar no seu perfil do mural de trocas.</p><div class="dmc">${cq.map(([e, n, d, on, c]) => `<div class="${on ? 'on' : ''}${on && c === A.BX ? ' bx' : ''}"${on ? ` data-bx="${c}" role="button" tabindex="0"` : ''}><span>${e}</span><div><b>${n}${on && c === A.BX ? ' ⭐' : ''}</b><small>${d}</small></div></div>`).join('')}</div>`);
+    dl.querySelectorAll('[data-bx]').forEach(x => x.onclick = () => A.destaca(x.dataset.bx).then(() => stats(A, sel)));
     dl.querySelector('[data-dm=sel]').onchange = e => stats(A, +e.target.value);
   }
 
@@ -185,5 +182,6 @@ window.DexMais = (() => {
     dl.querySelector('[data-dm=ok]').onclick = () => { const v = [...dl.querySelectorAll('input:checked:not(:disabled)')].map(i => i.value); if (!v.length) return dl.close(); A.marcaFundos(v); dl.close(); A.ctoast(v.length + ' fundo(s) marcado(s) ✓') };
   }
 
-  return { stats, backup, falta, share, link, verCodigo, ver, fundosLeitor };
+  const badges = A => conquistas(A).filter(x => x[3]).map(x => x[4]).join(',');
+  return { badges, stats, backup, falta, share, link, verCodigo, ver, fundosLeitor };
 })();
