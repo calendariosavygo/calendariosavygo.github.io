@@ -116,8 +116,9 @@ const LC = (() => {
       const alt = []; for (const [, bit] of sc) { if (!alt.includes(bit)) alt.push(bit); if (alt.length >= 6) break }
       const t = document.createElement('canvas'), p = 4, w = bx[2] - bx[0] + p * 2, h = bx[3] - bx[1] + p * 2, k = 64 / Math.max(w, h); t.width = Math.round(w * k); t.height = Math.round(h * k);
       t.getContext('2d').drawImage(c, bx[0] - p, bx[1] - p, w, h, 0, 0, t.width, t.height);
-      const s2 = sc.find(s => ROW.get(s[1])[3] !== ROW.get(sc[0][1])[3]);
-      out.push({ sf, yb: b.yb, col: b.col, bit: alt[0], alt, crop: t.toDataURL('image/jpeg', .8), duvida: sc[0][0] > 150 || (s2 ? s2[0] - sc[0][0] : 99) < 6,
+      const s2 = sc.find(s => ROW.get(s[1])[3] !== ROW.get(sc[0][1])[3]), duvida = sc[0][0] > 150 || (s2 ? s2[0] - sc[0][0] : 99) < 6;
+      /* as notas de todos os candidatos só ficam guardadas nos duvidosos (a ordem da Pokédex usa depois): economiza memória com muitos prints */
+      out.push({ sf: duvida ? sf : null, yb: b.yb, col: b.col, bit: alt[0], alt, crop: t.toDataURL('image/jpeg', .8), duvida,
         tg: { sh, so: ic.sombra > 3 ? 1 : 0, pu: ic.purif > 3 && ic.sombra <= 3 ? 1 : 0, lu: ic.sortudo > 15 ? 1 : 0, dy: ic.dyna > 1.2 && ic.dyna >= ic.gmax ? 1 : 0, gm: ic.gmax > 1.2 && ic.gmax > ic.dyna ? 1 : 0 } });
     }
     /* na ordem de leitura: linha por linha, da esquerda para a direita */
