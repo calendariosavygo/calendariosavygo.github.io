@@ -113,13 +113,13 @@ window.Trocas = (() => {
   /* brilhantes de Dinamax ("e") e Gigantamax ("y"): o botão Brilhantes dentro dessas abas troca d<->e e x<->y */
   const PDE = PD.filter(r => r[5] === 'e'), PDY = PD.filter(r => r[5] === 'y'), ABA = m => ({ e: 'd', y: 'x' })[m] || m, BRI = { d: 'e', e: 'd', x: 'y', y: 'x' };
   /* Todas as modalidades, menos Sombroso e Purificado, mostram as variações (padrões de Vivillon, cores de Flabébé, cortes de Furfrou...) no lugar da linha única */
-  const VM = new Set(['n', 's', 'h', 'b', 'z', 'g', 'q', 'l']), PDV = PDM.flatMap(r => r[1] === r[3] && PRV.has(r[3]) ? PD.filter(v => v[5] === 'r' && v[3] === r[3]) : [r]);
+  const VM = new Set(['n', 's', 'h', 'b', 'z', 'k', 'g', 'q', 'l']), PDV = PDM.flatMap(r => r[1] === r[3] && PRV.has(r[3]) ? PD.filter(v => v[5] === 'r' && v[3] === r[3]) : [r]);
   /* Só as 1025 espécies: sem fêmeas, formas e variações (escolha guardada no aparelho) */
   const PESP = PDM.filter(r => typeof r[1] === 'number' && r[1] <= 1025);
   let desp = false; try { desp = localStorage.getItem('dex-esp') === '1' } catch (e) { }
   const base = (m, e = desp) => m === 'f' ? PDC : m === 'd' ? PDD : m === 'x' ? PDX : m === 'e' ? PDE : m === 'y' ? PDY : m === 'r' ? (e ? PESP.filter(r => PR.has(r[3])) : PDR) : e ? PESP : VM.has(m) ? PDV : PDM;
   const linhas = () => base(dm).filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
-  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante']];
+  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['k', 'Brilhante 0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
@@ -130,7 +130,7 @@ window.Trocas = (() => {
   const dxload = m => { DXE = { c: m.c, a: m.a, i: m.i, j: m.j }; COLS = null; cview = null; const d = Object.fromEntries(MOD.map(([k]) => [k, unb(m[k])])); for (const k of NOVAS) for (const b of BNOVA) if (tem(d.n, b)) d[k][b >> 3] |= 1 << (b & 7); for (const k of NOVAS) for (const r of base(k)) d.n[r[0] >> 3] &= ~(1 << (r[0] & 7)); for (const b of BNOVA) d.n[b >> 3] &= ~(1 << (b & 7)); return d };
   /* o que existe em cada modalidade no GO (window.PKA, gerado por disponiveis.js). Só isso entra na conta,
      para a dex poder ser completada. Na Normal, os que ainda não chegaram aparecem tracejados, fora da conta. */
-  const PKA = window.PKA || {}, DK = { n: 'n', h: 'n', z: 'n', g: 'n', q: 'n', s: 's', b: 's', o: 'o', p: 'o', l: 'l' };
+  const PKA = window.PKA || {}, DK = { n: 'n', h: 'n', z: 'n', g: 'n', q: 'n', s: 's', b: 's', k: 's', o: 'o', p: 'o', l: 'l' };
   const DISP = Object.fromEntries(Object.entries(DK).map(([m, k]) => [m, PKA[k] ? unb(PKA[k]) : null]));
   const existe = (m, r) => r[5] === 'r' && r[4] === 0 ? false : m === 'r' || r[5] === 'r' && !r[6] || (DISP[m] ? !!tem(DISP[m], r[0]) : r[4] !== 0);
   const conta = m => { const l = base(m).filter(r => existe(m, r)); return [l.filter(r => tem(DX[m], r[0])).length, l.length] };
@@ -192,7 +192,7 @@ window.Trocas = (() => {
     if (!COLS) cini();
     if (!dold) return cview ? colView() : colList();
     $('trocas').innerHTML = `${vbar()}<button type="button" class="link" data-t="cnovo">← Voltar para as coleções</button><div class="lh"><h2>Minha Living Dex</h2><button type="button" class="dxesp" id="dxesp" data-t="desp" aria-pressed="${desp}" title="Mostra só uma de cada espécie, sem fêmeas, formas e variações">Só as 1025 espécies</button><button type="button" class="cp ltbtn" data-t="leitor">📷 Ler prints da bolsa</button><span class="dxst" id="dxst" aria-live="polite"></span></div>
-      <div class="dxmod" role="tablist">${MOD.filter(([k]) => !'ey'.includes(k)).map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === ABA(dm)}">${t}</button>`).join('')}</div><div id="dxsub"></div>
+      <div class="dxmod" role="tablist">${MOD.filter(([k]) => !'eyk'.includes(k)).map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === ABA(dm)}">${t}</button>`).join('')}</div><div id="dxsub"></div>
       <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
@@ -232,7 +232,7 @@ window.Trocas = (() => {
   }
   let dvis = [];
   function dgrid() {
-    const u = DX[dm], bq = dbusca(dq), sh = 'sbey'.includes(dm), g = GEN[dg - 1];
+    const u = DX[dm], bq = dbusca(dq), sh = 'sbeyk'.includes(dm), g = GEN[dg - 1];
     $('dxsub').innerHTML = 'dx'.includes(ABA(dm)) ? `<button type="button" class="dxesp dxbri" data-t="dshiny" aria-pressed="${'ey'.includes(dm)}">✨ Brilhantes</button>` : '';
     const l = dvis = linhas().filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (!bq || bq(r)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
     const falta = l.filter(r => !tem(u, r[0])).length, md = MOD.find(m => m[0] === dm)[1];
@@ -288,7 +288,7 @@ window.Trocas = (() => {
   const campo = c => {
     if (c.t === 'b') return 'F';
     if (c.t === 'd' || c.t === 'x') return c.h || c.z || c.m ? null : c.s ? BRI[c.t] : c.t;
-    if (c.t === 'n') return { '': 'n', s: 's', sh: 'b', h: 'h', z: 'z', xxl: 'g', xxs: 'q' }[(c.s ? 's' : '') + (c.h ? 'h' : '') + (c.z ? 'z' : '') + (c.m || '')] || null;
+    if (c.t === 'n') return { '': 'n', s: 's', sh: 'b', sz: 'k', h: 'h', z: 'z', xxl: 'g', xxs: 'q' }[(c.s ? 's' : '') + (c.h ? 'h' : '') + (c.z ? 'z' : '') + (c.m || '')] || null;
     return c.s || c.h || c.z || c.m ? null : c.t;
   };
   const BIT = new Map(PD.map(r => [r[0], r])), femea = r => typeof r[1] === 'string' && /f$/.test(r[1]) && !r[5];
@@ -311,7 +311,7 @@ window.Trocas = (() => {
   /* itens de cada coleção */
   function citens(c) {
     if (c.t === 'b') return (window.PKF || []).flatMap(f => Array.isArray(f[4]) ? f[4].map(d => { const r = PIDX.get(d); return r && { k: f[0] + '-' + d, dex: d, nome: r[2], img: spr([d, 0]), img2: spr([d, 1]), sub: f[1], bg: `img/f/${f[0]}.jpg` } }) : []).filter(Boolean).sort((a, b) => a.dex - b.dex);
-    const m = campo(c), sh = 'sbey'.includes(m), esp = !!c.u && cmulti(c.t);
+    const m = campo(c), sh = 'sbeyk'.includes(m), esp = !!c.u && cmulti(c.t);
     let l = base(m, esp).filter(r => existe(m, r) || m === 'n' && r[4] === 0);
     if (!c.g && !esp) l = l.filter(r => !femea(r));
     return l.map(r => ({ k: r[0], dex: r[3], nome: r[2], nr: r[4] === 0 && !existe(m, r), img: spr(['d', 'e'].includes(r[5]) ? [r[6], sh ? 1 : 0] : [r[1], sh ? 1 : 0]) }));
@@ -377,7 +377,7 @@ window.Trocas = (() => {
       ${bq && vis.length ? `<div class="dxacts"><button type="button" class="wa" data-t="cvarios" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === vis.length ? 'os' : 'os que faltam dos'} ${vis.length}</button>${temv ? `<button type="button" class="cp" data-t="cvarios" data-v="0">Desmarcar ${temv}</button>` : ''}</div>` : ''}
       ${fundo ? '<p class="agn">Fundos de localidade (cidades, estádios, eventos presenciais) e fundos especiais (eventos, temporadas, Dia Comunitário). Cada card é um Pokémon com um desses fundos. Toque para marcar; a bolinha mostra a versão brilhante.</p>' : '<p class="agn">Toque nos Pokémon para marcar ou desmarcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p>'}
       <div class="cl-chips">${secs.map(([n]) => `<button type="button" class="cl-chip" data-t="cvai" data-k="${n}">${n}</button>`).join('')}</div>
-      <div class="${'sbey'.includes(campo(c)) ? 'cl-sh' : ''}">${secs.map(([n, all, v]) => { const [fr, tr] = cconta(c, all), fe = cfech.has(n);
+      <div class="${'sbeyk'.includes(campo(c)) ? 'cl-sh' : ''}">${secs.map(([n, all, v]) => { const [fr, tr] = cconta(c, all), fe = cfech.has(n);
         return `<section class="cl-reg" id="clr-${n}"><div class="cl-rh"><img class="cl-ri" src="img/reg/${n.toLowerCase()}.${n === 'Paldea' ? 'svg' : 'webp'}?v=3" alt=""><div><b>${n}</b><small>${fr} / ${tr} (${pct(fr, tr, 2)}%)</small> <button type="button" class="cl-link" data-t="ctudo" data-k="${n}">${tr && fr === tr ? 'Desmarcar tudo' : 'Selecionar tudo'}</button><button type="button" class="cl-link" data-t="cdobra" data-k="${n}" aria-expanded="${!fe}">${fe ? 'Ver mais ↓' : 'Ver menos ↑'}</button></div></div>
           ${fe ? '' : v.length ? `<div class="${fundo ? 'cl-gridf' : 'cl-grid'}" ${ccorgrade(c)}>${v.map(card).join('')}</div>` : '<p class="agn">Nada aqui com esse filtro.</p>'}</section>` }).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>'}</div>`;
     cview.l = l; cview.vis = vis; ctopo();
@@ -409,7 +409,7 @@ window.Trocas = (() => {
       <p class="cl-expl">${nv.u ? 'Uma de cada espécie (as 1025), igual ao contador da Pokédex do jogo.' : 'Formas, regionais e variações (Unown, Vivillon, Castform...) aparecem todas. O total não bate com o contador do jogo.'}</p>` : ''}
       ${'ndx'.includes(nv.t) || mu && !nv.u ? '<h3>Outras características</h3>' : ''}
       <div class="cl-opts">${'ndx'.includes(nv.t) ? `<label class="cl-sw">✨ Brilhante<input type="checkbox" data-k="s"${nv.s ? ' checked' : ''}></label>` : ''}
-      ${nv.t === 'n' ? `<label class="cl-sw">${nv.s ? '🌟 100% (Shundo)' : '💯 100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label><label class="cl-sw">⚫ 0% (Nundo)<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>
+      ${nv.t === 'n' ? `<label class="cl-sw">${nv.s ? '🌟 100% (Shundo)' : '💯 100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label><label class="cl-sw">${nv.s ? '⚫ 0% brilhante (Nundo)' : '⚫ 0% (Nundo)'}<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>
       <div class="cl-sw cl-full">Tamanho<span class="cl-seg2">${[['', 'Todos'], ['xxl', 'XXL'], ['xxs', 'XXS']].map(([k, n]) => `<button type="button" data-t="ctam" data-k="${k}" aria-pressed="${(nv.m || '') === k}">${n}</button>`).join('')}</span></div>` : ''}
       ${mu && !nv.u ? `<label class="cl-sw">♀♂ Gênero (fêmeas separadas)<input type="checkbox" data-k="g"${nv.g ? ' checked' : ''}></label>` : ''}
       </div>${ok ? '' : '<p class="err">Essa combinação ainda não existe. Por enquanto dá para juntar só Brilhante com 100%.</p>'}
@@ -420,7 +420,7 @@ window.Trocas = (() => {
   /* liga uma característica e desliga as que não combinam com ela */
   function cswitch(k, v) {
     nv.n = $('clnome').value; nv[k] = v ? (k === 'm' ? v : 1) : 0;
-    if (v && !campo(nv)) for (const o of ['s', 'h', 'z', 'm']) if (o !== k && !(k === 'h' && o === 's' || k === 's' && o === 'h')) nv[o] = 0;
+    if (v && !campo(nv)) for (const o of ['s', 'h', 'z', 'm']) if (o !== k && !('hz'.includes(k) && o === 's' || k === 's' && 'hz'.includes(o))) nv[o] = 0;
     if (v && !campo(nv)) for (const o of ['s', 'h', 'z', 'm']) if (o !== k) nv[o] = 0;
     cjanela();
   }
