@@ -78,7 +78,7 @@ h1 img{position:static!important;width:100%;height:auto}
 .tmodo button{min-height:44px;border-radius:10px;border:0;background:none;font:800 16px "Baloo 2",sans-serif;color:inherit;cursor:pointer}
 .tmodo button[aria-selected=true]{background:linear-gradient(100deg,#6a26d9,#d81b7f);color:#fff}
 .dxst{font-size:14px;opacity:.8}
-.dxmod{display:flex;gap:6px;overflow-x:auto;padding:4px 0 8px;margin-top:10px;scrollbar-width:thin}
+.dxmod{display:flex;flex-wrap:wrap;gap:6px;padding:4px 0 8px;margin-top:10px}
 .dxmod button{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:inherit;font:800 15px "Nunito Sans",sans-serif;cursor:pointer}
 .dxmod button[aria-selected=true]{background:#6a26d9;border-color:#6a26d9;color:#fff}
 .dxbar{margin:8px 0 12px}.dxbar b{font-size:20px}.dxp{height:10px;border-radius:99px;background:var(--line);overflow:hidden;margin-top:6px}.dxp i{display:block;height:100%;background:linear-gradient(90deg,#6a26d9,#d81b7f);transition:width .3s}
@@ -93,6 +93,7 @@ h1 img{position:static!important;width:100%;height:auto}
 .dxg{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:6px;margin-top:10px}
 .dx{position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:6px 4px 8px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:700 12px/1.2 "Nunito Sans",sans-serif;cursor:pointer;opacity:.55;filter:grayscale(.85)}
 .dx img{width:60px;height:60px;object-fit:contain}
+#dxgrid[data-mod=f]{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))}#dxgrid[data-mod=f] .dx img{width:84px;height:84px}
 #dxgrid[data-mod=o] .dx img,#dxgrid[data-mod=p] .dx img,#dxgrid[data-mod=l] .dx img{border-radius:50%}#dxgrid[data-mod=o] .dx img{background:radial-gradient(closest-side,rgba(150,60,230,.55),rgba(90,20,160,.25) 65%,transparent);filter:drop-shadow(0 0 2px #b04dff) drop-shadow(0 0 5px #6a14c9)}#dxgrid[data-mod=p] .dx img{background:radial-gradient(closest-side,rgba(255,255,255,.85),rgba(170,225,255,.35) 65%,transparent);filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 5px #8fd3ff)}#dxgrid[data-mod=l] .dx img{background:radial-gradient(circle at 30% 25%,#fff8 0 2px,transparent 3px),radial-gradient(circle at 75% 35%,#fff9 0 1.5px,transparent 2.5px),radial-gradient(circle at 60% 80%,#fff8 0 2px,transparent 3px),radial-gradient(closest-side,#ffe680,#f5b301 70%,transparent);filter:drop-shadow(0 0 3px #ffd34d)}#dxgrid[data-mod=s] .dx::before,#dxgrid[data-mod=b] .dx::before{content:"✨";position:absolute;top:3px;left:5px;font-size:15px;line-height:1}
 .dx.on{opacity:1;filter:none;border-color:#d81b7f;background:light-dark(#fde8f3,#3a1030)}
 .dx.on::after{content:"✓";position:absolute;top:4px;right:6px;width:20px;height:20px;border-radius:50%;background:#d81b7f;color:#fff;font:900 13px/20px sans-serif}
@@ -239,10 +240,10 @@ footer a{color:#fff;font-weight:800}
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 
 <dialog id="menu" aria-label="Menu de eventos"></dialog>
-<script src="pokemon-trocas.js?v=f9bf3e29"></script>
+<script src="pokemon-trocas.js?v=c0e01fd3"></script>
 <script src="fundos.js?v=8d958e8e"></script>
-<script src="livedex.js?v=ea2c34f2"></script>
-<script src="trocas.js?v=11ff6f69"></script>
+<script src="livedex.js?v=3d36d1c0"></script>
+<script src="trocas.js?v=18a07402"></script>
 <script>
 {
 const BASE='https://calendariosavygo.github.io/';

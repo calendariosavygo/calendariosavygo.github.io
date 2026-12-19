@@ -10,7 +10,7 @@ const w = {}; for (const f of ['pokemon-trocas.js', 'livedex.js']) new Function(
 const PD = w.PKD, NB = Math.max(...PD.map(r => r[0])) + 1;
 const REG = [['de Alola', 'ALOLA'], ['de Galar', 'GALARIAN'], ['de Hisui', 'HISUIAN'], ['de Paldea', 'PALDEA']];
 const regiao = r => (REG.find(([t]) => r[2].includes(t)) || [])[1];
-const lancado = r => r[4] !== 0 && (r[5] !== 'r' || !!r[6]);
+const lancado = r => r[4] !== 0 && r[5] !== 'c' && (r[5] !== 'r' || !!r[6]);
 const TROCA = new Set(w.PKT.filter(p => p[1] < 20000).map(p => p[1]));
 
 (async () => {

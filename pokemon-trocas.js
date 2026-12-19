@@ -1425,5 +1425,16 @@ window.PKT=[
 ["Clodsire com traje festivo 2026",20429,"img/clodsire",0],
 ["Sudowoodo com traje festivo",20430,"img/sudowoodo-f",0],
 ["Charjabug com traje festivo",20431,"img/charjabug-f",0],
-["Pikachu com viseira de maratona",20432,"img/pikachu-v",0]
+["Pikachu com viseira de maratona",20432,"img/pikachu-v",0],
+["Ivysaur com viseira de Pikachu",20433,"pm2.cSPRING_2020_NOEVOLVE",1],
+["Venusaur com viseira de Pikachu",20434,"pm3.cSPRING_2020_NOEVOLVE",1],
+["Charmeleon com viseira de Pikachu",20435,"pm5.cSPRING_2020_NOEVOLVE",1],
+["Charizard com viseira de Pikachu",20436,"pm6.cSPRING_2020_NOEVOLVE",1],
+["Wartortle com viseira de Pikachu",20437,"pm8.cSPRING_2020_NOEVOLVE",1],
+["Blastoise com viseira de Pikachu",20438,"pm9.cSPRING_2020_NOEVOLVE",1],
+["Teddiursa com chapéu de bruxa",20439,"pm216.cHALLOWEEN_2025",1],
+["Ursaring com chapéu de bruxa",20440,"pm217.cHALLOWEEN_2025",1],
+["Ursaluna com chapéu de bruxa",20441,"pm901.cHALLOWEEN_2025",1],
+["Noibat com tiara de Halloween 2025",20442,"pm714.cHALLOWEEN_2025",1],
+["Noivern com tiara de Halloween 2025",20443,"pm715.cHALLOWEEN_2025",1]
 ];

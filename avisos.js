@@ -25,7 +25,7 @@ async function todos(col) { // todos os documentos de uma coleção em qualquer 
 
 // dados do site: nomes (pokemon-trocas.js) e bits da Living Dex (livedex.js)
 const w = {}; for (const f of ['pokemon-trocas.js', 'livedex.js']) new Function('window', fs.readFileSync(f, 'utf8'))(w);
-const NOME = new Map(w.PKT.map(([n, i]) => [i, n])), BIT = new Map(w.PKD.filter(r => r[5] !== 'r').map(r => [r[1], r[0]]));
+const NOME = new Map(w.PKT.map(([n, i]) => [i, n])), BIT = new Map(w.PKD.filter(r => r[5] !== 'r').map(r => [r[1], r[0]])), FANT = new Set(w.PKD.filter(r => r[5] === 'c').map(r => r[1]));
 const unb = s => { try { return Buffer.from(String(s || ''), 'base64url') } catch (e) { return Buffer.alloc(0) } };
 const tem = (u, b) => (u[b >> 3] || 0) >> (b & 7) & 1;
 const parse = k => { const m = /^(\d+)(s?)/.exec(k); return m ? [+m[1], !!m[2]] : null };
@@ -44,7 +44,7 @@ const nome = ([i, s]) => (NOME.get(i) || '#' + i) + (s ? ' Brilhante' : '');
     if (!novos.length) continue;
     for (const d of dex) {
       if (d.g !== t.g || d.id === t.id) continue;
-      const m = d.m || {}, falta = novos.filter(([i, s]) => BIT.has(i) && !tem(unb(m[s ? 's' : 'n']), BIT.get(i)));
+      const m = d.m || {}, falta = novos.filter(([i, s]) => BIT.has(i) && (!FANT.has(i) || [...FANT].some(f => tem(unb(m.n), BIT.get(f)))) && !tem(unb(m[s && !FANT.has(i) ? 's' : 'n']), BIT.get(i)));
       if (!falta.length) continue;
       const k = d.g + '/' + d.id; if (!avisos.has(k)) avisos.set(k, []);
       avisos.get(k).push({ nick: t.nick || 'Alguém', itens: falta.map(nome) });
