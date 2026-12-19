@@ -278,6 +278,7 @@ window.Trocas = (() => {
   const hexrgb = x => /^#[0-9a-f]{6}$/i.test(x || '') ? [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)).join(',') : null;
   /* atributos da grade conforme a cor escolhida (pré-definida ou livre, #rrggbb) */
   const ccorgrade = c => hexrgb(c.k) ? `data-cor="k-cus" style="--kr:${hexrgb(c.k)};--kb:${c.k}"` : `data-cor="${c.k ? 'k-' + c.k : campo(c)}"`;
+  const qrgb = q => CRGB[q] || hexrgb(q);
   const CQS = [['', 'Padrão'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'], ['azul', 'Azul'], ['preto', 'Preto'], ['branco', 'Branco']];
   const CTIPOS = [['n', 'Normal'], ['f', 'Fantasias'], ['l', 'Sortudo'], ['o', 'Sombroso'], ['p', 'Purificado'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['b', 'Fundos e localidades'], ['m', 'Mega', 1]];
   /* coleção = { t: tipo, u: 1 = não variante (só as espécies), s: brilhante, h: 100%, z: 0%, g: 1 = com fêmeas, m: 'xxl'|'xxs', n: nome } */
@@ -337,7 +338,7 @@ window.Trocas = (() => {
       <div id="dxof"></div><div id="dxpush"></div>
       <h3 class="cl-h">Minhas coleções</h3>
       <div class="cl-cols">${COLS.map((c, i) => { const [f, t] = cconta(c);
-        return `<div class="cl-col${t && f === t ? ' fim' : ''}${c.q && CRGB[c.q] ? ' cq' : ''}" data-i="${i}"${c.q && CRGB[c.q] ? ` style="--q:${CRGB[c.q]}"` : ''}><button type="button" class="cl-abre" data-t="cabre" data-i="${i}">${cicone(c)}<span class="cl-ct"><b>${esc(c.n)}</b><span class="cl-tags">${ctags(c, 1)}</span><span class="cl-bar"><i style="width:${pct(f, t)}%"></i></span><small>${t && f === t ? '🏆 ' : ''}${f} / ${t} (${pct(f, t)}%)</small></span></button><button type="button" class="cl-mov" data-i="${i}" aria-label="Arrastar para mudar a ordem de ${esc(c.n)}" title="Segure e arraste para mudar a ordem">⠿</button><button type="button" class="cl-del" data-t="cdel" data-i="${i}" aria-label="Apagar a coleção ${esc(c.n)}" title="Apagar coleção">🗑</button></div>` }).join('')}
+        return `<div class="cl-col${t && f === t ? ' fim' : ''}${qrgb(c.q) ? ' cq' : ''}" data-i="${i}"${qrgb(c.q) ? ` style="--q:${qrgb(c.q)}"` : ''}><button type="button" class="cl-abre" data-t="cabre" data-i="${i}">${cicone(c)}<span class="cl-ct"><b>${esc(c.n)}</b><span class="cl-tags">${ctags(c, 1)}</span><span class="cl-bar"><i style="width:${pct(f, t)}%"></i></span><small>${t && f === t ? '🏆 ' : ''}${f} / ${t} (${pct(f, t)}%)</small></span></button><button type="button" class="cl-mov" data-i="${i}" aria-label="Arrastar para mudar a ordem de ${esc(c.n)}" title="Segure e arraste para mudar a ordem">⠿</button><button type="button" class="cl-del" data-t="cdel" data-i="${i}" aria-label="Apagar a coleção ${esc(c.n)}" title="Apagar coleção">🗑</button><label class="cl-qdot" title="Cor da coleção" style="--c:${qrgb(c.q) ? 'rgb(' + qrgb(c.q) + ')' : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" class="clq" data-i="${i}" value="${hexrgb(c.q) ? c.q : '#4f8cff'}" aria-label="Escolher a cor da coleção ${esc(c.n)}"></label></div>` }).join('')}
       <button type="button" class="cl-col cl-nova" data-t="cnova">➕ Nova coleção</button></div>
       <p class="agn">Apagar uma coleção não apaga as marcações: se criar de novo, elas voltam. Coleções com as mesmas características mostram as mesmas marcações.</p>
       <button type="button" class="link" data-t="cold">Ver no formato antigo (abas)</button><dialog id="cldlg" class="cl-dlg"></dialog>`;
@@ -371,8 +372,7 @@ window.Trocas = (() => {
       ${fim ? `<p class="dxfim">🏆 Coleção ${esc(c.n)} completa! Você pegou todos os ${t}.</p>` : ''}
       <div class="cl-acoes"><div class="cl-seg" role="group" aria-label="Mostrar">${[['todos', 'Todos'], ['tem', 'Tenho'], ['falta', 'Falta']].map(([k, n]) => `<button type="button" data-t="cfiltro" data-k="${k}" aria-pressed="${cfiltro === k}">${n}</button>`).join('')}</div>
       <button type="button" class="cp" data-t="cbusca">📋 Copiar busca do jogo</button>${'dx'.includes(c.t) ? `<button type="button" class="dxesp dxbri" data-t="cshiny" aria-pressed="${!!c.s}">✨ Brilhantes</button>` : ''}</div>
-      <div class="cl-cores"><span>Cor do cartão</span>${CORES.map(([k, n, cor]) => `<button type="button" class="cl-cor" data-t="ccor" data-k="${k}" style="--c:${cor}" aria-pressed="${(c.k || '') === k}" aria-label="${n}" title="${n}"></button>`).join('')}<label class="cl-cor cl-livre${hexrgb(c.k) ? ' on' : ''}" title="Escolher outra cor" style="--c:${hexrgb(c.k) ? c.k : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" id="clcor" value="${hexrgb(c.k) ? c.k : '#ff7a00'}" aria-label="Escolher outra cor para o cartão"></label></div>
-      <div class="cl-cores"><span>Cor da coleção</span>${CQS.map(([k, n]) => `<button type="button" class="cl-cor" data-t="cqcor" data-k="${k}" style="--c:${k ? 'rgb(' + CRGB[k] + ')' : 'var(--card)'}" aria-pressed="${(c.q || '') === k}" aria-label="Coleção ${n}" title="${n}"></button>`).join('')}</div>
+      <div class="cl-cores"><span>Cor do cartão</span><label class="cl-cor cl-livre${hexrgb(c.k) ? ' on' : ''}" title="Escolher outra cor" style="--c:${hexrgb(c.k) ? c.k : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" id="clcor" value="${hexrgb(c.k) ? c.k : '#ff7a00'}" aria-label="Escolher outra cor para o cartão"></label></div>
       <input id="clq" type="search" class="cl-q" placeholder="Buscar: nome, #número ou vários (1, 4, 7, 152-160)" aria-label="Buscar na coleção" value="${esc(cq)}" autocomplete="off">
       ${bq && vis.length ? `<div class="dxacts"><button type="button" class="wa" data-t="cvarios" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === vis.length ? 'os' : 'os que faltam dos'} ${vis.length}</button>${temv ? `<button type="button" class="cp" data-t="cvarios" data-v="0">Desmarcar ${temv}</button>` : ''}</div>` : ''}
       ${fundo ? '<p class="agn">Fundos de localidade (cidades, estádios, eventos presenciais) e fundos especiais (eventos, temporadas, Dia Comunitário). Cada card é um Pokémon com um desses fundos. Toque para marcar; a bolinha mostra a versão brilhante.</p>' : '<p class="agn">Toque nos Pokémon para marcar ou desmarcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p>'}
@@ -405,11 +405,11 @@ window.Trocas = (() => {
     const d = $('cldlg'), mu = cmulti(nv.t), ok = !!campo(nv);
     d.innerHTML = `<form method="dialog" class="cl-dl" data-f="cnova"><button type="button" class="cl-x" data-t="cfecha" aria-label="Fechar">×</button><h2>Nova coleção</h2>
       <h3>Tipo de coleção</h3><div class="cl-tipos">${CTIPOS.map(([k, n, breve]) => `<button type="button" class="cl-tipo" data-t="ctipo" data-k="${k}" aria-pressed="${nv.t === k}"${breve ? ' disabled' : ''}>${CICO[k]}${n}${breve ? '<em>em breve</em>' : ''}</button>`).join('')}</div>
-      ${mu ? `<h3>Modo Pokédex</h3><div class="cl-modos"><button type="button" class="cl-modo" data-t="cmodo" data-k="0" aria-pressed="${!nv.u}"><span class="cl-un">${['201-b', '201-c', '201-d'].map(i => `<img src="${spr([i, 0])}" alt="">`).join('')}</span>Multivariante</button><button type="button" class="cl-modo" data-t="cmodo" data-k="1" aria-pressed="${!!nv.u}"><span class="cl-un"><img src="${spr([201, 0])}" alt=""></span>Não variante</button></div>
+      ${mu ? `<h3>Modo Pokédex</h3><div class="cl-modos"><button type="button" class="cl-modo" data-t="cmodo" data-k="0" aria-pressed="${!nv.u}"><span class="cl-ab"><i>A</i><i>B</i><i>C</i></span>Multivariante</button><button type="button" class="cl-modo" data-t="cmodo" data-k="1" aria-pressed="${!!nv.u}"><span class="cl-ab"><i>A</i></span>Não variante</button></div>
       <p class="cl-expl">${nv.u ? 'Uma de cada espécie (as 1025), igual ao contador da Pokédex do jogo.' : 'Formas, regionais e variações (Unown, Vivillon, Castform...) aparecem todas. O total não bate com o contador do jogo.'}</p>` : ''}
       ${'ndx'.includes(nv.t) || mu && !nv.u ? '<h3>Outras características</h3>' : ''}
       <div class="cl-opts">${'ndx'.includes(nv.t) ? `<label class="cl-sw">✨ Brilhante<input type="checkbox" data-k="s"${nv.s ? ' checked' : ''}></label>` : ''}
-      ${nv.t === 'n' ? `<label class="cl-sw">${nv.s ? '100% (Shundo)' : '100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label><label class="cl-sw">0% (Nundo)<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>
+      ${nv.t === 'n' ? `<label class="cl-sw">${nv.s ? '🌟 100% (Shundo)' : '💯 100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label><label class="cl-sw">⚫ 0% (Nundo)<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>
       <div class="cl-sw cl-full">Tamanho<span class="cl-seg2">${[['', 'Todos'], ['xxl', 'XXL'], ['xxs', 'XXS']].map(([k, n]) => `<button type="button" data-t="ctam" data-k="${k}" aria-pressed="${(nv.m || '') === k}">${n}</button>`).join('')}</span></div>` : ''}
       ${mu && !nv.u ? `<label class="cl-sw">♀♂ Gênero (fêmeas separadas)<input type="checkbox" data-k="g"${nv.g ? ' checked' : ''}></label>` : ''}
       </div>${ok ? '' : '<p class="err">Essa combinação ainda não existe. Por enquanto dá para juntar só Brilhante com 100%.</p>'}
@@ -533,6 +533,7 @@ window.Trocas = (() => {
   }
 
   const root = $('trocas');
+  root.addEventListener('change', e => { const q = e.target.closest('input.clq'); if (q && COLS) { COLS[+q.dataset.i].q = q.value; cguarda(); colList() } });
   root.addEventListener('change', e => { if (e.target.id === 'clcor' && cview) { cview.k = e.target.value; COLS[cvi].k = e.target.value; cguarda(); credesenha() } });
   root.addEventListener('change', e => { const w = e.target.closest('.cl-sw input'); if (w && nv) cswitch(w.dataset.k, w.checked) });
   root.addEventListener('input', e => {
