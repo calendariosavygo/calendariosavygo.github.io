@@ -310,7 +310,7 @@ window.Trocas = (() => {
   const cpoe = (c, x, v) => { if (c.t === 'b') return v ? FSET.add(x.k) : FSET.delete(x.k); const u = DX[campo(c)]; if (v) u[x.k >> 3] |= 1 << (x.k & 7); else u[x.k >> 3] &= ~(1 << (x.k & 7)) };
   const cconta = (c, l = citens(c)) => { const v = l.filter(x => !x.nr); return [v.filter(x => ctem(c, x)).length, v.length] };
   const pct = (f, t, n = 1) => (t ? f / t * 100 : 0).toFixed(n);
-  const ctags = c => [cmulti(c.t) && (c.u ? 'Não variante' : 'Multivariante'), c.s && '✨ Brilhante', c.h && '100%', c.z && '0%', cmulti(c.t) && !c.u && c.g && '♀♂ Gênero', c.m && c.m.toUpperCase()].filter(Boolean).map(t => `<span class="cl-tag">${t}</span>`).join('');
+  const ctags = (c, cu) => [cmulti(c.t) && (c.u ? (cu ? 'Única' : 'Não variante') : (cu ? 'Multi' : 'Multivariante')), c.s && '✨ Brilhante', c.h && '100%', c.z && '0%', cmulti(c.t) && !c.u && c.g && (cu ? '♀♂' : '♀♂ Gênero'), c.m && c.m.toUpperCase()].filter(Boolean).map(t => `<span class="cl-tag">${t}</span>`).join('');
   const cguarda = () => { dsujo = true; clearTimeout(dtimer); dtimer = setTimeout(dsalva, 1200); if ($('dxst')) $('dxst').textContent = '…' };
   function ctoast(t) { let e = $('cltoast'); if (!e) { e = document.createElement('div'); e.id = 'cltoast'; e.className = 'cl-toast'; document.body.appendChild(e) } e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2400) }
   /* texto de busca do Pokémon GO: números em faixas + palavras do jogo */
@@ -328,7 +328,7 @@ window.Trocas = (() => {
       <div id="dxof"></div><div id="dxpush"></div>
       <h3 class="cl-h">Minhas coleções</h3>
       <div class="cl-cols">${COLS.map((c, i) => { const [f, t] = cconta(c);
-        return `<div class="cl-col${t && f === t ? ' fim' : ''}"><button type="button" class="cl-abre" data-t="cabre" data-i="${i}">${CICO[c.t]}<span class="cl-ct"><b>${esc(c.n)}</b><span class="cl-tags">${ctags(c)}</span><span class="cl-bar"><i style="width:${pct(f, t)}%"></i></span><small>${t && f === t ? '🏆 ' : ''}${f} / ${t} (${pct(f, t)}%)</small></span></button><button type="button" class="cl-del" data-t="cdel" data-i="${i}" aria-label="Apagar a coleção ${esc(c.n)}" title="Apagar coleção">🗑</button></div>` }).join('')}
+        return `<div class="cl-col${t && f === t ? ' fim' : ''}"><button type="button" class="cl-abre" data-t="cabre" data-i="${i}">${CICO[c.t]}<span class="cl-ct"><b>${esc(c.n)}</b><span class="cl-tags">${ctags(c, 1)}</span><span class="cl-bar"><i style="width:${pct(f, t)}%"></i></span><small>${t && f === t ? '🏆 ' : ''}${f} / ${t} (${pct(f, t)}%)</small></span></button><button type="button" class="cl-del" data-t="cdel" data-i="${i}" aria-label="Apagar a coleção ${esc(c.n)}" title="Apagar coleção">🗑</button></div>` }).join('')}
       <button type="button" class="cl-col cl-nova" data-t="cnova">➕ Nova coleção</button></div>
       <p class="agn">Apagar uma coleção não apaga as marcações: se criar de novo, elas voltam. Coleções com as mesmas características mostram as mesmas marcações.</p>
       <button type="button" class="link" data-t="cold">Ver no formato antigo (abas)</button><dialog id="cldlg" class="cl-dlg"></dialog>`;
