@@ -346,7 +346,7 @@ window.Trocas = (() => {
   let DMP = null;
   const dmais = () => DMP = DMP || new Promise((ok, no) => { const s = document.createElement('script'), m = document.querySelector('meta[name=dexmais]'); s.src = m ? m.content : 'dexmais.js'; s.onload = () => ok(window.DexMais); s.onerror = () => { DMP = null; s.remove(); no() }; document.head.appendChild(s) });
   const fdec = s => { const r = new Set(), u = u8(s); for (let p = 0; p + 20 <= u.length * 8; p += 20) { let v = 0; for (let k = 0; k < 20; k++) v = v * 2 + (u[p + k >> 3] >> 7 - (p + k & 7) & 1); if (v) r.add((v >> 11) + '-' + (v & 2047)) } return r };
-  const DAPI = { get COLS() { return COLS }, get DX() { return DX }, get FSET() { return FSET }, get cview() { return cview }, CREG, PD, MOD, campo, citens, cconta, ctem, spr, esc, pct, ctoast, b64, unb, extras,
+  const DAPI = { get COLS() { return COLS }, get DX() { return DX }, get FSET() { return FSET }, get cview() { return cview }, CREG, PD, MOD, campo, citens, cbusca, cconta, ctem, spr, esc, pct, ctoast, b64, unb, extras,
     PKF: () => window.PKF || [], fundosB64: () => { const f = fenc(); return f.a + f.i + f.j }, fundosSet: fdec,
     marcaFundos: l => { for (const k of l) FSET.add(k); cguarda(); if (cview) credesenha(); else colList() },
     restaura: m => { DX = dxload(m); cini(); cview = null; dsujo = true; dsalva(); colList() } };

@@ -1,0 +1,28 @@
+name: Rocket
+on:
+  schedule:
+    - cron: '23 9 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [gerar-rocket.js, .github/workflows/rocket.yml]
+permissions:
+  contents: write
+concurrency: rocket
+jobs:
+  atualiza:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gerar-rocket.js
+      - run: |
+          git add rocket.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Rotação da Equipe Rocket atualizada"
+          git pull --rebase
+          git push

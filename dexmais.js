@@ -84,7 +84,9 @@ window.DexMais = (() => {
     if (!l.length) return A.ctoast('Não falta nada nessa coleção! 🏆');
     const g = {}; for (const x of l) (g[regiao(A, x.dex)] = g[regiao(A, x.dex)] || []).push(x);
     const txt = `Falta na minha coleção "${c.n}" (${l.length}):\n` + Object.entries(g).map(([r, v]) => `\n*${r}* (${v.length})\n` + v.map(x => c.t === 'b' ? `${x.nome} · ${x.sub}` : `#${x.dex} ${x.nome}`).join(', ')).join('\n');
-    caixa(`<h2>📋 O que falta</h2><p class="dmn">${l.length} Pokémon. Copie e mande no grupo, ou use para procurar nas Trocas.</p><textarea readonly>${A.esc(txt)}</textarea><div class="dmf"><button type="button" class="wa" data-dm="cp">📋 Copiar</button></div>`);
+    const bq = A.cbusca(c, l);
+    caixa(`<h2>📋 O que falta</h2><p class="dmn">${l.length} Pokémon.</p><h3>🔎 Busca do jogo</h3><p class="dmn">Cole na busca da bolsa do Pokémon GO: aparecem só os que estão faltando aqui. Se aparecer algum, você já tem e esqueceu de marcar.</p><textarea readonly style="min-height:70px">${A.esc(bq)}</textarea><div class="dmf"><button type="button" class="wa" data-dm="bq">🔎 Copiar busca do jogo</button></div><h3>📝 Lista para o grupo</h3><p class="dmn">Para mandar no grupo ou procurar nas Trocas.</p><textarea readonly>${A.esc(txt)}</textarea><div class="dmf"><button type="button" class="cp" data-dm="cp">📋 Copiar lista</button></div>`);
+    dl.querySelector('[data-dm=bq]').onclick = () => copia(A, bq, 'Busca copiada! Cole na bolsa do jogo');
     dl.querySelector('[data-dm=cp]').onclick = () => copia(A, txt, 'Lista copiada ✓');
   }
 
