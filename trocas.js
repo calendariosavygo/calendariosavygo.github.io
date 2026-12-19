@@ -139,11 +139,20 @@ window.Trocas = (() => {
   /* Só as 1025 espécies: sem fêmeas, formas e variações (escolha guardada no aparelho) */
   const PESP = PDM.filter(r => typeof r[1] === 'number' && r[1] <= 1025);
   let desp = false; try { desp = localStorage.getItem('dex-esp') === '1' } catch (e) { }
-  const base = (m, e = desp) => m === 'f' || m === 'sf' ? PDC : m === 'd' ? PDD : m === 'x' ? PDX : m === 'e' ? PDE : m === 'y' ? PDY : m === 't' ? PDT : m === 'u' ? PDU : m === 'r' || m === 'sr' ? (e ? PESP.filter(r => PR.has(r[3])) : PDR) : e ? PESP : VM.has(m) ? PDV : PDM;
+  /* combinações (2026-12-20): Normal, Sombroso, Purificado e Sortudo juntam Brilhante + 100% ou 0% + XXL ou XXS. Campos que já existiam mantêm o nome; os novos são tipo + s + h/z + g/q (ex.: "ozq" = Sombroso 0% XXS). 0% não existe em Purificado (purificar soma 2 em cada atributo) nem em Sortudo (mínimo 12). CB = campo novo -> campo de origem (lista e disponíveis) */
+  const CBX = { n: 'n', ns: 's', nsh: 'b', nsz: 'k', nh: 'h', nz: 'z', ng: 'g', nq: 'q', nsg: 'sg', nsq: 'sq', o: 'o', os: 'v', p: 'p', ps: 'w', l: 'l', ls: 'sl' }, CBT = {}, CB = {}, CBC = {}, CBL = [];
+  for (const ti of 'nopl') for (const sh of ['', 's']) for (const iv of ['', 'h', 'z']) for (const tm of ['', 'g', 'q']) {
+    if (iv === 'z' && 'pl'.includes(ti)) continue;
+    const k = ti + sh + iv + tm, nm = CBX[k] || k; CBT[k] = nm; if (CBX[k]) continue;
+    CB[nm] = CBX[ti + sh]; CBC[nm] = ti === 'n' ? CBX['n' + sh + iv] || CBX['n' + sh] : ti;
+    CBL.push([nm, [{ n: 'Normal', o: 'Sombroso', p: 'Purificado', l: 'Sortudo' }[ti], sh && 'brilhante', iv === 'h' ? '100%' : iv === 'z' ? '0%' : '', tm === 'g' ? 'XXL' : tm === 'q' ? 'XXS' : ''].filter(Boolean).join(' ')]);
+  }
+  const base = (m, e = desp) => CB[m] ? base(CB[m], e) : m === 'f' || m === 'sf' ? PDC : m === 'd' ? PDD : m === 'x' ? PDX : m === 'e' ? PDE : m === 'y' ? PDY : m === 't' ? PDT : m === 'u' ? PDU : m === 'r' || m === 'sr' ? (e ? PESP.filter(r => PR.has(r[3])) : PDR) : e ? PESP : VM.has(m) ? PDV : PDM;
   const linhas = () => base(dm).filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
-  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['k', 'Brilhante 0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante'], ['t', 'Megas'], ['u', 'Megas brilhantes'], ['v', 'Sombroso brilhante'], ['w', 'Purificado brilhante'], ['sl', 'Sortudo brilhante'], ['sr', 'Regionais brilhantes'], ['sf', 'Fantasias brilhantes'], ['sg', 'XXL brilhante'], ['sq', 'XXS brilhante']];
+  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['k', 'Brilhante 0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante'], ['t', 'Megas'], ['u', 'Megas brilhantes'], ['v', 'Sombroso brilhante'], ['w', 'Purificado brilhante'], ['sl', 'Sortudo brilhante'], ['sr', 'Regionais brilhantes'], ['sf', 'Fantasias brilhantes'], ['sg', 'XXL brilhante'], ['sq', 'XXS brilhante'], ...CBL];
   /* brilhantes das coleções (2026-12-19). No salvamento só vão os campos com marcação (gravação substitui o documento inteiro); SHM = campos que mostram a imagem brilhante */
   const MNOVOS = new Set(['v', 'w', 'sl', 'sr', 'sf', 'sg', 'sq']), SHM = new Set(['s', 'b', 'e', 'y', 'k', 'u', ...MNOVOS]);
+  for (const [k, p] of Object.entries(CB)) if (SHM.has(p)) SHM.add(k);
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
@@ -157,7 +166,7 @@ window.Trocas = (() => {
   const PKA = window.PKA || {}, DK = { n: 'n', h: 'n', z: 'n', g: 'n', q: 'n', s: 's', b: 's', k: 's', o: 'o', p: 'o', l: 'l', v: 'v', w: 'v', sf: 'c' };
   const DISP = Object.fromEntries(Object.entries(DK).map(([m, k]) => [m, PKA[k] ? unb(PKA[k]) : null]));
   /* Sortudo brilhante = brilhante e sortudo; XXL/XXS brilhante = brilhante; Regionais brilhantes: variação sem código de forma segue a espécie */
-  const existe = (m, r) => m === 'sl' ? existe('s', r) && existe('l', r) : m === 'sg' || m === 'sq' ? existe('s', r) : m === 'sr' ? r[4] !== 0 && (r[5] === 'r' && !r[6] ? existe('s', PD.find(x => x[1] === r[3]) || r) : existe('s', r)) : r[5] === 'r' && r[4] === 0 ? false : m === 'r' || r[5] === 'r' && !r[6] || (DISP[m] ? !!tem(DISP[m], r[0]) : r[4] !== 0);
+  const existe = (m, r) => CB[m] ? existe(CB[m], r) : m === 'sl' ? existe('s', r) && existe('l', r) : m === 'sg' || m === 'sq' ? existe('s', r) : m === 'sr' ? r[4] !== 0 && (r[5] === 'r' && !r[6] ? existe('s', PD.find(x => x[1] === r[3]) || r) : existe('s', r)) : r[5] === 'r' && r[4] === 0 ? false : m === 'r' || r[5] === 'r' && !r[6] || (DISP[m] ? !!tem(DISP[m], r[0]) : r[4] !== 0);
   const conta = m => { const l = base(m).filter(r => existe(m, r)); return [l.filter(r => tem(DX[m], r[0])).length, l.length] };
   let view = 'mural', DX = null, dm = 'n', dq = '', dg = 0, dshow = 'todos', dtimer = 0, dsujo = false;
   /* troca x Living Dex: quem tem para troca um Pokémon que falta na minha dex (normal ou brilhante).
@@ -217,7 +226,7 @@ window.Trocas = (() => {
     if (!COLS) cini();
     if (!dold) return cview ? colView() : colList();
     $('trocas').innerHTML = `${vbar()}<button type="button" class="link" data-t="cnovo">← Voltar para as coleções</button><div class="lh"><h2>Minha Living Dex</h2><button type="button" class="dxesp" id="dxesp" data-t="desp" aria-pressed="${desp}" title="Mostra só uma de cada espécie, sem fêmeas, formas e variações">Só as 1025 espécies</button><button type="button" class="cp ltbtn" data-t="leitor">📷 Ler prints da bolsa</button><span class="dxst" id="dxst" aria-live="polite"></span></div>
-      <div class="dxmod" role="tablist">${MOD.filter(([k]) => !'eyku'.includes(k) && !MNOVOS.has(k)).map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === ABA(dm)}">${t}</button>`).join('')}</div><div id="dxsub"></div>
+      <div class="dxmod" role="tablist">${MOD.filter(([k]) => !'eyku'.includes(k) && !MNOVOS.has(k) && !CB[k]).map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === ABA(dm)}">${t}</button>`).join('')}</div><div id="dxsub"></div>
       <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
@@ -308,7 +317,7 @@ window.Trocas = (() => {
   const CRGB = { vermelho: '255,77,94', amarelo: '255,208,0', branco: '255,255,255', preto: '0,0,0', azul: '79,140,255' };
   const hexrgb = x => /^#[0-9a-f]{6}$/i.test(x || '') ? [1, 3, 5].map(i => parseInt(x.slice(i, i + 2), 16)).join(',') : null;
   /* atributos da grade conforme a cor escolhida (pré-definida ou livre, #rrggbb) */
-  const ccorgrade = c => hexrgb(c.k) ? `data-cor="k-cus" style="--kr:${hexrgb(c.k)};--kb:${c.k}"` : `data-cor="${c.k ? 'k-' + c.k : { v: 'o', w: 'p', sl: 'l', sr: 'r', sf: 'f', sg: 'g', sq: 'q' }[campo(c)] || campo(c)}"`;
+  const ccorgrade = c => hexrgb(c.k) ? `data-cor="k-cus" style="--kr:${hexrgb(c.k)};--kb:${c.k}"` : `data-cor="${c.k ? 'k-' + c.k : { v: 'o', w: 'p', sl: 'l', sr: 'r', sf: 'f', sg: 'g', sq: 'q', ...CBC }[campo(c)] || campo(c)}"`;
   const qrgb = q => CRGB[q] || hexrgb(q);
   const CQS = [['', 'Padrão'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'], ['azul', 'Azul'], ['preto', 'Preto'], ['branco', 'Branco']];
   const CTIPOS = [['n', 'Normal'], ['f', 'Fantasias'], ['l', 'Sortudo'], ['o', 'Sombroso'], ['p', 'Purificado'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['b', 'Fundos e localidades'], ['m', 'Megas']];
@@ -320,7 +329,7 @@ window.Trocas = (() => {
     if (c.t === 'b') return 'F';
     if (c.t === 'm') return c.h || c.z || c.m ? null : c.s ? 'u' : 't';
     if (c.t === 'd' || c.t === 'x') return c.h || c.z || c.m ? null : c.s ? BRI[c.t] : c.t;
-    if (c.t === 'n') return { '': 'n', s: 's', sh: 'b', sz: 'k', h: 'h', z: 'z', xxl: 'g', xxs: 'q', sxxl: 'sg', sxxs: 'sq' }[(c.s ? 's' : '') + (c.h ? 'h' : '') + (c.z ? 'z' : '') + (c.m || '')] || null;
+    if ('nopl'.includes(c.t)) return c.h && c.z ? null : CBT[c.t + (c.s ? 's' : '') + (c.h ? 'h' : c.z ? 'z' : '') + (c.m === 'xxl' ? 'g' : c.m === 'xxs' ? 'q' : '')] || null;
     return c.h || c.z || c.m ? null : c.s ? { o: 'v', p: 'w', l: 'sl', r: 'sr', f: 'sf' }[c.t] || null : c.t;
   };
   const BIT = new Map(PD.map(r => [r[0], r])), femea = r => typeof r[1] === 'string' && /f$/.test(r[1]) && !r[5];
@@ -531,10 +540,10 @@ window.Trocas = (() => {
       <p class="cl-expl">${nv.u ? 'Uma de cada espécie (as 1025), igual ao contador da Pokédex do jogo.' : 'Formas, regionais e variações (Unown, Vivillon, Castform...) aparecem todas. O total não bate com o contador do jogo.'}</p>` : ''}
       <h3>Outras características</h3>
       <div class="cl-opts">${true ? `<label class="cl-sw">✨ Brilhante<input type="checkbox" data-k="s"${nv.s ? ' checked' : ''}></label>` : ''}
-      ${nv.t === 'n' ? `<label class="cl-sw">${nv.s ? '🌟 100% (Shundo)' : '💯 100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label><label class="cl-sw">${nv.s ? '⚫ 0% brilhante (Nundo)' : '⚫ 0% (Nundo)'}<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>
+      ${'nolp'.includes(nv.t) ? `<label class="cl-sw">${nv.s ? '🌟 100% (Shundo)' : '💯 100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label>${'pl'.includes(nv.t) ? '' : `<label class="cl-sw">${nv.s ? '⚫ 0% brilhante (Nundo)' : '⚫ 0% (Nundo)'}<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>`}
       <div class="cl-sw cl-full">Tamanho<span class="cl-seg2">${[['', 'Todos'], ['xxl', 'XXL'], ['xxs', 'XXS']].map(([k, n]) => `<button type="button" data-t="ctam" data-k="${k}" aria-pressed="${(nv.m || '') === k}">${n}</button>`).join('')}</span></div>` : ''}
       ${mu && !nv.u ? `<label class="cl-sw">♀♂ Gênero (fêmeas separadas)<input type="checkbox" data-k="g"${nv.g ? ' checked' : ''}></label>` : ''}
-      </div>${ok ? '' : '<p class="err">Essa combinação ainda não existe. Brilhante junta com 100%, com 0% ou com XXL/XXS.</p>'}
+      </div>${ok ? '' : '<p class="err">Essa combinação não existe no jogo.</p>'}
       <h3>Nome da coleção</h3><input type="text" id="clnome" maxlength="30" placeholder="${esc(CNOME(nv))}" value="${esc(nv.n || '')}">
       <div class="cl-fim"><button type="button" class="wa" data-t="ccria"${ok ? '' : ' disabled'}>Criar coleção</button></div></form>`;
     if (!d.open) d.showModal();
@@ -542,6 +551,7 @@ window.Trocas = (() => {
   /* liga uma característica e desliga as que não combinam com ela */
   function cswitch(k, v) {
     nv.n = $('clnome').value; nv[k] = v ? (k === 'm' ? v : 1) : 0;
+    if (v && k === 'h') nv.z = 0; if (v && k === 'z') nv.h = 0;
     if (v && !campo(nv)) for (const o of ['s', 'h', 'z', 'm']) if (o !== k && !('hz'.includes(k) && o === 's' || k === 's' && 'hz'.includes(o))) nv[o] = 0;
     if (v && !campo(nv)) for (const o of ['s', 'h', 'z', 'm']) if (o !== k) nv[o] = 0;
     cjanela();
