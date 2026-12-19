@@ -366,7 +366,7 @@ window.Trocas = (() => {
     return out.sort((a, b) => a.dex - b.dex || (a.tr || 0) - (b.tr || 0) || (a.vr || 0) - (b.vr || 0));
   }
   /* cartão de um Pokémon com fundo (na brilhante, a imagem grande é a brilhante e a bolinha mostra a normal) */
-  const cfcard = (c, x) => { const fi = finfo().get(x.f) || {}, [a, b] = c.s ? [x.img2, x.img] : [x.img, x.img2]; return `<button type="button" class="cl-fd${ctem(c, x) ? ' on' : ''}" data-t="cpk" data-k="${x.k}" aria-pressed="${ctem(c, x)}"><span class="cena"><img class="fb" src="${x.bg}" alt="" loading="lazy">${fi.novo ? '<em class="cl-novo">NOVO</em>' : ''}<img class="p" src="${a}" alt="" loading="lazy"><span class="bola${c.s ? ' nor' : ''}"><img src="${b}" alt="" loading="lazy"></span></span><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small></button>` };
+  const cfcard = (c, x) => { const fi = finfo().get(x.f) || {}, [a, b] = c.s ? [x.img2, x.img] : [x.img, x.img2]; return `<button type="button" class="cl-fd${ctem(c, x) ? ' on' : ''}" data-t="cpk" data-k="${x.k}" aria-pressed="${ctem(c, x)}"><span class="cena"><img class="fb" src="${x.bg}" alt="" loading="lazy">${fi.novo ? '<em class="cl-novo">NOVO</em>' : ''}<img class="p" src="${a}" alt="" loading="lazy">${c.s || !b ? '' : `<span class="bola"><img src="${b}" alt="" loading="lazy"></span>`}</span><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small></button>` };
   /* janela de um fundo (vista "Por fundo"): os Pokémon daquele fundo para marcar */
   function cfundoDlg(fid) {
     const c = cview, d = $('cldlg'), fi = finfo().get(fid), f = (window.PKF || []).find(x => x[0] === fid), xs = (c.l || []).filter(x => x.f === fid); if (!f) return;
