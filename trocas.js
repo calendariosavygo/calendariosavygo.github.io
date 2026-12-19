@@ -328,7 +328,7 @@ window.Trocas = (() => {
   const extras = () => { if (!COLS) return Object.fromEntries(Object.entries(DXE).filter(([, v]) => v)); const o = {}, c = JSON.stringify(COLS) === JSON.stringify(CPAD) ? '' : cenc(), f = fenc(); if (c) o.c = c; for (const k of 'aij') if (f[k]) o[k] = f[k]; return o };
   /* itens de cada coleção */
   function citens(c) {
-    if (c.t === 'b') return (window.PKF || []).flatMap(f => Array.isArray(f[4]) ? f[4].map(d => { const r = PIDX.get(d); return r && { k: f[0] + '-' + d, dex: d, nome: r[2], img: spr([d, 0]), img2: spr([d, 1]), sub: f[1], ev: f[2], bg: `img/f/${f[0]}.jpg` } }) : []).filter(Boolean).sort((a, b) => a.dex - b.dex);
+    if (c.t === 'b') return (window.PKF || []).flatMap(f => Array.isArray(f[4]) ? f[4].map(d => { const r = PIDX.get(d); return r && { k: f[0] + '-' + d, dex: d, nome: r[2], img: spr([d, 0]), img2: spr([d, 1]), sub: f[1], ev: f[2], bg: `img/f/${f[0]}.jpg` } }).concat((f[5] || []).map(tid => { const ci = (window.PKFC || []).indexOf(tid), p = PIC.get(tid), dx = p && +(/^pm(\d+)/.exec(p[2]) || [])[1]; return ci >= 0 && dx && { k: f[0] + '-' + (1100 + ci), dex: dx, nome: NAME.get(tid) || p[0], img: spr([tid, 0]), img2: spr([tid, 1]), sub: f[1], ev: f[2], bg: `img/f/${f[0]}.jpg`, tr: 1 } })) : []).filter(Boolean).sort((a, b) => a.dex - b.dex || (a.tr || 0) - (b.tr || 0));
     const m = campo(c), sh = 'sbeyku'.includes(m), esp = !!c.u && cmulti(c.t);
     let l = base(m, esp).filter(r => existe(m, r) || m === 'n' && r[4] === 0);
     if (!c.g && !esp) l = l.filter(r => !femea(r));
@@ -425,7 +425,7 @@ window.Trocas = (() => {
   /* tela 2: coleção aberta */
   function colView(topo) {
     const c = cview, l = citens(c), fundo = c.t === 'b', bq = dbusca(cq), [f, t] = cconta(c, l), fim = t > 0 && f === t;
-    const vis = l.filter(x => (cfiltro === 'todos' || (cfiltro === 'tem') === ctem(c, x)) && (!bq || bq(fundo ? PIDX.get(x.dex) || [] : BIT.get(x.k) || [])));
+    const vis = l.filter(x => (cfiltro === 'todos' || (cfiltro === 'tem') === ctem(c, x)) && (!bq || bq(fundo ? [0, x.dex, x.nome + ' · ' + x.sub, x.dex] : BIT.get(x.k) || [])));
     const secs = CREG.map(([n, a, b]) => [n, l.filter(x => x.dex >= a && x.dex <= b), vis.filter(x => x.dex >= a && x.dex <= b)]).filter(s => s[1].length && (!bq || s[2].length));
     const card = x => fundo
       ? `<button type="button" class="cl-fd${ctem(c, x) ? ' on' : ''}" data-t="cpk" data-k="${x.k}" aria-pressed="${ctem(c, x)}"><span class="cena" style="background-image:url('${x.bg}')"><img class="p" src="${x.img}" alt="" loading="lazy"><span class="bola"><img src="${x.img2}" alt="" loading="lazy"></span></span><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small></button>`
