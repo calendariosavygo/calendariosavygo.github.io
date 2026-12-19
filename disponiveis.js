@@ -1,7 +1,9 @@
 // Calcula quais Pokémon da Living Dex existem em cada modalidade no Pokémon GO e grava window.PKA em livedex.js.
 // Rode `node disponiveis.js` (e depois `node versao.js`) na atualização semanal.
 //   brilhante: lista de brilhantes já lançados do Leek Duck (leekduck.com/shiny)
-//   sombroso/purificado: Pokémon com forma sombrosa no game master (PokeMiners)
+//   sombroso/purificado: só os sombrosos já lançados, pela wiki do GO (pokemongo.fandom.com: Template:Data/Shadow,
+//     "Yes" = lançado, e "List of Shadow Pokémon by release date" para as formas Apex). O game master não serve:
+//     ele traz dados de sombroso até de Pokémon que nunca saíram (ex.: Farfetch'd, Pikachu).
 //   sortudo: só os que podem ser trocados (os de pokemon-trocas.js)
 //   normal, 100%, 0%, XXL, XXS: todos os já lançados no GO
 const fs = require('fs');
@@ -30,15 +32,16 @@ const TROCA = new Set(w.PKT.filter(p => p[1] < 20000).map(p => p[1]));
     if (rg) { shiny.add(m[1] + '.' + rg); continue }
     shiny.add(m[1]); shiny.add(m[1] + '.' + f); // a forma padrão às vezes tem nome (ex.: Giratina Alterado)
   }
-  const sombra = new Set();
-  for (const t of gm) {
-    const p = t.data && t.data.pokemonSettings, m = /^V(\d{4})_POKEMON_/.exec(t.templateId);
-    if (!p || !m || !p.shadow) continue;
-    const n = +m[1], f = forma(n, String(p.form || '')), rg = (/(?:^|_)(ALOLA|GALARIAN|HISUIAN|PALDEA)/.exec(f) || [])[1];
-    if (rg) { sombra.add(n + '.' + rg); continue }
-    sombra.add(String(n)); if (f && f !== 'NORMAL') sombra.add(n + '.' + f);
-  }
-  if (shiny.size < 500 || sombra.size < 300) throw new Error(`dados estranhos: brilhantes ${shiny.size}, sombrosos ${sombra.size}`);
+  const wiki = async p => (await (await fetch('https://pokemongo.fandom.com/api.php?action=parse&format=json&prop=wikitext&page=' + encodeURIComponent(p), { headers: UA })).json()).parse.wikitext['*'];
+  const DEX = {}; for (const [n, v] of Object.entries(NOME)) DEX[v] = n; DEX.NIDORAN_FEMALE = 29; DEX.NIDORAN_MALE = 32;
+  const RW = { Alolan: 'ALOLA', Galarian: 'GALARIAN', Hisuian: 'HISUIAN', Paldean: 'PALDEA' };
+  const cod = n => n.toUpperCase().replace(/♀/g, '_FEMALE').replace(/♂/g, '_MALE').replace(/É/g, 'E').replace(/['’.:]/g, '').replace(/[\s-]+/g, '_');
+  const sombra = new Set(), semDex = [];
+  const poe = (nome, extra) => { const w = nome.trim().split(' '); let rg = RW[w[w.length - 1]]; if (rg) w.pop(); const n = DEX[cod(w.join(' '))]; if (!n) { semDex.push(nome); return } sombra.add(rg ? n + '.' + rg : extra ? n + '.' + extra : String(n)) };
+  for (const m of (await wiki('Template:Data/Shadow')).matchAll(/^\|\s*([^=\n#]+?)\s*=\s*Yes\s*$/gm)) poe(m[1]);
+  for (const m of (await wiki('List of Shadow Pokémon by release date')).matchAll(/\{\{P\|([^|}]+)\|[^}]*form=Apex/g)) poe(m[1], 'S');
+  if (semDex.length) console.log('sombrosos sem número (confira):', semDex.join(', '));
+  if (shiny.size < 500 || sombra.size < 400) throw new Error(`dados estranhos: brilhantes ${shiny.size}, sombrosos ${sombra.size}`);
   const chave = r => { const rg = r[6] || regiao(r); return rg ? r[3] + '.' + rg : String(r[3]) };
   const ok = {
     n: r => lancado(r),
