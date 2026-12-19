@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8"><meta name="robots" content="noindex,nofollow,noimageindex,noarchive">
+<meta charset="utf-8"><meta name="dexmais" content="dexmais.js?v=c4e477fa"><meta name="robots" content="noindex,nofollow,noimageindex,noarchive">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Calendário SavyGO</title>
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="img/app/icone-32.png" sizes="32x32"><link rel="apple-touch-icon" href="img/app/icone-180.png"><meta name="theme-color" content="#6a26d9"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="SavyGO"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -240,6 +240,9 @@ footer a{color:#fff;font-weight:800}
 .cl-livre{position:relative;overflow:hidden;display:inline-block}.cl-livre input{position:absolute;inset:0;opacity:0;width:100%;height:100%;cursor:pointer;border:0;padding:0}.cl-livre.on{outline:3px solid #4fd1a5;outline-offset:2px}
 .cl-grid[data-cor=t] .cl-pk.on,.cl-grid[data-cor=u] .cl-pk.on{background:linear-gradient(160deg,rgba(64,196,160,.38),rgba(150,90,255,.3) 55%,rgba(255,120,190,.16));border-color:#b98cff}.cl-grid[data-cor=t] .cl-pk.on::after,.cl-grid[data-cor=u] .cl-pk.on::after{background:linear-gradient(135deg,#2fd3a0,#9a5cff,#ff6fae)}
 .bar.flut .next{background:#fff;color:#10243a;opacity:1;border-color:#fff;text-shadow:none;box-shadow:0 4px 14px #0a1a3a55}.bar.flut .next span span{color:#3d5268}
+.cl-mais{display:flex;gap:8px;flex-wrap:wrap;margin:4px 0 6px}.cl-mais .cp{flex:1;min-width:150px}
+.cl-metas{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:8px;margin-bottom:8px}.cl-meta{display:flex;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:14px;border:2px dashed #4fd1a5;background:var(--card);color:inherit;font:inherit;cursor:pointer}.cl-meta .cl-ic{width:36px;height:36px}.cl-meta>span{flex:1;min-width:0}.cl-meta b{display:block;font-size:14px}.cl-meta small{font-size:12px;color:var(--soft)}.cl-meta.ok{border-style:solid;border-color:#f5c542}.cl-meta.ok .cl-bar i{background:linear-gradient(90deg,#f5c542,#ffdf7e)}
+.cl-mt[aria-pressed=true]{color:#f5c542}
 .cl-col.cq{background:linear-gradient(120deg,rgba(var(--q),.38),rgba(var(--q),.1) 60%,var(--card));border-color:rgb(var(--q))}
 .cl-toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#12734a;color:#fff;padding:10px 16px;border-radius:12px;font-weight:800;opacity:0;transition:opacity .2s;pointer-events:none;z-index:99}.cl-toast.on{opacity:1}
 .subir{position:fixed;right:16px;bottom:calc(18px + env(safe-area-inset-bottom));z-index:60;width:52px;height:52px;border-radius:50%;border:0;background:linear-gradient(135deg,#6a26d9,#d81b7f);color:#fff;font-size:26px;font-weight:800;line-height:1;box-shadow:0 4px 14px #0006;cursor:pointer;opacity:0;transform:translateY(12px);pointer-events:none;transition:opacity .2s,transform .2s}.subir.on{opacity:1;transform:none;pointer-events:auto}@media print{.subir{display:none}}
@@ -268,7 +271,7 @@ footer a{color:#fff;font-weight:800}
 <script src="img-go.js?v=79d7def4"></script>
 <script src="livedex.js?v=8e826e24"></script>
 <script src="leitor.js?v=736229fd"></script>
-<script src="trocas.js?v=077dd143"></script>
+<script src="trocas.js?v=4d44e536"></script>
 <script>
 {
 const BASE='https://calendariosavygo.github.io/';
@@ -526,7 +529,7 @@ $('dlg').addEventListener('close',()=>setHash(aves?'aves-de-galar':tr?'trocas':s
 $('clear').onclick=()=>{cat='';day=0;cal();list()};
 $('open').onclick=menu;
 $('share').onclick=x=>{const L=inMonth(month).filter(e=>e.b>=now&&['ev','cd','rd','hr','mx'].includes(e.c)&&(e.short||e.c==='ev'));copy(`*Calendário SavyGO*\n${range(month)}\n\n`+L.map(e=>`• ${when(e)}: *${e.t}*`).join('\n')+(BASE?'\n\nTodos os detalhes: '+BASE+'#'+slug(month):''),x.currentTarget)};
-function route(){const h=location.hash.slice(1);aves=h==='aves-de-galar';ld=h==='living-dex'&&!!window.Trocas;tr=ld||h==='trocas'&&!!window.Trocas;vz=h==='vazamentos';nt=h==='noticias';const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
+function route(){const h=location.hash.slice(1);if(h.startsWith('ver=')){try{sessionStorage.setItem('dex-ver',h.slice(4))}catch(x){}location.replace('#living-dex');return}aves=h==='aves-de-galar';ld=h==='living-dex'&&!!window.Trocas;tr=ld||h==='trocas'&&!!window.Trocas;vz=h==='vazamentos';nt=h==='noticias';const e=byId(h),k=MS.find(x=>slug(x)===h);if(e){const own=MS.find(x=>{const [a,b]=bounds(x);return e.a>=a&&e.a<=b});if(own&&own>month||e.b<bounds(month)[0])month=own||month;render();show(h)}else{if(k)month=k;render()}}
 addEventListener('hashchange',route);
 route();
 setInterval(()=>{now=new Date();head()},30000);
