@@ -164,7 +164,7 @@ const LC = (() => {
     <li>Deixe a grade com <b>3 colunas</b>, sem zoom.</li><li>Role devagar e tire os prints. Pode repetir Pokémon de um print para o outro: o site junta.</li>
     <li>Sem menus, avisos ou teclado por cima da lista.</li><li>100%, 0%, XXL e XXS não aparecem na bolsa: marque à mão depois.</li></ol>
     <p class="agn">Trajes muito novos podem ainda não ser reconhecidos; aí é só marcar à mão.</p>
-    <div class="lta"><label class="wa ltf">Escolher prints<input type="file" accept="image/*" multiple hidden data-l="arq"></label><button type="button" class="cp" data-l="fecha">Cancelar</button></div>`;
+    <div class="lta"><label class="wa ltf">📷 Escolher prints<input type="file" accept="image/*" multiple hidden data-l="arq"></label><button type="button" class="cp" data-l="fecha">Cancelar</button></div>`;
   async function abreLeitor(ctx) {
     X = ctx; ROW = new Map(ctx.PD.map(r => [r[0], r])); const d = dlg(); d.innerHTML = DICAS; d.showModal();
     d.querySelector('[data-l=arq]').onchange = e => ler([...e.target.files]);
