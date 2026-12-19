@@ -105,21 +105,23 @@ window.Trocas = (() => {
   const PD = (window.PKD || []).slice().sort((a, b) => a[3] - b[3] || a[0] - b[0]), NB = PD.reduce((a, r) => Math.max(a, r[0] + 1), 0);
   /* aba Regionais: exclusivos de região; quem tem variação (Vivillon, Flabébé...) aparece pelas variações */
   const PR = new Set(window.PKR || []), PRV = new Set(PD.filter(r => r[5] === 'r').map(r => r[3]));
-  const PDR = PD.filter(r => r[5] === 'r' || r[1] === r[3] && PR.has(r[3]) && !PRV.has(r[3])), PDM = PD.filter(r => !'rcdxey'.includes(r[5] || '-'));
+  const PDR = PD.filter(r => r[5] === 'r' || r[1] === r[3] && PR.has(r[3]) && !PRV.has(r[3])), PDM = PD.filter(r => !'rcdxeytu'.includes(r[5] || '-'));
   /* aba Fantasias: Pokémon com traje, clones e Mewtwo de Armadura (linhas com "c"; imagem e nome vêm do cadastro das Trocas) */
   const PDC = PD.filter(r => r[5] === 'c');
   /* abas Dinamax e Gigantamax (categorias da Pokédex do GO): linhas "d" (7º campo = imagem da forma normal) e "x" (imagem própria) */
   const PDD = PD.filter(r => r[5] === 'd'), PDX = PD.filter(r => r[5] === 'x');
   /* brilhantes de Dinamax ("e") e Gigantamax ("y"): o botão Brilhantes dentro dessas abas troca d<->e e x<->y */
-  const PDE = PD.filter(r => r[5] === 'e'), PDY = PD.filter(r => r[5] === 'y'), ABA = m => ({ e: 'd', y: 'x' })[m] || m, BRI = { d: 'e', e: 'd', x: 'y', y: 'x' };
+  const PDE = PD.filter(r => r[5] === 'e'), PDY = PD.filter(r => r[5] === 'y'), ABA = m => ({ e: 'd', y: 'x', u: 't' })[m] || m, BRI = { d: 'e', e: 'd', x: 'y', y: 'x', t: 'u', u: 't' };
+  /* Megas e Primitivos (linhas "t"; brilhantes "u", mesmo id): campo t e u no Firebase */
+  const PDT = PD.filter(r => r[5] === 't'), PDU = PD.filter(r => r[5] === 'u');
   /* Todas as modalidades, menos Sombroso e Purificado, mostram as variações (padrões de Vivillon, cores de Flabébé, cortes de Furfrou...) no lugar da linha única */
   const VM = new Set(['n', 's', 'h', 'b', 'z', 'k', 'g', 'q', 'l']), PDV = PDM.flatMap(r => r[1] === r[3] && PRV.has(r[3]) ? PD.filter(v => v[5] === 'r' && v[3] === r[3]) : [r]);
   /* Só as 1025 espécies: sem fêmeas, formas e variações (escolha guardada no aparelho) */
   const PESP = PDM.filter(r => typeof r[1] === 'number' && r[1] <= 1025);
   let desp = false; try { desp = localStorage.getItem('dex-esp') === '1' } catch (e) { }
-  const base = (m, e = desp) => m === 'f' ? PDC : m === 'd' ? PDD : m === 'x' ? PDX : m === 'e' ? PDE : m === 'y' ? PDY : m === 'r' ? (e ? PESP.filter(r => PR.has(r[3])) : PDR) : e ? PESP : VM.has(m) ? PDV : PDM;
+  const base = (m, e = desp) => m === 'f' ? PDC : m === 'd' ? PDD : m === 'x' ? PDX : m === 'e' ? PDE : m === 'y' ? PDY : m === 't' ? PDT : m === 'u' ? PDU : m === 'r' ? (e ? PESP.filter(r => PR.has(r[3])) : PDR) : e ? PESP : VM.has(m) ? PDV : PDM;
   const linhas = () => base(dm).filter(r => existe(dm, r) || dm === 'n' && r[4] === 0);
-  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['k', 'Brilhante 0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante']];
+  const MOD = [['n', 'Normal'], ['s', 'Brilhante'], ['b', 'Brilhante 100%'], ['h', '100%'], ['z', '0%'], ['k', 'Brilhante 0%'], ['o', 'Sombroso'], ['p', 'Purificado'], ['l', 'Sortudo'], ['f', 'Fantasias'], ['g', 'XXL'], ['q', 'XXS'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['e', 'Dinamax brilhante'], ['y', 'Gigantamax brilhante'], ['t', 'Mega'], ['u', 'Mega brilhante']];
   const GEN = [[1, 151], [152, 251], [252, 386], [387, 493], [494, 649], [650, 721], [722, 809], [810, 905], [906, 1025]];
   const b64 = u => btoa(String.fromCharCode(...u)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   const unb = s => { const u = new Uint8Array(Math.ceil(NB / 8)); try { const r = atob(String(s || '').replace(/-/g, '+').replace(/_/g, '/')); for (let i = 0; i < r.length && i < u.length; i++) u[i] = r.charCodeAt(i) } catch (e) { } return u };
@@ -192,7 +194,7 @@ window.Trocas = (() => {
     if (!COLS) cini();
     if (!dold) return cview ? colView() : colList();
     $('trocas').innerHTML = `${vbar()}<button type="button" class="link" data-t="cnovo">← Voltar para as coleções</button><div class="lh"><h2>Minha Living Dex</h2><button type="button" class="dxesp" id="dxesp" data-t="desp" aria-pressed="${desp}" title="Mostra só uma de cada espécie, sem fêmeas, formas e variações">Só as 1025 espécies</button><button type="button" class="cp ltbtn" data-t="leitor">📷 Ler prints da bolsa</button><span class="dxst" id="dxst" aria-live="polite"></span></div>
-      <div class="dxmod" role="tablist">${MOD.filter(([k]) => !'eyk'.includes(k)).map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === ABA(dm)}">${t}</button>`).join('')}</div><div id="dxsub"></div>
+      <div class="dxmod" role="tablist">${MOD.filter(([k]) => !'eyku'.includes(k)).map(([k, t]) => `<button role="tab" data-t="dmod" data-k="${k}" aria-selected="${k === ABA(dm)}">${t}</button>`).join('')}</div><div id="dxsub"></div>
       <div class="dxbar"><div id="dxcnt"></div><div class="dxp"><i id="dxpb"></i></div></div>
       <div class="dxf"><input id="dxq" type="search" placeholder="Nome, #número ou vários: 1, 4, 7, 152-160" aria-label="Buscar na Living Dex: um ou vários Pokémon separados por vírgula" value="${esc(dq)}" autocomplete="off">
       <select id="dxg" aria-label="Geração"><option value="0">Todas as gerações</option>${GEN.map((g, i) => `<option value="${i + 1}"${dg === i + 1 ? ' selected' : ''}>Geração ${i + 1}</option>`).join('')}</select>
@@ -224,16 +226,16 @@ window.Trocas = (() => {
     if (!p.length) return null;
     const lista = p.length > 1 || /\d\s*-\s*#?\d/.test(s);
     const fs = p.map(t => {
-      const f = /^#?(\d{1,4})\s*-\s*#?(\d{1,4})$/.exec(t); if (f) { const a = Math.min(+f[1], +f[2]), b = Math.max(+f[1], +f[2]); return r => ('cdxey'.includes(r[5] || '-') || (typeof r[1] === 'number' ? r[1] <= 1025 : r[5] === 'r')) && r[3] >= a && r[3] <= b }
-      const n = num(t); if (n) return lista ? r => r[1] === n || 'rcdxey'.includes(r[5] || '-') && r[3] === n : r => r[3] === n;
+      const f = /^#?(\d{1,4})\s*-\s*#?(\d{1,4})$/.exec(t); if (f) { const a = Math.min(+f[1], +f[2]), b = Math.max(+f[1], +f[2]); return r => ('cdxeytu'.includes(r[5] || '-') || (typeof r[1] === 'number' ? r[1] <= 1025 : r[5] === 'r')) && r[3] >= a && r[3] <= b }
+      const n = num(t); if (n) return lista ? r => r[1] === n || 'rcdxeytu'.includes(r[5] || '-') && r[3] === n : r => r[3] === n;
       const w = norm(t); return r => norm(r[2]).includes(w);
     });
     return r => fs.some(f => f(r));
   }
   let dvis = [];
   function dgrid() {
-    const u = DX[dm], bq = dbusca(dq), sh = 'sbeyk'.includes(dm), g = GEN[dg - 1];
-    $('dxsub').innerHTML = 'dx'.includes(ABA(dm)) ? `<button type="button" class="dxesp dxbri" data-t="dshiny" aria-pressed="${'ey'.includes(dm)}">✨ Brilhantes</button>` : '';
+    const u = DX[dm], bq = dbusca(dq), sh = 'sbeyku'.includes(dm), g = GEN[dg - 1];
+    $('dxsub').innerHTML = 'dxt'.includes(ABA(dm)) ? `<button type="button" class="dxesp dxbri" data-t="dshiny" aria-pressed="${'ey'.includes(dm)}">✨ Brilhantes</button>` : '';
     const l = dvis = linhas().filter(r => (!g || r[3] >= g[0] && r[3] <= g[1]) && (!bq || bq(r)) && (dshow === 'todos' || (dshow === 'tem') === !!tem(u, r[0])));
     const falta = l.filter(r => !tem(u, r[0])).length, md = MOD.find(m => m[0] === dm)[1];
     $('dxacts').innerHTML = (bq || g) && l.length ? `<button type="button" class="wa" data-t="dxall" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === l.length ? 'os' : 'os que faltam dos'} ${l.length} em ${md}</button>${l.length - falta ? `<button type="button" class="cp" data-t="dxall" data-v="0">Desmarcar ${l.length - falta}</button>` : ''}` : '';
@@ -268,7 +270,7 @@ window.Trocas = (() => {
     x: cbola('#b0124d', '<circle cx="24" cy="26" r="22" fill="#e0457b" opacity=".35"/>'),
     r: cbola('#2b93c9', '<circle cx="38" cy="10" r="7" fill="#2b93c9" stroke="#fff" stroke-width="1.5"/><path d="M31 10h14M38 3v14" stroke="#fff" stroke-width="1"/>'),
     b: cbola('#1fbf7a', '<rect x="3" y="3" width="42" height="42" rx="8" fill="none" stroke="#1fbf7a" stroke-width="2"/>'),
-    m: cbola('#e05b8b', '<path d="M8 18c6-4 10 2 16-2s10 2 16-2" stroke="#e05b8b" stroke-width="2" fill="none"/>')
+    m: cbola('#ee4b4b', '', '<image href="img/sim/mega.png" x="27" y="27" width="22" height="22"/>')
   };
   const caura = (id, cor, op) => `<defs><radialGradient id="${id}"><stop offset=".62" stop-color="${cor}" stop-opacity="${op}"/><stop offset="1" stop-color="${cor}" stop-opacity="0"/></radialGradient></defs><circle cx="24" cy="26" r="23.5" fill="url(#${id})"/>`;
   const CSTAR = '<path d="M24 0.5l2.3 4.8 5.2.6-3.9 3.6 1.1 5.2-4.7-2.7-4.7 2.7 1.1-5.2-3.9-3.6 5.2-.6z" fill="#ffd23f" stroke="#8a6500" stroke-width="1"/>';
@@ -280,13 +282,14 @@ window.Trocas = (() => {
   const ccorgrade = c => hexrgb(c.k) ? `data-cor="k-cus" style="--kr:${hexrgb(c.k)};--kb:${c.k}"` : `data-cor="${c.k ? 'k-' + c.k : campo(c)}"`;
   const qrgb = q => CRGB[q] || hexrgb(q);
   const CQS = [['', 'Padrão'], ['amarelo', 'Amarelo'], ['vermelho', 'Vermelho'], ['azul', 'Azul'], ['preto', 'Preto'], ['branco', 'Branco']];
-  const CTIPOS = [['n', 'Normal'], ['f', 'Fantasias'], ['l', 'Sortudo'], ['o', 'Sombroso'], ['p', 'Purificado'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['b', 'Fundos e localidades'], ['m', 'Mega', 1]];
+  const CTIPOS = [['n', 'Normal'], ['f', 'Fantasias'], ['l', 'Sortudo'], ['o', 'Sombroso'], ['p', 'Purificado'], ['d', 'Dinamax'], ['x', 'Gigantamax'], ['r', 'Regionais'], ['b', 'Fundos e localidades'], ['m', 'Mega']];
   /* coleção = { t: tipo, u: 1 = não variante (só as espécies), s: brilhante, h: 100%, z: 0%, g: 1 = com fêmeas, m: 'xxl'|'xxs', n: nome } */
-  const CPAD = [['Normal', { t: 'n' }], ['Brilhante', { t: 'n', s: 1 }], ['Brilhante 100% (Shundo)', { t: 'n', s: 1, h: 1 }], ['100% (Hundo)', { t: 'n', h: 1 }], ['0% (Nundo)', { t: 'n', z: 1 }], ['Sombroso', { t: 'o' }], ['Purificado', { t: 'p' }], ['Sortudo', { t: 'l' }], ['Fantasias', { t: 'f' }], ['XXL', { t: 'n', m: 'xxl' }], ['XXS', { t: 'n', m: 'xxs' }], ['Dinamax', { t: 'd' }], ['Gigantamax', { t: 'x' }], ['Regionais', { t: 'r' }], ['Fundos e localidades', { t: 'b' }]].map(([n, c]) => ({ ...c, g: 1, n }));
+  const CPAD = [['Normal', { t: 'n' }], ['Brilhante', { t: 'n', s: 1 }], ['Brilhante 100% (Shundo)', { t: 'n', s: 1, h: 1 }], ['100% (Hundo)', { t: 'n', h: 1 }], ['0% (Nundo)', { t: 'n', z: 1 }], ['Sombroso', { t: 'o' }], ['Purificado', { t: 'p' }], ['Sortudo', { t: 'l' }], ['Fantasias', { t: 'f' }], ['XXL', { t: 'n', m: 'xxl' }], ['XXS', { t: 'n', m: 'xxs' }], ['Dinamax', { t: 'd' }], ['Gigantamax', { t: 'x' }], ['Mega', { t: 'm' }], ['Regionais', { t: 'r' }], ['Fundos e localidades', { t: 'b' }]].map(([n, c]) => ({ ...c, g: 1, n }));
   const cmulti = t => 'nrlop'.includes(t);
   /* campo do Firebase de cada coleção; null = combinação que ainda não tem campo */
   const campo = c => {
     if (c.t === 'b') return 'F';
+    if (c.t === 'm') return c.h || c.z || c.m ? null : c.s ? 'u' : 't';
     if (c.t === 'd' || c.t === 'x') return c.h || c.z || c.m ? null : c.s ? BRI[c.t] : c.t;
     if (c.t === 'n') return { '': 'n', s: 's', sh: 'b', sz: 'k', h: 'h', z: 'z', xxl: 'g', xxs: 'q' }[(c.s ? 's' : '') + (c.h ? 'h' : '') + (c.z ? 'z' : '') + (c.m || '')] || null;
     return c.s || c.h || c.z || c.m ? null : c.t;
@@ -311,7 +314,7 @@ window.Trocas = (() => {
   /* itens de cada coleção */
   function citens(c) {
     if (c.t === 'b') return (window.PKF || []).flatMap(f => Array.isArray(f[4]) ? f[4].map(d => { const r = PIDX.get(d); return r && { k: f[0] + '-' + d, dex: d, nome: r[2], img: spr([d, 0]), img2: spr([d, 1]), sub: f[1], bg: `img/f/${f[0]}.jpg` } }) : []).filter(Boolean).sort((a, b) => a.dex - b.dex);
-    const m = campo(c), sh = 'sbeyk'.includes(m), esp = !!c.u && cmulti(c.t);
+    const m = campo(c), sh = 'sbeyku'.includes(m), esp = !!c.u && cmulti(c.t);
     let l = base(m, esp).filter(r => existe(m, r) || m === 'n' && r[4] === 0);
     if (!c.g && !esp) l = l.filter(r => !femea(r));
     return l.map(r => ({ k: r[0], dex: r[3], nome: r[2], nr: r[4] === 0 && !existe(m, r), img: spr(['d', 'e'].includes(r[5]) ? [r[6], sh ? 1 : 0] : [r[1], sh ? 1 : 0]) }));
@@ -371,16 +374,16 @@ window.Trocas = (() => {
       <div class="cl-prog${fim ? ' fim' : ''}"><span class="cl-bar"><i id="clpb" style="width:${pct(f, t)}%"></i></span><span id="clpn">${f} / ${t} (${pct(f, t, 2)}%)</span></div>
       ${fim ? `<p class="dxfim">🏆 Coleção ${esc(c.n)} completa! Você pegou todos os ${t}.</p>` : ''}
       <div class="cl-acoes"><div class="cl-seg" role="group" aria-label="Mostrar">${[['todos', 'Todos'], ['tem', 'Tenho'], ['falta', 'Falta']].map(([k, n]) => `<button type="button" data-t="cfiltro" data-k="${k}" aria-pressed="${cfiltro === k}">${n}</button>`).join('')}</div>
-      <button type="button" class="cp" data-t="cbusca">📋 Copiar busca do jogo</button>${'dx'.includes(c.t) ? `<button type="button" class="dxesp dxbri" data-t="cshiny" aria-pressed="${!!c.s}">✨ Brilhantes</button>` : ''}</div>
+      <button type="button" class="cp" data-t="cbusca">📋 Copiar busca do jogo</button>${'dxm'.includes(c.t) ? `<button type="button" class="dxesp dxbri" data-t="cshiny" aria-pressed="${!!c.s}">✨ Brilhantes</button>` : ''}</div>
       <div class="cl-cores"><span>Cor do cartão</span><label class="cl-cor cl-livre${hexrgb(c.k) ? ' on' : ''}" title="Escolher outra cor" style="--c:${hexrgb(c.k) ? c.k : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" id="clcor" value="${hexrgb(c.k) ? c.k : '#ff7a00'}" aria-label="Escolher outra cor para o cartão"></label></div>
       <input id="clq" type="search" class="cl-q" placeholder="Buscar: nome, #número ou vários (1, 4, 7, 152-160)" aria-label="Buscar na coleção" value="${esc(cq)}" autocomplete="off">
       ${bq && vis.length ? `<div class="dxacts"><button type="button" class="wa" data-t="cvarios" data-v="1"${falta ? '' : ' disabled'}>Marcar ${falta === vis.length ? 'os' : 'os que faltam dos'} ${vis.length}</button>${temv ? `<button type="button" class="cp" data-t="cvarios" data-v="0">Desmarcar ${temv}</button>` : ''}</div>` : ''}
       ${fundo ? '<p class="agn">Fundos de localidade (cidades, estádios, eventos presenciais) e fundos especiais (eventos, temporadas, Dia Comunitário). Cada card é um Pokémon com um desses fundos. Toque para marcar; a bolinha mostra a versão brilhante.</p>' : '<p class="agn">Toque nos Pokémon para marcar ou desmarcar. Salva sozinho. Os de borda tracejada ainda não chegaram ao Pokémon GO.</p>'}
       <div class="cl-chips">${secs.map(([n]) => `<button type="button" class="cl-chip" data-t="cvai" data-k="${n}">${n}</button>`).join('')}</div>
-      <div class="${'sbeyk'.includes(campo(c)) ? 'cl-sh' : ''}">${secs.map(([n, all, v]) => { const [fr, tr] = cconta(c, all), fe = cfech.has(n);
+      <div class="${'sbeyku'.includes(campo(c)) ? 'cl-sh' : ''}">${secs.map(([n, all, v]) => { const [fr, tr] = cconta(c, all), fe = cfech.has(n);
         return `<section class="cl-reg" id="clr-${n}"><div class="cl-rh"><img class="cl-ri" src="img/reg/${n.toLowerCase()}.${n === 'Paldea' ? 'svg' : 'webp'}?v=3" alt=""><div><b>${n}</b><small>${fr} / ${tr} (${pct(fr, tr, 2)}%)</small> <button type="button" class="cl-link" data-t="ctudo" data-k="${n}">${tr && fr === tr ? 'Desmarcar tudo' : 'Selecionar tudo'}</button><button type="button" class="cl-link" data-t="cdobra" data-k="${n}" aria-expanded="${!fe}">${fe ? 'Ver mais ↓' : 'Ver menos ↑'}</button></div></div>
           ${fe ? '' : v.length ? `<div class="${fundo ? 'cl-gridf' : 'cl-grid'}" ${ccorgrade(c)}>${v.map(card).join('')}</div>` : '<p class="agn">Nada aqui com esse filtro.</p>'}</section>` }).join('') || '<p class="agn">Nenhum Pokémon aqui.</p>'}</div>`;
-    cview.l = l; cview.vis = vis; ctopo();
+    cview.l = l; cview.vis = vis; cview.secs = secs; ctopo();
     if (topo) scrollTo(0, $('trocas').getBoundingClientRect().top + scrollY - 70);
   }
   /* barra das regiões grudada logo abaixo do cabeçalho do site; destaca a região que está na tela */
@@ -394,6 +397,11 @@ window.Trocas = (() => {
     for (const b of ch.children) { const on = b.dataset.k === at; if ((b.getAttribute('aria-current') === 'true') !== on) { b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }) } }
   }, { passive: true });
   const credesenha = () => { const y = scrollY; colView(); scrollTo(0, y) };
+  function creg(s) {
+    const e = s && (c => c && c[1])((cview.secs || []).find(x => 'clr-' + x[0] === s.id)); if (!e) return;
+    const [fr, tr] = cconta(cview, e), sm = s.querySelector('.cl-rh small'), bt = s.querySelector('[data-t=ctudo]');
+    if (sm) sm.textContent = `${fr} / ${tr} (${pct(fr, tr, 2)}%)`; if (bt) bt.textContent = tr && fr === tr ? 'Desmarcar tudo' : 'Selecionar tudo';
+  }
   function cprog() {
     const c = cview, [f, t] = cconta(c, c.l); if ($('clpb')) $('clpb').style.width = pct(f, t) + '%'; if ($('clpn')) $('clpn').textContent = `${f} / ${t} (${pct(f, t, 2)}%)`;
     queueMicrotask(() => selo());
@@ -408,7 +416,7 @@ window.Trocas = (() => {
       ${mu ? `<h3>Modo Pokédex</h3><div class="cl-modos"><button type="button" class="cl-modo" data-t="cmodo" data-k="0" aria-pressed="${!nv.u}"><span class="cl-ab"><i>A</i><i>B</i><i>C</i></span>Multivariante</button><button type="button" class="cl-modo" data-t="cmodo" data-k="1" aria-pressed="${!!nv.u}"><span class="cl-ab"><i>A</i></span>Não variante</button></div>
       <p class="cl-expl">${nv.u ? 'Uma de cada espécie (as 1025), igual ao contador da Pokédex do jogo.' : 'Formas, regionais e variações (Unown, Vivillon, Castform...) aparecem todas. O total não bate com o contador do jogo.'}</p>` : ''}
       ${'ndx'.includes(nv.t) || mu && !nv.u ? '<h3>Outras características</h3>' : ''}
-      <div class="cl-opts">${'ndx'.includes(nv.t) ? `<label class="cl-sw">✨ Brilhante<input type="checkbox" data-k="s"${nv.s ? ' checked' : ''}></label>` : ''}
+      <div class="cl-opts">${'ndxm'.includes(nv.t) ? `<label class="cl-sw">✨ Brilhante<input type="checkbox" data-k="s"${nv.s ? ' checked' : ''}></label>` : ''}
       ${nv.t === 'n' ? `<label class="cl-sw">${nv.s ? '🌟 100% (Shundo)' : '💯 100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label><label class="cl-sw">${nv.s ? '⚫ 0% brilhante (Nundo)' : '⚫ 0% (Nundo)'}<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>
       <div class="cl-sw cl-full">Tamanho<span class="cl-seg2">${[['', 'Todos'], ['xxl', 'XXL'], ['xxs', 'XXS']].map(([k, n]) => `<button type="button" data-t="ctam" data-k="${k}" aria-pressed="${(nv.m || '') === k}">${n}</button>`).join('')}</span></div>` : ''}
       ${mu && !nv.u ? `<label class="cl-sw">♀♂ Gênero (fêmeas separadas)<input type="checkbox" data-k="g"${nv.g ? ' checked' : ''}></label>` : ''}
@@ -455,7 +463,7 @@ window.Trocas = (() => {
     else if (t === 'cpk') {
       const c = cview, key = c.t === 'b' ? k : +k, x = c.l.find(y => y.k === key); if (!x) return;
       const v = !ctem(c, x); if (c.t === 'b' && v && (FSET.size + 1) * 20 / 6 > 4500) return ctoast('Chegou no limite de fundos marcados.');
-      cpoe(c, x, v); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); cprog(); cguarda();
+      cpoe(c, x, v); b.classList.toggle('on', v); b.setAttribute('aria-pressed', v); cprog(); cguarda(); creg(b.closest('.cl-reg'));
       if (cfiltro !== 'todos') b.remove();
     }
     else if (t === 'cbusca') { const l = cview.vis; if (!l.length) return ctoast('Nada para copiar com esse filtro'); const s = cbusca(cview, l); (navigator.clipboard ? navigator.clipboard.writeText(s) : Promise.reject()).then(() => ctoast('Copiado! Cole na busca da bolsa do jogo'), () => prompt('Copie o texto:', s)) }
@@ -586,7 +594,7 @@ window.Trocas = (() => {
       if (window.Leitor && DX) window.Leitor.abre({ PD, spr, marca: l => { let n = 0; for (const [m, x] of l) if (DX[m] && !tem(DX[m], x)) { DX[m][x >> 3] |= 1 << (x & 7); n++ } if (n) { if (cview) credesenha(); else if ($('dxgrid')) dgrid(); else colList(); dsujo = true; dsalva() } return n } });
     }
     else if (t === 'desp') { desp = !desp; try { localStorage.setItem('dex-esp', desp ? '1' : '0') } catch (x) { } b.setAttribute('aria-pressed', desp); dgrid() }
-    else if (t === 'dmod') { dm = 'ey'.includes(dm) && 'dx'.includes(k) ? BRI[k] : k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
+    else if (t === 'dmod') { dm = 'eyu'.includes(dm) && 'dxt'.includes(k) ? BRI[k] : k; root.querySelectorAll('[data-t=dmod]').forEach(x => x.setAttribute('aria-selected', x === b)); dgrid() }
     else if (t === 'dshiny') { dm = BRI[dm] || dm; dgrid() }
     else if (t === 'dxall') {
       const v = b.dataset.v === '1', u = DX[dm], l = dvis.filter(r => !!tem(u, r[0]) !== v);

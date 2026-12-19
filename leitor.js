@@ -145,6 +145,7 @@ const LC = (() => {
   const TAG = [['sh', '✨', 'Brilhante'], ['so', '🟣', 'Sombroso'], ['pu', '⚪', 'Purificado'], ['lu', '🍀', 'Sortudo'], ['dy', '🔴', 'Dinamax'], ['gm', '🔺', 'Gigantamax']];
   function destinos(r, t) {
     if (r[5] === 'c') return [['f', r[0]]];
+    if (r[5] === 't' || r[5] === 'u') { const o = X.PD.find(x => x[5] === (t.sh ? 'u' : 't') && x[1] === r[1]); return o ? [[o[5], o[0]]] : [] }
     const esp = r[5] === 'r' ? X.PD.find(x => x[1] === r[3]) || r : r, out = [];
     if (t.dy || t.gm) {
       const kd = t.gm ? 'x' : 'd', l = X.PD.filter(x => x[5] === kd && x[3] === r[3]), m = l.find(x => kd === 'd' ? x[6] === r[1] : true) || l[0];
@@ -232,7 +233,7 @@ const LC = (() => {
   function busca(e) {
     const q = e.target.closest('[data-l=q]'); if (!q) return;
     const i = +q.dataset.i, it = ITENS[i], s = norm(q.value.trim()), n = +s.replace('#', '');
-    const l = !s ? [] : X.PD.filter(r => !'dxey'.includes(r[5] || '-') && (n ? r[3] === n : norm(r[2]).includes(s))).slice(0, 12);
+    const l = !s ? [] : X.PD.filter(r => !'dxeyu'.includes(r[5] || '-') && (n ? r[3] === n : norm(r[2]).includes(s))).slice(0, 12);
     document.getElementById('ltr').innerHTML = l.map(r => `<button type="button" data-l="alt" data-i="${i}" data-b="${r[0]}"><img src="${img(r[0], it.tg.sh)}" alt=""><span>${esc(r[2])}</span></button>`).join('');
   }
   function clique(e) {
