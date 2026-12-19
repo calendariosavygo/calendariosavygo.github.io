@@ -4,7 +4,7 @@
 const fs = require('fs');
 const UA = { 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131 Safari/537.36' };
 const OUT = 'rocket.json';
-const CPM = { 8: 0.39956728, 13: 0.49985844 };
+const CPM = { 8: 0.3752356, 13: 0.48168495 };
 const cp = (s, l) => Math.max(10, Math.floor((s.a + 15) * Math.sqrt(s.b + 15) * Math.sqrt(s.s + 15) * CPM[l] ** 2 / 10));
 const ent = s => s.replace(/&amp;/g, '&').replace(/&#0?39;|&rsquo;/g, "'").replace(/&ldquo;|&rdquo;/g, '"').replace(/&nbsp;/g, ' ').replace(/&eacute;/g, 'é').replace(/<[^>]+>/g, '').trim();
 const TIPO = { normal: 'Normal', fire: 'Fogo', water: 'Água', grass: 'Planta', electric: 'Elétrico', ice: 'Gelo', fighting: 'Lutador', poison: 'Venenoso', ground: 'Terrestre', flying: 'Voador', psychic: 'Psíquico', bug: 'Inseto', rock: 'Pedra', ghost: 'Fantasma', dragon: 'Dragão', dark: 'Sombrio', steel: 'Aço', fairy: 'Fada' };
