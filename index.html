@@ -480,7 +480,7 @@ addEventListener('touchend',async()=>{if(y0===null)return;y0=null;if(dy>=80){el.
   const passo=(n,ic,t)=>`<li><span class="ipn">${n}</span><span class="ipi">${IC[ic]}</span><span>${t}</span></li>`;
   function tutorial(){
     let d=document.getElementById('instd');
-    if(!d){d=document.createElement('dialog');d.id='instd';d.setAttribute('aria-label','Como instalar o app');document.body.append(d)}
+    if(!d){d=document.createElement('dialog');d.id='instd';d.setAttribute('aria-label','Como instalar o app');document.body.append(d);d.addEventListener('click',e=>{if(e.target===d||e.target.closest('[data-x]'))d.close()})}
     const so=ios?'ios':'and';
     d.innerHTML=`<div class="dh"><div><p>App no celular</p><h2>Instalar o SavyGO</h2></div><button class="x" data-x aria-label="Fechar">×</button></div><div class="db">
       ${app?'<p class="note">O app já está instalado neste aparelho. 🎉</p>':''}
