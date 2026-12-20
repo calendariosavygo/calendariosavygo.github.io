@@ -463,14 +463,17 @@ window.Trocas = (() => {
   let trv = null;
   const trnivel = () => { const i = $('trnv'); if (i && trv) { const n = Math.round(+i.value); trv.l = n >= 1 && n <= 80 ? n : 0 } };
   const trcod = o => TREINADOR.cod(o);
+  /* Calendário: só 10 treinadores liberados (5 homens, 5 mulheres), liberados primeiro na lista; os outros aparecem apagados e não dá para escolher */
+  const TRLIV = [0, 1, 2, 5, 8, 13, 16, 21, 30, 40], trlivre = i => !window.TREINADOR || window.DEXABERTO || TRLIV.includes(+i);
+  const trordem = n => { const a = Array.from({ length: n }, (_, i) => i); return window.DEXABERTO ? a : [...a.filter(trlivre), ...a.filter(i => !trlivre(i))] };
   function trjanela() {
     const T = window.TREINADOR, d = $('cldlg'), o = trv, tm = T.TIME[o.t], sy = d.open ? d.scrollTop : 0;
-    const bt = (g, k, ins) => `<button type="button" class="tr-op" data-t="ctrop" data-g="${g}" data-k="${k}" aria-pressed="${String(o[g]) === String(k)}">${ins}</button>`;
+    const bt = (g, k, ins) => `<button type="button" class="tr-op" data-t="ctrop" data-g="${g}" data-k="${k}" aria-pressed="${String(o[g]) === String(k)}"${g === 's' && !trlivre(k) ? ' disabled' : ''}>${ins}</button>`;
     d.innerHTML = `<div class="cl-dl tr-dl"><button type="button" class="cl-x" data-t="cfecha" aria-label="Fechar">×</button><h2>Meu treinador</h2>
       <div class="tr-wrap"><div class="tr-prev"${tm ? ` style="--tm:${tm[1]}"` : ''}>${T.svg(trcod(o), 5)}<span><small>${T.tit(o)}${tm ? ' · ' + tm[0] : ''}</small><b>${esc(mine && mine.nick || 'Convidado')}</b>${o.l ? `<i class="tr-nv">Nível ${o.l}</i>` : ''}</span></div><div class="tr-col">
       <h3>Nível no Pokémon GO</h3><label class="tr-lv"><input id="trnv" type="number" inputmode="numeric" min="1" max="80" placeholder="1 a 80" value="${o.l || ''}"><small>opcional</small></label>
       <h3>Time</h3><div class="tr-ops tr-tm">${['v', 'm', 'i', '-'].map(k => bt('t', k, T.TIME[k] ? temb(k) + `<small>${T.TIME[k][0]}</small>` : '<span class="tr-sem">—</span><small>Nenhum</small>')).join('')}</div>
-      <h3>Treinador</h3><div class="tr-ops tr-sp">${Array.from({ length: T.N }, (_, i) => bt('s', i, `<img src="${T.src(i)}" alt="" loading="lazy">`)).join('')}</div>
+      <h3>Treinador</h3><div class="tr-ops tr-sp">${trordem(T.N).map(i => bt('s', i, `<img src="${T.src(i)}" alt="" loading="lazy">`)).join('')}</div>
       ${mine ? '' : '<p class="agn">O nick aparece aqui quando você tiver cadastro no Mural de trocas.</p>'}</div></div>
       <div class="cl-fim"><button type="button" class="wa" data-t="ctrsalva"${o.s < 0 ? ' disabled' : ''}>Salvar treinador</button></div></div>`;
     if (!d.open) d.showModal(); d.scrollTop = sy;
@@ -485,6 +488,8 @@ window.Trocas = (() => {
     let nv = p.querySelector('.tr-nv'); if (o.l) { if (!nv) { nv = document.createElement('i'); nv.className = 'tr-nv'; p.querySelector('span').appendChild(nv) } nv.textContent = 'Nível ' + o.l } else if (nv) nv.remove();
     const sv = d.querySelector('[data-t=ctrsalva]'); if (sv) sv.disabled = o.s < 0;
   }
+  /* Calendário (sem window.DEXABERTO): Living Dex limitada. Só Normal e Fantasias (com Brilhante, 100%, 0% e gênero; sem XXL/XXS); o resto aparece apagado, sem aviso, e não abre. O DexGOPro não tem esse limite */
+  const CAL = !window.DEXABERTO, CALTP = 'nf', CALOK = c => CALTP.includes(c.t) && !c.m, CTRAVA = c => CAL && !CALOK(c);
   function colList() {
     cview = null; const CC = COLS.map(c => cconta(c)), TR = CC.filter(([f, t]) => t && f === t).length;
     const MT = COLS.flatMap((c, i) => (c.mt || []).map(r => { const g = CREG.find(x => x[0] === r); if (!g) return null; const [f, t] = cconta(c, citens(c).filter(x => x.dex >= g[1] && x.dex <= g[2])); return { c, i, r, f, t } }).filter(Boolean));
@@ -495,7 +500,7 @@ window.Trocas = (() => {
       ${OFL ? '<p class="note dxofl">📴 Sem internet: mostrando a cópia salva no aparelho. O que você marcar fica guardado e sobe sozinho quando a internet voltar.</p>' : ''}
       <div class="cl-hw"><h3 class="cl-h">Minhas coleções</h3><span class="cl-trof${TR ? '' : ' zero'}" title="Coleções completas">${CTROF('cl-tsv')}<b>${TR}</b> <small>${TR === 1 ? 'troféu' : 'troféus'} de ${COLS.length}</small></span></div>
       <div class="cl-cols">${COLS.map((c, i) => { const [f, t] = CC[i];
-        return `<div class="cl-col${t && f === t ? ' fim' : ''}${qrgb(c.q) ? ' cq' : ''}" data-i="${i}"${qrgb(c.q) ? ` style="--q:${qrgb(c.q)}"` : ''}><button type="button" class="cl-abre" data-t="cabre" data-i="${i}">${t && f === t ? `<span class="cl-taca" title="Coleção completa!">${CTROF('')}</span>` : ''}${cicone(c)}<span class="cl-ct"><b>${esc(c.n)}</b><span class="cl-tags">${ctags(c, 1)}</span><span class="cl-bar"><i style="width:${pct(f, t)}%"></i></span><small>${t && f === t ? '<b class="cl-ok">Completa!</b> ' : ''}${nbr(f)} / ${nbr(t)} (${pcb(f, t)}%)</small></span></button><button type="button" class="cl-mov" data-i="${i}" aria-label="Arrastar para mudar a ordem de ${esc(c.n)}" title="Segure e arraste para mudar a ordem">⠿</button><button type="button" class="cl-del" data-t="cdel" data-i="${i}" aria-label="Apagar a coleção ${esc(c.n)}" title="Apagar coleção">🗑</button><label class="cl-qdot" title="Cor da coleção" style="--c:${qrgb(c.q) ? 'rgb(' + qrgb(c.q) + ')' : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" class="clq" data-i="${i}" value="${hexrgb(c.q) ? c.q : '#4f8cff'}" aria-label="Escolher a cor da coleção ${esc(c.n)}"></label></div>` }).join('')}
+        const tv = CTRAVA(c); return `<div class="cl-col${tv ? ' trava' : ''}${t && f === t ? ' fim' : ''}${qrgb(c.q) ? ' cq' : ''}" data-i="${i}"${qrgb(c.q) ? ` style="--q:${qrgb(c.q)}"` : ''}><button type="button" class="cl-abre" data-t="${tv ? 'cnada' : 'cabre'}" data-i="${i}"${tv ? ' aria-disabled="true" aria-label="' + esc(c.n) + ': indisponível"' : ''}>${t && f === t ? `<span class="cl-taca" title="Coleção completa!">${CTROF('')}</span>` : ''}${cicone(c)}<span class="cl-ct"><b>${esc(c.n)}</b><span class="cl-tags">${ctags(c, 1)}</span><span class="cl-bar"><i style="width:${pct(f, t)}%"></i></span><small>${t && f === t ? '<b class="cl-ok">Completa!</b> ' : ''}${nbr(f)} / ${nbr(t)} (${pcb(f, t)}%)</small></span></button><button type="button" class="cl-mov" data-i="${i}" aria-label="Arrastar para mudar a ordem de ${esc(c.n)}" title="Segure e arraste para mudar a ordem">⠿</button><button type="button" class="cl-del" data-t="cdel" data-i="${i}" aria-label="Apagar a coleção ${esc(c.n)}" title="Apagar coleção">🗑</button><label class="cl-qdot" title="Cor da coleção" style="--c:${qrgb(c.q) ? 'rgb(' + qrgb(c.q) + ')' : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" class="clq" data-i="${i}" value="${hexrgb(c.q) ? c.q : '#4f8cff'}" aria-label="Escolher a cor da coleção ${esc(c.n)}"></label></div>` }).join('')}
       <button type="button" class="cl-col cl-nova" data-t="cnova">➕ Nova coleção</button></div>
       <p class="agn">Apagar uma coleção não apaga as marcações: se criar de novo, elas voltam. Coleções com as mesmas características mostram as mesmas marcações.</p>
       ${ABAS ? '<button type="button" class="link" data-t="cold">Ver no formato antigo (abas)</button>' : ''}<dialog id="cldlg" class="cl-dlg"></dialog>`;
@@ -572,13 +577,13 @@ window.Trocas = (() => {
   function cjanela() {
     const d = $('cldlg'), mu = cmulti(nv.t), ok = !!campo(nv);
     d.innerHTML = `<form method="dialog" class="cl-dl" data-f="cnova"><button type="button" class="cl-x" data-t="cfecha" aria-label="Fechar">×</button><h2>Nova coleção</h2>
-      <h3>Tipo de coleção</h3><div class="cl-tipos">${CTIPOS.map(([k, n, breve]) => `<button type="button" class="cl-tipo" data-t="ctipo" data-k="${k}" aria-pressed="${nv.t === k}"${breve ? ' disabled' : ''}>${CICO[k]}${n}${breve ? '<em>em breve</em>' : ''}</button>`).join('')}</div>
+      <h3>Tipo de coleção</h3><div class="cl-tipos">${CTIPOS.map(([k, n, breve]) => `<button type="button" class="cl-tipo" data-t="ctipo" data-k="${k}" aria-pressed="${nv.t === k}"${breve || CAL && !CALTP.includes(k) ? ' disabled' : ''}>${CICO[k]}${n}${breve ? '<em>em breve</em>' : ''}</button>`).join('')}</div>
       ${mu ? `<h3>Modo Pokédex</h3><div class="cl-modos"><button type="button" class="cl-modo" data-t="cmodo" data-k="0" aria-pressed="${!nv.u}"><span class="cl-ab"><i>A</i><i>B</i><i>C</i></span>Multivariante</button><button type="button" class="cl-modo" data-t="cmodo" data-k="1" aria-pressed="${!!nv.u}"><span class="cl-ab"><i>A</i></span>Não variante</button></div>
       <p class="cl-expl">${nv.u ? 'Uma de cada espécie (as 1025), igual ao contador da Pokédex do jogo.' : 'Formas, regionais e variações (Unown, Vivillon, Castform...) aparecem todas. O total não bate com o contador do jogo.'}</p>` : ''}
       <h3>Outras características</h3>
       <div class="cl-opts">${true ? `<label class="cl-sw">✨ Brilhante<input type="checkbox" data-k="s"${nv.s ? ' checked' : ''}></label>` : ''}
       ${'nolp'.includes(nv.t) ? `<label class="cl-sw">${nv.s ? '🌟 100% (Shundo)' : '💯 100% (Hundo)'}<input type="checkbox" data-k="h"${nv.h ? ' checked' : ''}></label>${'pl'.includes(nv.t) ? '' : `<label class="cl-sw">${nv.s ? '⚫ 0% brilhante (Nundo)' : '⚫ 0% (Nundo)'}<input type="checkbox" data-k="z"${nv.z ? ' checked' : ''}></label>`}
-      <div class="cl-sw cl-full">Tamanho<span class="cl-seg2">${[['', 'Todos'], ['xxl', 'XXL'], ['xxs', 'XXS']].map(([k, n]) => `<button type="button" data-t="ctam" data-k="${k}" aria-pressed="${(nv.m || '') === k}">${n}</button>`).join('')}</span></div>` : ''}
+      <div class="cl-sw cl-full">Tamanho<span class="cl-seg2">${[['', 'Todos'], ['xxl', 'XXL'], ['xxs', 'XXS']].map(([k, n]) => `<button type="button" data-t="ctam" data-k="${k}" aria-pressed="${(nv.m || '') === k}"${CAL && k ? ' disabled' : ''}>${n}</button>`).join('')}</span></div>` : ''}
       ${mu && !nv.u ? `<label class="cl-sw">♀♂ Gênero (fêmeas separadas)<input type="checkbox" data-k="g"${nv.g ? ' checked' : ''}></label>` : ''}
       </div>${ok ? '' : '<p class="err">Essa combinação não existe no jogo.</p>'}
       <h3>Nome da coleção</h3><input type="text" id="clnome" maxlength="30" placeholder="${esc(CNOME(nv))}" value="${esc(nv.n || '')}">
@@ -616,6 +621,7 @@ window.Trocas = (() => {
     else if (t === 'cfiltro') { cfiltro = k; credesenha() }
     else if (t === 'cmx') dmx(k);
     else if (t === 'cmeta') { const m = new Set(COLS[cvi].mt || []); if (m.has(k)) m.delete(k); else { if (COLS.reduce((s, c) => s + (c.mt || []).length, 0) >= 6) return ctoast('Até 6 metas. Tire uma para fixar outra.'); m.add(k) } if (m.size) COLS[cvi].mt = [...m]; else delete COLS[cvi].mt; cview.mt = COLS[cvi].mt; cguarda(); credesenha(); ctoast(m.has(k) ? '🎯 Meta fixada na lista de coleções' : 'Meta removida') }
+    else if (t === 'cmetavai' && CTRAVA(COLS[+b.dataset.i])) { }
     else if (t === 'cmetavai') { cview = { ...COLS[+b.dataset.i] }; cvi = +b.dataset.i; cfiltro = 'todos'; cfech = new Set(); cq = ''; colView(1); setTimeout(() => { const s = $('clr-' + k); if (s) scrollTo(0, s.getBoundingClientRect().top + scrollY - 120) }, 60) }
     else if (t === 'cfv') { cfv = k; try { localStorage.setItem('fundos-vista', k) } catch (e) { } credesenha() }
     else if (t === 'cftipo') { cftipo = k; credesenha() }
