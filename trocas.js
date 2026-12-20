@@ -395,7 +395,8 @@ window.Trocas = (() => {
   const cpoe = (c, x, v) => { if (c.t === 'b') return v ? FS(c).add(x.k) : FS(c).delete(x.k); const u = DX[campo(c)]; if (v) u[x.k >> 3] |= 1 << (x.k & 7); else u[x.k >> 3] &= ~(1 << (x.k & 7)) };
   const cconta = (c, l = citens(c)) => { const v = l.filter(x => !x.nr); return [v.filter(x => ctem(c, x)).length, v.length] };
   const pct = (f, t, n = 1) => (t ? f / t * 100 : 0).toFixed(n), pcb = (f, t, n) => pct(f, t, n).replace('.', ','), nbr = n => (+n).toLocaleString('pt-BR');
-  const ctags = (c, cu) => [cmulti(c.t) && (c.u ? (cu ? 'Única' : 'Não variante') : (cu ? 'Multi' : 'Multivariante')), c.s && '✨ Brilhante', c.h && '100%', c.z && '0%', cmulti(c.t) && !c.u && c.g && (cu ? '♀♂' : '♀♂ Gênero'), c.m && c.m.toUpperCase()].filter(Boolean).map(t => `<span class="cl-tag">${t}</span>`).join('');
+  const CGEN = '<svg class="cl-gen" viewBox="0 0 28 16" role="img" aria-label="fêmea e macho"><g class="f"><circle cx="6" cy="5.6" r="3.6"/><path d="M6 9.2v5.3M3.6 12.2h4.8"/></g><g class="m"><circle cx="18.4" cy="10.2" r="3.6"/><path d="m21 7.6 4-4M21.6 3.6h3.4V7"/></g></svg>';
+  const ctags = (c, cu) => [cmulti(c.t) && (c.u ? (cu ? 'Única' : 'Não variante') : (cu ? 'Multi' : 'Multivariante')), c.s && '✨ Brilhante', c.h && '100%', c.z && '0%', cmulti(c.t) && !c.u && c.g && (cu ? CGEN : CGEN + 'Gênero'), c.m && c.m.toUpperCase()].filter(Boolean).map(t => `<span class="cl-tag">${t}</span>`).join('');
   const cguarda = () => { dsujo = true; clearTimeout(dtimer); dtimer = setTimeout(dsalva, 1200); if ($('dxst')) $('dxst').textContent = '…' };
   function ctoast(t) { let e = $('cltoast'); if (!e) { e = document.createElement('div'); e.id = 'cltoast'; e.className = 'cl-toast'; document.body.appendChild(e) } e.textContent = t; e.classList.add('on'); clearTimeout(e._t); e._t = setTimeout(() => e.classList.remove('on'), 2400) }
   /* idioma do jogo para a busca: pergunta sempre; a última escolha vem primeiro */
@@ -555,11 +556,13 @@ window.Trocas = (() => {
   let cgr = [];
   const ctopo = () => { cgr = [...document.querySelectorAll('body *')].filter(e => !e.closest('.cl-chips,.subir,.cl-toast,dialog') && /fixed|sticky/.test(getComputedStyle(e).position)); cmede() };
   const cmede = () => { let b = 0; for (const e of cgr) { const r = e.getBoundingClientRect(); if (r.height && r.top <= 2 && r.bottom > 0 && r.height < innerHeight / 3) b = Math.max(b, r.bottom) } document.documentElement.style.setProperty('--cltopo', Math.round(b) + 'px'); return b };
+  /* vai até a região; no fim confere e corrige (imagem que carrega no caminho muda a altura) */
+  const cpula = s => { const alvo = () => Math.max(0, s.getBoundingClientRect().top + scrollY - cfaixa()); let ok = 0; scrollTo({ top: alvo(), behavior: 'smooth' }); const fim = () => { if (ok++) return; removeEventListener('scrollend', fim); const y = alvo(); if (Math.abs(y - scrollY) > 4) scrollTo({ top: y }) }; addEventListener('scrollend', fim); setTimeout(fim, 1500) };
   const cfaixa = () => { const ch = document.querySelector('.cl-chips'); return cmede() + (ch ? ch.offsetHeight : 0) + 8 };
   addEventListener('scroll', () => {
     const ch = document.querySelector('.cl-chips'); if (!ch) return; const y = cfaixa() + 4; let at = null;
     for (const s of document.querySelectorAll('.cl-reg')) if (s.getBoundingClientRect().top <= y) at = s.id.slice(4);
-    for (const b of ch.children) { const on = b.dataset.k === at; if ((b.getAttribute('aria-current') === 'true') !== on) { b.setAttribute('aria-current', on); if (on) b.scrollIntoView({ block: 'nearest', inline: 'center' }) } }
+    for (const b of ch.children) { const on = b.dataset.k === at; if ((b.getAttribute('aria-current') === 'true') !== on) { b.setAttribute('aria-current', on); if (on) ch.scrollTo({ left: b.offsetLeft - (ch.clientWidth - b.offsetWidth) / 2, behavior: 'smooth' }) } }
   }, { passive: true });
   const credesenha = () => { const y = scrollY; colView(); scrollTo(0, y) };
   function creg(s) {
@@ -627,7 +630,7 @@ window.Trocas = (() => {
     else if (t === 'cftipo') { cftipo = k; credesenha() }
     else if (t === 'cfundo') cfundoDlg(+k);
     else if (t === 'cshiny') { cview.s = cview.s ? 0 : 1; credesenha() }
-    else if (t === 'cvai') { const s = $('clr-' + k); if (s) scrollTo({ top: s.getBoundingClientRect().top + scrollY - cfaixa(), behavior: 'smooth' }) }
+    else if (t === 'cvai') { const s = $('clr-' + k); if (s) cpula(s) }
     else if (t === 'cdobra') { cfech.has(k) ? cfech.delete(k) : cfech.add(k); credesenha() }
     else if (t === 'ctudo' || t === 'cvarios') {
       const c = cview, r = CREG.find(x => x[0] === k), l = (t === 'ctudo' ? c.l.filter(x => r && !(c.t === 'b' && cfv === 'fd') ? x.dex >= r[1] && x.dex <= r[2] : x.fam === k) : c.vis).filter(x => !x.nr || ctem(c, x));
