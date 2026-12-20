@@ -7,7 +7,9 @@ self.addEventListener('fetch', e => {
   /* Firebase (versão fixa no endereço): guarda para a Living Dex abrir sem internet */
   if (r.method === 'GET' && u.hostname === 'www.gstatic.com' && u.pathname.startsWith('/firebasejs/')) return e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) { const c = res.clone(); caches.open(C).then(k => k.put(r, c)) } return res })));
   if (r.method !== 'GET' || u.origin !== location.origin) return;
-  e.respondWith(fetch(r).then(res => {
+  /* Página e scripts: sempre confere no servidor se mudou (sem esperar os 10 min do cache do GitHub); se não mudou, não baixa de novo */
+  const nv = r.mode === 'navigate' || /\.(js|css|html)$/.test(u.pathname) || u.pathname === '/';
+  e.respondWith(fetch(r, nv ? { cache: 'no-cache' } : undefined).then(res => {
     if (res.ok && !u.pathname.endsWith('.json')) { const c = res.clone(); caches.open(C).then(k => k.put(r, c)) }
     return res;
   }).catch(() => caches.match(r, { ignoreSearch: r.mode === 'navigate' }).then(m => m || caches.match('/', { ignoreSearch: true }))));
