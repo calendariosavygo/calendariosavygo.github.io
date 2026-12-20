@@ -194,7 +194,7 @@ window.DexMais = (() => {
     const med = i => ['🥇', '🥈', '🥉'][i] || (i + 1) + 'º';
     caixa(T + `<p class="dmn">Quem quiser entra e aparece aqui com troféus (coleções completas) e badges. Ninguém vê a sua coleção, só esses números.</p>
       <div class="dmf" style="margin:0 0 10px">${eu ? `<button type="button" class="${eu.rk ? '' : 'wa'}" data-dm="rk">${eu.rk ? 'Sair do ranking' : '🏅 Entrar no ranking'}</button>` : '<p class="dmn">Crie seu perfil no Mural de trocas para entrar no ranking.</p>'}</div>
-      ${r.length ? `<ol class="dmrk">${r.map((p, i) => { const t = A.BDM[A.bdtop(p)]; return `<li class="${eu && p.uid === eu.uid ? 'eu' : ''}"><span class="ps">${med(i)}</span><span class="nm"><b>${A.esc(p.nick)}</b>${t ? `<small>${t[1]} ${t[2]}</small>` : ''}</span><span class="nr">🏆 ${p.tr}<small>🎖️ ${nb(p)}</small></span></li>` }).join('')}</ol>` : '<p class="dmn">Ninguém entrou ainda. Seja o primeiro!</p>'}`);
+      ${r.length ? `<ol class="dmrk">${r.map((p, i) => { const t = A.BDM[A.bdtop(p)]; return `<li class="${eu && p.uid === eu.uid ? 'eu' : ''}"><span class="ps">${med(i)}</span><span class="nm"><b>${A.avsvg ? A.avsvg(p.av, 1.2) : ''}${A.esc(p.nick)}</b>${t ? `<small>${t[1]} ${t[2]}</small>` : ''}</span><span class="nr">🏆 ${p.tr}<small>🎖️ ${nb(p)}</small></span></li>` }).join('')}</ol>` : '<p class="dmn">Ninguém entrou ainda. Seja o primeiro!</p>'}`);
     const b = dl.querySelector('[data-dm=rk]');
     if (b) b.onclick = async () => { b.disabled = true; try { await A.rkSet(!eu.rk); ranking(A) } catch (e) { b.disabled = false; A.ctoast('Não deu para salvar agora. Tente mais tarde.') } };
   }

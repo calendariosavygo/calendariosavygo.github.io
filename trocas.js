@@ -76,7 +76,7 @@ window.Trocas = (() => {
       recover: async (code, pin) => { await open(); await own(code, pin); set('eu', code); DSV = null },
       save: async (p, pin) => {
         await open(); if (pin) await own(p.code, pin);
-        await fs.setDoc(ref('trocas', p.code), { nick: p.nick, have: p.have.map(key), want: p.want.map(key), ...(p.bd ? { bd: p.bd, bx: p.bx || '' } : {}), ...(p.rk ? { rk: true } : {}), ...(p.tr ? { tr: p.tr } : {}), at: fs.serverTimestamp() });
+        await fs.setDoc(ref('trocas', p.code), { nick: p.nick, have: p.have.map(key), want: p.want.map(key), ...(p.bd ? { bd: p.bd, bx: p.bx || '' } : {}), ...(p.rk ? { rk: true } : {}), ...(p.tr ? { tr: p.tr } : {}), ...(p.av || DXE.av ? { av: p.av || DXE.av } : {}), at: fs.serverTimestamp() });
         set('eu', p.code); DSV = null;
       },
       remove: async () => { await open(); const c = get('eu'); DSV = null; await fs.deleteDoc(ref('trocas', c)); await fs.deleteDoc(ref('dex', c)); await fs.deleteDoc(ref('donos', c)); set('eu', '') },
@@ -104,7 +104,7 @@ window.Trocas = (() => {
 
   let all = [], mine = null, draft = null, q = '';
   const clean = p => ({
-    uid: p.uid, nick: String(p.nick || '').slice(0, 20), bd: String(p.bd || '').replace(/[^a-z0-9,]/g, '').slice(0, 160), bx: String(p.bx || '').replace(/[^a-z0-9]/g, '').slice(0, 12), rk: p.rk === true, tr: Math.max(0, Math.min(99, p.tr | 0)), code: String(p.code || '').replace(/\D/g, '').slice(0, 12),
+    uid: p.uid, nick: String(p.nick || '').slice(0, 20), av: /^t\d\d[vmi-](\d\d)?$/.test(p.av || '') ? p.av : '', bd: String(p.bd || '').replace(/[^a-z0-9,]/g, '').slice(0, 160), bx: String(p.bx || '').replace(/[^a-z0-9]/g, '').slice(0, 12), rk: p.rk === true, tr: Math.max(0, Math.min(99, p.tr | 0)), code: String(p.code || '').replace(/\D/g, '').slice(0, 12),
     ...Object.fromEntries(['have', 'want'].map(k => [k, (p[k] || []).filter(x => NAME.has(x[0]) && (x[2] == null || x[2] === 0 || FUN.has(x[2]))).slice(0, MAX)]))
   });
   const load = async () => {
@@ -160,7 +160,7 @@ window.Trocas = (() => {
   /* cada modalidade tem o seu campo no Firebase. Antes, Fantasias, Dinamax e Gigantamax ficavam no campo da Normal (bits próprios):
      ao carregar, essas marcações antigas passam para o campo certo; ao salvar, saem da Normal */
   const NOVAS = 'fdxey', BNOVA = PD.filter(r => 'cdxey'.includes(r[5] || '-')).map(r => r[0]);
-  const dxload = m => { DXE = { c: m.c, ...Object.fromEntries([...FK.n, ...FK.s].map(k => [k, m[k]])) }; COLS = null; cview = null; const d = Object.fromEntries(MOD.map(([k]) => [k, unb(m[k])])); for (const k of NOVAS) for (const b of BNOVA) if (tem(d.n, b)) d[k][b >> 3] |= 1 << (b & 7); for (const k of NOVAS) for (const r of base(k)) d.n[r[0] >> 3] &= ~(1 << (r[0] & 7)); for (const b of BNOVA) d.n[b >> 3] &= ~(1 << (b & 7)); return d };
+  const dxload = m => { DXE = { c: m.c, av: m.av, ...Object.fromEntries([...FK.n, ...FK.s].map(k => [k, m[k]])) }; COLS = null; cview = null; const d = Object.fromEntries(MOD.map(([k]) => [k, unb(m[k])])); for (const k of NOVAS) for (const b of BNOVA) if (tem(d.n, b)) d[k][b >> 3] |= 1 << (b & 7); for (const k of NOVAS) for (const r of base(k)) d.n[r[0] >> 3] &= ~(1 << (r[0] & 7)); for (const b of BNOVA) d.n[b >> 3] &= ~(1 << (b & 7)); return d };
   /* o que existe em cada modalidade no GO (window.PKA, gerado por disponiveis.js). Só isso entra na conta,
      para a dex poder ser completada. Na Normal, os que ainda não chegaram aparecem tracejados, fora da conta. */
   const PKA = window.PKA || {}, DK = { n: 'n', h: 'n', z: 'n', g: 'n', q: 'n', s: 's', b: 's', k: 's', o: 'o', p: 'o', l: 'l', v: 'v', w: 'v', sf: 'c' };
@@ -351,7 +351,7 @@ window.Trocas = (() => {
     const s = u.length ? b64(u) : ''; return { ...Object.fromEntries(K.map((k, n) => [k, s.slice(n * 1500, n * 1500 + 1500)])), cabe: s.length <= FMAX };
   };
   /* o que vai junto no salvamento, além das modalidades */
-  const extras = () => { if (!COLS) return Object.fromEntries(Object.entries(DXE).filter(([, v]) => v)); const o = {}, c = JSON.stringify(COLS) === JSON.stringify(CPAD) ? '' : cenc(), f = fenc(), g = fenc(FSES, FK.s); if (c) o.c = c; for (const k of FK.n) if (f[k]) o[k] = f[k]; for (const k of FK.s) if (g[k]) o[k] = g[k]; return o };
+  const extras = () => { if (!COLS) return Object.fromEntries(Object.entries(DXE).filter(([, v]) => v)); const o = {}, c = JSON.stringify(COLS) === JSON.stringify(CPAD) ? '' : cenc(), f = fenc(), g = fenc(FSES, FK.s); if (c) o.c = c; if (DXE.av) o.av = DXE.av; for (const k of FK.n) if (f[k]) o[k] = f[k]; for (const k of FK.s) if (g[k]) o[k] = g[k]; return o };
   /* fundos: família (agrupamento da vista "Por fundo"), nome curto, ano, tipo e selo NOVO (window.PKFN: data em que entrou no site; 14 dias) */
   const FFAM = [[/^(Beisebol|MLB|NFL)|^Philips Stadion/, 'Esportes'], [/^Avião Pokémon/, 'Avião Pokémon'], [/· Equipe /, 'Equipes'], [/^Temporada/, 'Temporadas'], [/^Dia Comunitário/, 'Dia Comunitário'], [/mundial/i, 'Mundial'], [/^Festival/, 'Festivais'], [/ anos|aniversário/i, 'Aniversários']];
   let FINFO = null, FFAMS = null;
@@ -419,7 +419,7 @@ window.Trocas = (() => {
   let DMP = null;
   const dmais = () => DMP = DMP || new Promise((ok, no) => { const s = document.createElement('script'), m = document.querySelector('meta[name=dexmais]'); s.src = m ? m.content : 'dexmais.js'; s.onload = () => ok(window.DexMais); s.onerror = () => { DMP = null; s.remove(); no() }; document.head.appendChild(s) });
   const fdec = s => { const r = new Set(), u = u8(s); for (let p = 0; p + 20 <= u.length * 8; p += 20) { let v = 0; for (let k = 0; k < 20; k++) v = v * 2 + (u[p + k >> 3] >> 7 - (p + k & 7) & 1); if (v) r.add((v >> 11) + '-' + (v & 2047)) } return r };
-  const DAPI = { get COLS() { return COLS }, get DX() { return DX }, get FSET() { return FSET }, get cview() { return cview }, CREG, PD, MOD, campo, citens, cbusca, cconta, ctem, spr, esc, pct, ctoast, b64, unb, extras,
+  const DAPI = { get COLS() { return COLS }, get DX() { return DX }, get FSET() { return FSET }, get cview() { return cview }, CREG, PD, MOD, avsvg: (c, px) => avsvg(c, px), campo, citens, cbusca, cconta, ctem, spr, esc, pct, ctoast, b64, unb, extras,
     PKF: () => window.PKF || [], fundosB64: () => { const sh = cview && cview.s, K = sh ? FK.s : FK.n, f = sh ? fenc(FSES, K) : fenc(); return K.map(k => f[k]).join('') }, fundosSet: fdec,
     marcaFundos: l => { for (const k of l) FSET.add(k); cguarda(); if (cview) credesenha(); else colList() },
     bdtop: p => bdtop(p), get eu() { return mine },
@@ -448,10 +448,34 @@ window.Trocas = (() => {
     const U = [...new Map(out.flatMap(o => o.f).map(o => [o.x.nome, o])).values()];
     el.innerHTML = `<details class="dxev"><summary><span class="t"><b>📅 Nos próximos eventos</b><small>${U.length} Pokémon que você não tem</small></span><span class="m">${U.slice(0, 3).map(o => `<img src="${o.n ? o.x.img : o.sx.img}" alt="" title="${esc(o.x.nome)}" loading="lazy">`).join('')}${U.length > 3 ? `<small>+${U.length - 3}</small>` : ''}</span></summary>${out.slice(0, 4).map(({ ev, f }) => `<div class="dxevi"><b>${esc(ev.t)} <small>${dt(ev)}</small></b><div>${f.slice(0, 10).map(o => `<span title="${esc(o.x.nome)}${o.n ? '' : ' (falta o brilhante)'}"><img src="${o.n ? o.x.img : o.sx.img}" alt="" loading="lazy">${o.s ? '<i>✨</i>' : ''}<small>${esc(o.x.nome)}</small></span>`).join('')}</div></div>`).join('')}<p>Pela coleção Normal; ✨ = falta o brilhante e o evento pode ter brilhante.</p></details>`;
   }
+  /* treinador (treinador.js): cartão no topo da Living Dex e editor; o código fica em m.av da dex e é copiado para av do doc trocas (Mural e Ranking) */
+  const temb = k => window.TREINADOR && TREINADOR.TIME[k] ? `<img class="tr-emb" src="${TREINADOR.TIME[k][2]}" alt="">` : '';
+  const avsvg = (c, px) => window.TREINADOR && c ? TREINADOR.svg(c, px, 1) : '';
+  function trcard() {
+    const T = window.TREINADOR; if (!T) return ''; const o = T.ler(DXE.av), tm = T.TIME[o.t];
+    return `<div class="tr-card"${tm ? ` style="--tm:${tm[1]}"` : ''}><span class="tr-av">${T.svg(DXE.av || '', 3.6, 1)}</span><span class="tr-tx"><small>${T.tit(o)}${tm ? ' · ' + tm[0] : ''}</small><b>${esc(mine && mine.nick || 'Convidado')}</b>${o.l ? `<i class="tr-nv">Nível ${o.l}</i>` : DXE.av ? '<em>Toque no lápis para pôr seu nível</em>' : '<em>Toque no lápis para escolher o seu</em>'}</span>${tm ? temb(o.t) : ''}<button type="button" class="tr-ed" data-t="ctred" aria-label="Escolher meu treinador"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16zM14 6l4 4"/></svg></button></div>`;
+  }
+  // Formato antigo (abas): guardado; true mostra de novo o link no fim da Living Dex
+  const ABAS = false;
+  let trv = null;
+  const trnivel = () => { const i = $('trnv'); if (i && trv) { const n = Math.round(+i.value); trv.l = n >= 1 && n <= 80 ? n : 0 } };
+  const trcod = o => TREINADOR.cod(o);
+  function trjanela() {
+    const T = window.TREINADOR, d = $('cldlg'), o = trv, tm = T.TIME[o.t], sy = d.open ? d.scrollTop : 0;
+    const bt = (g, k, ins) => `<button type="button" class="tr-op" data-t="ctrop" data-g="${g}" data-k="${k}" aria-pressed="${String(o[g]) === String(k)}">${ins}</button>`;
+    d.innerHTML = `<div class="cl-dl tr-dl"><button type="button" class="cl-x" data-t="cfecha" aria-label="Fechar">×</button><h2>Meu treinador</h2>
+      <div class="tr-wrap"><div class="tr-prev"${tm ? ` style="--tm:${tm[1]}"` : ''}>${T.svg(trcod(o), 5)}<span><small>${T.tit(o)}${tm ? ' · ' + tm[0] : ''}</small><b>${esc(mine && mine.nick || 'Convidado')}</b>${o.l ? `<i class="tr-nv">Nível ${o.l}</i>` : ''}</span></div><div class="tr-col">
+      <h3>Nível no Pokémon GO</h3><label class="tr-lv"><input id="trnv" type="number" inputmode="numeric" min="1" max="80" placeholder="1 a 80" value="${o.l || ''}"><small>opcional</small></label>
+      <h3>Time</h3><div class="tr-ops tr-tm">${['v', 'm', 'i', '-'].map(k => bt('t', k, T.TIME[k] ? temb(k) + `<small>${T.TIME[k][0]}</small>` : '<span class="tr-sem">—</span><small>Nenhum</small>')).join('')}</div>
+      <h3>Treinador</h3><div class="tr-ops tr-sp">${Array.from({ length: T.N }, (_, i) => bt('s', i, `<img src="${T.src(i)}" alt="" loading="lazy">`)).join('')}</div>
+      ${mine ? '' : '<p class="agn">O nick aparece aqui quando você tiver cadastro no Mural de trocas.</p>'}</div></div>
+      <div class="cl-fim"><button type="button" class="wa" data-t="ctrsalva"${o.s < 0 ? ' disabled' : ''}>Salvar treinador</button></div></div>`;
+    if (!d.open) d.showModal(); d.scrollTop = sy;
+  }
   function colList() {
     cview = null; const CC = COLS.map(c => cconta(c)), TR = CC.filter(([f, t]) => t && f === t).length;
     const MT = COLS.flatMap((c, i) => (c.mt || []).map(r => { const g = CREG.find(x => x[0] === r); if (!g) return null; const [f, t] = cconta(c, citens(c).filter(x => x.dex >= g[1] && x.dex <= g[2])); return { c, i, r, f, t } }).filter(Boolean));
-    $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><span class="dxst" id="dxst" aria-live="polite"></span></div><div class="cl-ltw"><button type="button" class="cl-lt" data-t="leitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/><circle cx="12" cy="13" r="1.4" class="f"/><path d="M17.5 9h.01"/></svg><span>Ler prints da bolsa<small>Marca sozinho o que você tem</small></span></button></div>
+    $('trocas').innerHTML = `${vbar()}<div class="lh"><h2>Minha Living Dex</h2><div class="lh-d"><button type="button" class="cl-lt cl-ltp" data-t="leitor"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 8.5A2.5 2.5 0 0 1 5.5 6h1.8l1.4-2h6.6l1.4 2h1.8A2.5 2.5 0 0 1 21 8.5v9a2.5 2.5 0 0 1-2.5 2.5h-13A2.5 2.5 0 0 1 3 17.5z"/><circle cx="12" cy="13" r="4"/><circle cx="12" cy="13" r="1.4" class="f"/><path d="M17.5 9h.01"/></svg><span>Ler prints da bolsa</span></button><span class="dxst" id="dxst" aria-live="polite"></span></div></div>${trcard()}
       <div id="dxof"></div><div id="dxev"></div><div id="dxpush"></div>
       ${MT.length ? `<h3 class="cl-h">🎯 Minhas metas</h3><div class="cl-metas">${MT.map(m => `<button type="button" class="cl-meta${m.t && m.f === m.t ? ' ok' : ''}" data-t="cmetavai" data-i="${m.i}" data-k="${m.r}">${cicone(m.c)}<span><b>${esc(m.c.n)} · ${m.r}</b><span class="cl-bar"><i style="width:${pct(m.f, m.t)}%"></i></span><small>${m.t && m.f === m.t ? '🏆 Meta cumprida! ' : ''}${m.f} / ${m.t}</small></span></button>`).join('')}</div>` : ''}
       <div class="cl-mais"><button type="button" class="cp" data-t="cmx" data-k="stats">📊 Estatísticas e conquistas</button><button type="button" class="cp" data-t="cmx" data-k="verCodigo">👀 Coleção de um amigo</button><button type="button" class="cp" data-t="cmx" data-k="backup">💾 Backup</button><button type="button" class="cp" data-t="cmx" data-k="ranking">🏅 Ranking do grupo</button></div>
@@ -461,7 +485,7 @@ window.Trocas = (() => {
         return `<div class="cl-col${t && f === t ? ' fim' : ''}${qrgb(c.q) ? ' cq' : ''}" data-i="${i}"${qrgb(c.q) ? ` style="--q:${qrgb(c.q)}"` : ''}><button type="button" class="cl-abre" data-t="cabre" data-i="${i}">${t && f === t ? `<span class="cl-taca" title="Coleção completa!">${CTROF('')}</span>` : ''}${cicone(c)}<span class="cl-ct"><b>${esc(c.n)}</b><span class="cl-tags">${ctags(c, 1)}</span><span class="cl-bar"><i style="width:${pct(f, t)}%"></i></span><small>${t && f === t ? '<b class="cl-ok">Completa!</b> ' : ''}${nbr(f)} / ${nbr(t)} (${pcb(f, t)}%)</small></span></button><button type="button" class="cl-mov" data-i="${i}" aria-label="Arrastar para mudar a ordem de ${esc(c.n)}" title="Segure e arraste para mudar a ordem">⠿</button><button type="button" class="cl-del" data-t="cdel" data-i="${i}" aria-label="Apagar a coleção ${esc(c.n)}" title="Apagar coleção">🗑</button><label class="cl-qdot" title="Cor da coleção" style="--c:${qrgb(c.q) ? 'rgb(' + qrgb(c.q) + ')' : 'conic-gradient(red,yellow,lime,cyan,blue,magenta,red)'}"><input type="color" class="clq" data-i="${i}" value="${hexrgb(c.q) ? c.q : '#4f8cff'}" aria-label="Escolher a cor da coleção ${esc(c.n)}"></label></div>` }).join('')}
       <button type="button" class="cl-col cl-nova" data-t="cnova">➕ Nova coleção</button></div>
       <p class="agn">Apagar uma coleção não apaga as marcações: se criar de novo, elas voltam. Coleções com as mesmas características mostram as mesmas marcações.</p>
-      <button type="button" class="link" data-t="cold">Ver no formato antigo (abas)</button><dialog id="cldlg" class="cl-dlg"></dialog>`;
+      ${ABAS ? '<button type="button" class="link" data-t="cold">Ver no formato antigo (abas)</button>' : ''}<dialog id="cldlg" class="cl-dlg"></dialog>`;
     dof(); selo(); avisoBox(); carrasta(); setTimeout(evAviso, 60);
     try { const p = sessionStorage.getItem('dex-ver'); if (p) { sessionStorage.removeItem('dex-ver'); dmx('ver', p) } } catch (e) { }
   }
@@ -561,6 +585,9 @@ window.Trocas = (() => {
     if (t === 'cabre') { cview = { ...COLS[+b.dataset.i] }; cvi = +b.dataset.i; cfiltro = 'todos'; cftipo = ''; cfano = ''; cfech = new Set(); cq = ''; colView(1) }
     else if (t === 'cvolta') { cview = null; colList(); scrollTo(0, $('trocas').getBoundingClientRect().top + scrollY - 70) }
     else if (t === 'cdel') { const c = COLS[+b.dataset.i]; if (COLS.length > 1 && confirm(`Apagar a coleção "${c.n}"? As marcações não são apagadas: se criar de novo, elas voltam.`)) { COLS.splice(+b.dataset.i, 1); cguarda(); colList() } else if (COLS.length === 1) ctoast('Precisa ficar pelo menos uma coleção') }
+    else if (t === 'ctred') { trv = TREINADOR.ler(DXE.av); trjanela() }
+    else if (t === 'ctrop') { const g = b.dataset.g; trnivel(); trv[g] = g === 's' ? +k : k; trjanela() }
+    else if (t === 'ctrsalva') { trnivel(); const c = trcod(trv); if (!c) return; DXE.av = c; $('cldlg').close(); cguarda(); colList(); ctoast('Treinador salvo!'); if (mine && mine.av !== c) store.badges({ av: c }).then(() => { mine.av = c }, () => { }) }
     else if (t === 'cnova') { nv = { t: 'n' }; cjanela() }
     else if (t === 'cfecha') $('cldlg').close();
     else if (t === 'ctipo') { nv.n = $('clnome').value; nv = { t: k, n: nv.n }; cjanela() }
@@ -622,7 +649,7 @@ window.Trocas = (() => {
     const names = l => l.map(x => esc(label(x))).join(', ');
     const list = (t, l, hits) => `<h4>${t}</h4>${l.length ? `<ul class="tl">${l.map(x => chip(x, 0, hits.includes(x) || hit(x))).join('')}</ul>` : '<p class="agn">Nada na lista.</p>'}`;
     $('twall').innerHTML = rows.map(({ p, me, give, take, dx }) => `<article class="tc${me ? ' me' : ''}">
-      <header><div><h3>${esc(p.nick)}${me ? ' <small>(você)</small>' : ''}</h3>${bdlinha(p)}<p>${p.code.replace(/(\d{4})(?=\d)/g, '$1 ')}</p></div><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></header>
+      <header><div><h3>${avsvg(p.av, 1.5)}${esc(p.nick)}${me ? ' <small>(você)</small>' : ''}</h3>${bdlinha(p)}<p>${p.code.replace(/(\d{4})(?=\d)/g, '$1 ')}</p></div><button class="cp" data-t="copy" data-code="${p.code}">Copiar código</button></header>
       ${give.length && take.length ? `<p class="note">Combina com você! Tem ${names(give)} e procura ${names(take)}.</p>` : give.length ? `<p class="note">Tem o que você procura: ${names(give)}.</p>` : take.length ? `<p class="note">Procura o que você tem: ${names(take)}.</p>` : ''}${dx.length ? `<p class="note dexn">Tem para a sua Living Dex: ${names(dx)}.</p>` : ''}
       <div class="t2"><div>${list('Tem para trocar', p.have, give)}</div><div>${list('Procura', p.want, take)}</div></div></article>`).join('')
       || `<p class="note">${w ? 'Ninguém tem nem procura isso ainda.' : 'Ninguém se cadastrou ainda. Crie a primeira lista!'}</p>`;
