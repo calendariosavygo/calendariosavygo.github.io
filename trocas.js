@@ -475,6 +475,16 @@ window.Trocas = (() => {
       <div class="cl-fim"><button type="button" class="wa" data-t="ctrsalva"${o.s < 0 ? ' disabled' : ''}>Salvar treinador</button></div></div>`;
     if (!d.open) d.showModal(); d.scrollTop = sy;
   }
+  /* troca de treinador/time com a janela aberta: só atualiza o que mudou (redesenhar tudo fazia a prévia e o nick piscarem) */
+  function trpatch() {
+    const T = window.TREINADOR, d = $('cldlg'), o = trv, tm = T.TIME[o.t], p = d.querySelector('.tr-prev'); if (!p) return trjanela();
+    d.querySelectorAll('.tr-op').forEach(b => b.setAttribute('aria-pressed', String(String(o[b.dataset.g]) === b.dataset.k)));
+    if (tm) p.style.setProperty('--tm', tm[1]); else p.style.removeProperty('--tm');
+    const im = p.querySelector('img.av'); if (im && o.s >= 0) { const s = T.src(o.s); if (im.getAttribute('src') !== s) im.src = s } else p.firstElementChild.outerHTML = T.svg(trcod(o), 5);
+    const sm = p.querySelector('small'); if (sm) sm.textContent = T.tit(o) + (tm ? ' · ' + tm[0] : '');
+    let nv = p.querySelector('.tr-nv'); if (o.l) { if (!nv) { nv = document.createElement('i'); nv.className = 'tr-nv'; p.querySelector('span').appendChild(nv) } nv.textContent = 'Nível ' + o.l } else if (nv) nv.remove();
+    const sv = d.querySelector('[data-t=ctrsalva]'); if (sv) sv.disabled = o.s < 0;
+  }
   function colList() {
     cview = null; const CC = COLS.map(c => cconta(c)), TR = CC.filter(([f, t]) => t && f === t).length;
     const MT = COLS.flatMap((c, i) => (c.mt || []).map(r => { const g = CREG.find(x => x[0] === r); if (!g) return null; const [f, t] = cconta(c, citens(c).filter(x => x.dex >= g[1] && x.dex <= g[2])); return { c, i, r, f, t } }).filter(Boolean));
@@ -589,7 +599,7 @@ window.Trocas = (() => {
     else if (t === 'cvolta') { cview = null; colList(); scrollTo(0, $('trocas').getBoundingClientRect().top + scrollY - 70) }
     else if (t === 'cdel') { const c = COLS[+b.dataset.i]; if (COLS.length > 1 && confirm(`Apagar a coleção "${c.n}"? As marcações não são apagadas: se criar de novo, elas voltam.`)) { COLS.splice(+b.dataset.i, 1); cguarda(); colList() } else if (COLS.length === 1) ctoast('Precisa ficar pelo menos uma coleção') }
     else if (t === 'ctred') { trv = TREINADOR.ler(DXE.av); trjanela() }
-    else if (t === 'ctrop') { const g = b.dataset.g; trnivel(); trv[g] = g === 's' ? +k : k; trjanela() }
+    else if (t === 'ctrop') { const g = b.dataset.g; trnivel(); trv[g] = g === 's' ? +k : k; trpatch() }
     else if (t === 'ctrsalva') { trnivel(); const c = trcod(trv); if (!c) return; DXE.av = c; $('cldlg').close(); cguarda(); colList(); ctoast('Treinador salvo!'); if (mine && mine.av !== c) store.badges({ av: c }).then(() => { mine.av = c }, () => { }) }
     else if (t === 'cnova') { nv = { t: 'n' }; cjanela() }
     else if (t === 'cfecha') $('cldlg').close();
