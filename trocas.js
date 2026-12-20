@@ -368,14 +368,15 @@ window.Trocas = (() => {
     const I = finfo(), V = window.PKFV || [], D = new Set(window.PKFD || []), out = [];
     for (const f of window.PKF || []) {
       if (!Array.isArray(f[4])) continue; const fi = I.get(f[0]), o = { sub: f[1], ev: f[2], bg: `img/f/q/${f[0]}.jpg`, f: f[0], fam: fi.fam, ano: fi.ano };
-      for (const d of f[4]) { const r = PIDX.get(d); if (r) out.push({ ...o, k: f[0] + '-' + d, dex: d, nome: r[2] + (D.has(f[0]) ? ' Dinamax' : ''), img: spr([d, 0]), img2: spr([d, 1]) }) }
-      for (const tid of f[5] || []) { const ci = (window.PKFC || []).indexOf(tid), p = PIC.get(tid), dx = p && +(/^pm(\d+)/.exec(p[2]) || [])[1]; if (ci >= 0 && dx) out.push({ ...o, k: f[0] + '-' + (1100 + ci), dex: dx, nome: NAME.get(tid) || p[0], img: spr([tid, 0]), img2: spr([tid, 1]), tr: 1 }) }
-      for (const b of f[6] || []) { const r = BIT.get(b), ci = V.indexOf(b); if (r && ci >= 0) out.push({ ...o, k: f[0] + '-' + (1500 + ci), dex: r[3], nome: r[2], img: spr([r[1], 0]), img2: spr([r[1], 1]), vr: 1 }) }
+      for (const d of f[4]) { const r = PIDX.get(d); if (r) out.push({ ...o, k: f[0] + '-' + d, dex: d, nome: r[2] + (D.has(f[0]) ? ' Dinamax' : ''), img: spr([d, 0]), img2: spr([d, 1]), hid: d }) }
+      for (const tid of f[5] || []) { const ci = (window.PKFC || []).indexOf(tid), p = PIC.get(tid), dx = p && +(/^pm(\d+)/.exec(p[2]) || [])[1]; if (ci >= 0 && dx) out.push({ ...o, k: f[0] + '-' + (1100 + ci), dex: dx, nome: NAME.get(tid) || p[0], img: spr([tid, 0]), img2: spr([tid, 1]), tr: 1, hid: tid }) }
+      for (const b of f[6] || []) { const r = BIT.get(b), ci = V.indexOf(b); if (r && ci >= 0) out.push({ ...o, k: f[0] + '-' + (1500 + ci), dex: r[3], nome: r[2], img: spr([r[1], 0]), img2: spr([r[1], 1]), vr: 1, hid: r[1] }) }
     }
     return out.sort((a, b) => a.dex - b.dex || (a.tr || 0) - (b.tr || 0) || (a.vr || 0) - (b.vr || 0));
   }
   /* cartão de um Pokémon com fundo (na brilhante, a imagem grande é a brilhante e a bolinha mostra a normal) */
-  const cfcard = (c, x) => { const fi = finfo().get(x.f) || {}, [a, b] = c.s ? [x.img2, x.img] : [x.img, x.img2]; return `<button type="button" class="cl-fd${ctem(c, x) ? ' on' : ''}" data-t="cpk" data-k="${x.k}" aria-pressed="${ctem(c, x)}"><span class="cena"><img class="fb" src="${x.bg}" alt="" loading="lazy">${fi.novo ? '<em class="cl-novo">NOVO</em>' : ''}<img class="p" src="${a}" alt="" loading="lazy">${c.s || !b ? '' : `<span class="bola"><img src="${b}" alt="" loading="lazy"></span>`}</span><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small></button>` };
+  const G2 = new Set(window.PKG2 || []), hd = (x, s, def) => def && G2.has(x.hid + (s ? 's' : '')) && (!s || def !== x.img) ? 'img/go2/' + x.hid + (s ? 's' : '') + '.webp' : def;
+  const cfcard = (c, x) => { const fi = finfo().get(x.f) || {}, [a, b] = c.s ? [hd(x, 1, x.img2), hd(x, 0, x.img)] : [hd(x, 0, x.img), hd(x, 1, x.img2)]; return `<button type="button" class="cl-fd${ctem(c, x) ? ' on' : ''}" data-t="cpk" data-k="${x.k}" aria-pressed="${ctem(c, x)}"><span class="cena"><img class="fb" src="${x.bg}" alt="" loading="lazy">${fi.novo ? '<em class="cl-novo">NOVO</em>' : ''}<img class="p" src="${a}" alt="" loading="lazy">${c.s || !b ? '' : `<span class="bola"><img src="${b}" alt="" loading="lazy"></span>`}</span><b>${esc(x.nome)}</b><small>${esc(x.sub)}</small></button>` };
   /* janela de um fundo (vista "Por fundo"): os Pokémon daquele fundo para marcar */
   function cfundoDlg(fid) {
     const c = cview, d = $('cldlg'), fi = finfo().get(fid), f = (window.PKF || []).find(x => x[0] === fid), xs = (c.l || []).filter(x => x.f === fid); if (!f) return;
