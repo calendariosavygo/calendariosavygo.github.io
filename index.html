@@ -679,5 +679,5 @@ window.rkDesenha=async()=>{const el=document.getElementById('rk');if(!el)return;
  el.onclick=e=>{const b=e.target.closest('[data-rk]');if(b)abre(L[+b.dataset.rk]);const r=e.target.closest('[data-rr]');if(r)abre(R.recrutas[+r.dataset.rr])}};
 if(!document.getElementById('rk').classList.contains('off'))rkDesenha()})();
 </script>
-<script src="ranking.js?v=b3d0e57c"></script></body>
+<script>(()=>{let D;window.abreRank=()=>{if(!D){D=document.createElement("dialog");D.className="rcap";D.setAttribute("aria-label","Ranking do mês");D.innerHTML='<div class="rcap-h"><div><h2>🏆 Ranking do mês</h2><small>Chegando em breve</small></div><button class="x" data-x aria-label="Fechar">×</button></div><div class="rcap-b"><p class="rcap-n">Em breve, o grupo vai disputar quem captura mais Pokémon no mês, com o print da medalha Colecionador. Fique de olho nos avisos do grupo.</p><button class="ok" data-x>Entendi</button></div>';D.onclick=e=>{if(e.target===D||e.target.closest("[data-x]"))D.close()};document.body.append(D)}D.showModal()};if(location.hash==="#ranking")abreRank()})()</script></body>
 </html>
