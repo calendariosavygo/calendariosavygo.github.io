@@ -1,0 +1,203 @@
+/* Ranking do mês do Calendário SavyGO (aba Ranking). Quem capturou mais Pokémon no mês, pela medalha Colecionador.
+   Cadastro só com nome e senha (Firebase Auth com e-mail interno, sem confirmação). Dados no Firestore (coleções rkc*, ver CLAUDE.md):
+   rkc/{conta} cadastro, rkcn/{nome} reserva do nome, rkcm/{AAAA-MM}/p/{conta} prints do mês, rkcm/{mês}/i/{conta}_{q} recorte da medalha,
+   rkcr/{mês} resumo feito pelo robô (ranking-robo.js, a cada 10 minutos). O número é lido no aparelho por leitor-medalha.js.
+   Regras do Firestore conferem tudo (2 dias de espera, número só sobe, no máximo 3 prints no mês). */
+(() => {
+  const V = 'https://www.gstatic.com/firebasejs/12.0.0/';
+  const CFG = { apiKey: 'AIzaSyDhVx6WtT-M--oFC86Qlouqr7p-BozvjSM', authDomain: 'calendariosavygo.firebaseapp.com', projectId: 'calendariosavygo', appId: '1:671764548792:web:4668e32ef277ab8551384d' };
+  const OK = ['calendariosavygo.github.io', 'localhost', '127.0.0.1'].includes(location.hostname);
+  /* testes no computador: ?emu usa os emuladores do Firebase (nunca no site oficial) */
+  const EMU = /^(localhost|127\.0\.0\.1)$/.test(location.hostname) && /[?&]emu\b/.test(location.search);
+  const f = n => n.toLocaleString('pt-BR'), RM = matchMedia('(prefers-reduced-motion:reduce)').matches, es = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';');
+  const NOME = /^[\p{L}\p{N}_.-][\p{L}\p{N}_. -]{1,14}[\p{L}\p{N}_.-]$/u, NG = { c: 'Canela', f: 'Fly' };
+  const br = t => new Date(t - 3 * 36e5), mesId = t => { const d = br(t); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') };
+  const dia = t => Math.floor((t - 108e5) / 864e5);
+  const nomeMes = id => { const [a, m] = id.split('-'); return new Date(Date.UTC(+a, +m - 1, 15)).toLocaleDateString('pt-BR', { month: 'long', timeZone: 'UTC' }) + ' de ' + a };
+  let MES = mesId(Date.now()), MESN = nomeMes(MES).replace(/ de \d+$/, '');
+  let app, fa, fs, db, auth, AB;
+  const abre = () => AB = AB || (async () => {
+    if (!OK) throw new Error('fora');
+    const [a, b, c] = await Promise.all(['app', 'auth', 'firestore-lite'].map(x => import(V + 'firebase-' + x + '.js')));
+    app = a.initializeApp(CFG, 'ranking');
+    if (!EMU) try { const k = await import(V + 'firebase-app-check.js'); k.initializeAppCheck(app, { provider: new k.ReCaptchaEnterpriseProvider('6LenxEsuAAAAABhP8cQtJsP2Oz_UvaLLnm2zKbGB'), isTokenAutoRefreshEnabled: true }) } catch (e) { }
+    auth = b.getAuth(app); db = c.getFirestore(app); fa = b; fs = c;
+    if (EMU) { b.connectAuthEmulator(auth, 'http://127.0.0.1:9099', { disableWarnings: true }); c.connectFirestoreEmulator(db, '127.0.0.1', 8787) }
+    await auth.authStateReady();
+  })().catch(e => { AB = null; throw e });
+  /* e-mail interno a partir do nome (ninguém vê; serve só para entrar com nome e senha) */
+  const email = async n => { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(n.toLowerCase())))].map(x => x.toString(16).padStart(2, '0')).join(''); return 'r' + h.slice(0, 40) + '@ranking.calendariosavygo.invalid' };
+
+  /* estado: G = ranking por modo; eu = cadastro; P = meus prints do mês */
+  let G = { c: [], f: [] }, eu = null, P = null, g = 'c', tela = 'rank', rasc = null, foto = '', lido = null, tela2 = null, carregou = 0, erroRede = '', fr = 'O ranking se atualiza sozinho a cada poucos minutos.', up = '', ult0 = {};
+  const im = a => 'img/tr/' + String(a).padStart(2, '0') + '.png';
+  const ha = x => { if (!x.g) return 'ainda sem print'; const m = Math.floor((Date.now() - x.t) / 6e4); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : m < 1440 ? 'há ' + Math.floor(m / 60) + ' h' : 'há ' + Math.floor(m / 1440) + (m < 2880 ? ' dia' : ' dias') };
+  const tf = x => x.w ? '🏆 ' + x.w : '';
+  const trava = () => { if (!P) return ''; const d = dia(P.t) + 3; if (dia(Date.now()) >= d) return ''; return new Date(d * 864e5 + 108e5 + 12 * 36e5).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'America/Sao_Paulo' }) };
+  const meu = () => eu && { n: eu.n, a: eu.a, g: P ? P.g : 0, t: P ? P.t : 0, w: eu.w || 0, ws: eu.ws || [], eu: 1 };
+
+  async function lerResumo() {
+    const s = await fs.getDoc(fs.doc(db, 'rkcr', MES)), L = s.exists() && s.data().j ? JSON.parse(s.data().j) : {}, N = { c: [], f: [] };
+    for (const [n, [a, m, gg, t, w, ws]] of Object.entries(L)) if (N[m]) N[m].push({ n, a, g: gg, t, w, ws });
+    /* o meu entra com o que acabei de mandar, mesmo antes do robô passar */
+    if (eu && P) { for (const k in N) N[k] = N[k].filter(x => x.n !== eu.n); N[P.m].push(meu()) }
+    /* quem subiu desde a última olhada vira a frase de baixo */
+    const L1 = N[g].sort((a, b) => b.g - a.g || a.t - b.t), velho = ult0[g];
+    if (velho) { const x = L1.find(y => !y.eu && velho[y.n] != null && y.g > velho[y.n].g); if (x) { const de = velho[x.n].p, p = L1.indexOf(x), nm = '<b>' + es(x.n) + '</b>'; up = x.n; fr = p < de ? '🔥 ' + nm + ' capturou mais ' + f(x.g - velho[x.n].g) + ' e subiu para o <b>' + (p + 1) + 'º lugar</b>!' : '➕ ' + nm + ' capturou mais ' + f(x.g - velho[x.n].g) + ' e segue em ' + (p + 1) + 'º.' } }
+    for (const k in N) ult0[k] = Object.fromEntries(N[k].sort((a, b) => b.g - a.g || a.t - b.t).map((x, i) => [x.n, { g: x.g, p: i }]));
+    G = N;
+  }
+  async function lerEu() {
+    const u = auth.currentUser; if (!u) { eu = P = null; return }
+    const [c, p] = await Promise.all([fs.getDoc(fs.doc(db, 'rkc', u.uid)), fs.getDoc(fs.doc(db, 'rkcm', MES, 'p', u.uid))]);
+    eu = c.exists() ? { uid: u.uid, ...c.data() } : { uid: u.uid, falta: 1 };
+    P = p.exists() ? { ...p.data(), t: p.data().t.toMillis() } : null;
+    if (P) g = P.m; else if (eu.m) g = eu.m;
+  }
+  async function carrega() {
+    try { MES = mesId(Date.now()); MESN = nomeMes(MES).replace(/ de \d+$/, ''); await abre(); await lerEu(); await lerResumo(); erroRede = ''; carregou = 1 }
+    catch (e) { erroRede = e && e.message === 'fora' ? 'O ranking só funciona no endereço oficial: calendariosavygo.github.io' : 'Sem conexão com o ranking agora. Confira a internet e tente de novo.' }
+  }
+
+  /* lê a medalha no aparelho: reduz a imagem em etapas até 738 px de largura e procura o número da plaquinha */
+  let CAN = null;
+  const leitor = () => window.Medalha ? Promise.resolve() : new Promise((ok, n) => { const s = document.createElement('script'); s.src = 'leitor-medalha.js?v=3b100860'; s.onload = ok; s.onerror = n; document.head.append(s) });
+  async function leFoto(file) {
+    foto = URL.createObjectURL(file); lido = { esp: 1 }; desenha();
+    try {
+      await leitor(); const i = new Image(); i.src = foto; await i.decode();
+      const c = document.createElement('canvas'); c.width = 738; c.height = Math.round(i.naturalHeight * 738 / i.naturalWidth); if (c.height > 2400 || c.height < 600) throw 0;
+      const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high';
+      let fo = i, lw = i.naturalWidth, lh = i.naturalHeight; while (lw > 1476) { const t = document.createElement('canvas'); t.width = lw = Math.round(lw / 2); t.height = lh = Math.round(lh / 2); const tx = t.getContext('2d'); tx.imageSmoothingQuality = 'high'; tx.drawImage(fo, 0, 0, lw, lh); fo = t }
+      x.drawImage(fo, 0, 0, 738, c.height); await new Promise(r => setTimeout(r, 30)); lido = Medalha.ler(x.getImageData(0, 0, 738, c.height)); CAN = c;
+    } catch (e) { lido = { n: null, motivo: 'numero' } }
+    desenha();
+  }
+  /* recorte pequeno da medalha (Poké Bola e número) para conferência */
+  function recorte() {
+    const c = CAN, k = (lido.em || 33) / 33, y0 = Math.max(0, Math.round(lido.y - 330 * k)), y1 = Math.min(c.height, Math.round(lido.y + 70 * k)), x0 = Math.max(0, Math.round(369 - 190 * k)), w = Math.min(738 - x0, Math.round(380 * k));
+    const o = document.createElement('canvas'); o.width = 200; o.height = Math.round((y1 - y0) * 200 / w); o.getContext('2d').drawImage(c, x0, y0, w, y1 - y0, 0, 0, o.width, o.height);
+    for (const q of [.7, .55, .4]) { const s = o.toDataURL('image/jpeg', q); if (s.length <= 39000) return s }
+    return '';
+  }
+
+  let D; const q = s => D.querySelector(s);
+  const topo = (t, s) => '<div class="rcap-h"><div><h2>' + t + '</h2><small>' + s + '</small></div><button class="x" data-x aria-label="Fechar">×</button></div><div class="rcap-b">';
+  const regras = '<p class="rcap-n">No começo do mês, mande o print da medalha Colecionador: a contagem parte desse número. Durante o mês, mande mais 2 prints da mesma medalha para subir no ranking, com dois dias de espera entre um e outro: quem manda na segunda pode mandar de novo na quinta. No ranking, aparece só o que você capturou no mês, nunca o total da conta. Quem fecha o mês em 1º lugar ganha um troféu no perfil.</p>';
+  function desenha() {
+    const y = D.scrollTop, L = G[g].sort((a, b) => b.g - a.g || a.t - b.t);
+    if (tela === 'rank') {
+      const velho = new Map([...D.querySelectorAll('.rcap-r li')].map(x => [x.dataset.n, x.getBoundingClientRect().top])), M = ['🥇', '🥈', '🥉'], C = ['#ffd23f', '#cfd8e3', '#e2a06a'], H = [176, 154, 142];
+      const tv = trava(), np = P ? P.q : 0, ab = !!P;
+      D.innerHTML = topo('🏆 Ranking de ' + MESN, '<span class="rcap-l"></span>Quem capturou mais Pokémon no mês') +
+        '<div class="rcap-g">' + ['c', 'f'].map(k => '<button data-g="' + k + '" aria-pressed="' + (k === g) + '">' + (k === 'c' ? '🚶 ' : '✈️ ') + NG[k] + '</button>').join('') + '</div>' +
+        (!carregou ? '<p class="rcap-n">' + (erroRede ? '<span class="rcap-e" role="alert">' + erroRede + '</span>' : 'Carregando o ranking…') + '</p>' + (erroRede ? '<button class="ok" data-recarrega>Tentar de novo</button>' : '') :
+          (!L.length ? '<p class="rcap-n">Ninguém do ranking ' + NG[g] + ' mandou print em ' + MESN + ' ainda. Seja o primeiro!</p><p class="rcap-f"><span>' + fr + '</span></p>' :
+            '<div class="rcap-p">' + [1, 0, 2].map(i => { const x = L[i]; if (!x) return '<span></span>'; return '<button data-p="' + es(x.n) + '"' + (up === x.n ? ' class="rcap-up"' : '') + ' style="--pc:' + C[i] + ';--ph:' + H[i] + 'px"><em>' + M[i] + '</em><img src="' + im(x.a) + '" alt=""><b>' + es(x.n) + (x.eu ? ' (você)' : '') + '</b><strong>' + f(x.g) + '</strong><small>' + (tf(x) || '&nbsp;') + '</small></button>' }).join('') + '</div>' +
+            '<ol class="rcap-r">' + L.slice(3).map((x, k) => '<li data-n="' + es(x.n) + '" class="' + (x.eu ? 'eu' : '') + '"><button data-p="' + es(x.n) + '"' + (up === x.n ? ' class="rcap-up"' : '') + '><u>' + (k + 4) + 'º</u><img src="' + im(x.a) + '" alt=""><span><b>' + es(x.n) + (x.eu ? ' (você)' : '') + ' ' + tf(x) + '</b><small>+' + f(L[k + 2].g - x.g + 1) + ' para o ' + (k + 3) + 'º · ' + ha(x) + '</small></span><strong>' + f(x.g) + '</strong></button></li>').join('') + '</ol>' +
+            '<p class="rcap-f"><span>' + fr + '</span></p>')) +
+        (!carregou ? '' : !eu ? '<button class="ok" data-vai="cad">Participar do ranking</button><button class="ln" data-vai="ent">Já tenho cadastro</button>' :
+          eu.falta ? '<p class="rcap-f"><span>Falta terminar o seu cadastro: entre de novo com o nome e a senha.</span></p><button class="ok" data-vai="ent">Terminar o cadastro</button>' :
+            '<div class="rcap-c"><b>Seus prints de ' + MESN + '</b><div>' + ['Abertura', '1º print', '2º print'].map((x, i) => { const n = ab ? np + 1 : 0, ok = i < n; return '<span class="' + (ok ? 'ok' : i === n ? 'vez' : '') + '"><em>' + (ok ? '✅' : i === n ? '📷' : '⬜') + '</em>' + x + '</span>' }).join('') + '</div></div>' +
+            '<button class="ok" data-vai="print"' + (tv || np > 1 ? ' disabled' : '') + '>' + (np > 1 ? '✅ Você já mandou os 2 prints deste mês' : tv ? '🔒 Próximo print: ' + tv : ab ? '📷 Mandar o ' + (np + 1) + 'º print do mês' : '📷 Mandar o print de abertura') + '</button>' +
+            (!ab ? '<button class="ln" data-troca-modo>Trocar para o ranking ' + NG[eu.m === 'c' ? 'f' : 'c'] + '</button>' : '') +
+            '<button class="ln" data-p="' + es(eu.n) + '">Meu perfil</button>') + regras + '</div>';
+      if (!RM) D.querySelectorAll('.rcap-r li').forEach(x => { const a = velho.get(x.dataset.n); if (a == null) return; const d = a - x.getBoundingClientRect().top; if (d) x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 500, easing: 'ease' }) });
+      D.scrollTop = y; up = ''; return;
+    }
+    D.scrollTop = 0;
+    if (tela === 'cad' || tela === 'ent') {
+      const n = tela === 'cad';
+      D.innerHTML = topo(n ? 'Criar cadastro' : 'Entrar', 'Só nome e senha') + '<form novalidate><label>Nome<input name="n" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Como você quer aparecer"></label><label>Senha<input name="s" type="password" maxlength="40" autocomplete="' + (n ? 'new-password' : 'current-password') + '" placeholder="Pelo menos 6 caracteres"></label>' + (n ? '<p class="rcap-n">Guarde bem a senha: o cadastro não pede e-mail, então o site não tem como recuperá-la. Se esquecer, fale com o administrador do grupo.</p>' : '') + '<p class="rcap-e" role="alert"></p><button class="ok" type="submit">' + (n ? 'Continuar' : 'Entrar') + '</button></form><button class="ln" data-vai="' + (n ? 'ent' : 'cad') + '">' + (n ? 'Já tenho cadastro' : 'Criar cadastro') + '</button><button class="ln" data-vai="rank">Voltar ao ranking</button></div>';
+      q('form').onsubmit = async e => {
+        e.preventDefault(); const F = e.target, a = F.n.value.trim().replace(/\s+/g, ' '), s = F.s.value, er = t => q('.rcap-e').textContent = t, bt = q('form .ok');
+        if (!NOME.test(a)) return er('Use de 3 a 16 letras ou números no nome.');
+        if (s.length < 6) return er('A senha precisa ter pelo menos 6 caracteres.');
+        if (n) { rasc = { n: a, s }; tela = 'modo'; return desenha() }
+        bt.disabled = true; bt.textContent = 'Entrando…';
+        try { await abre(); await fa.signInWithEmailAndPassword(auth, await email(a), s); await carrega(); if (eu && eu.falta) rasc = { n: a }; tela = eu && eu.falta ? 'modo' : 'rank'; fr = 'Que bom ver você de novo, <b>' + es(eu.n || a) + '</b>!'; desenha() }
+        catch (x) { bt.disabled = false; bt.textContent = 'Entrar'; er(/too-many/.test(x.code) ? 'Muitas tentativas. Espere alguns minutos e tente de novo.' : /network/.test(x.code) ? 'Sem conexão agora. Confira a internet.' : 'Nome ou senha errados.') }
+      };
+    } else if (tela === 'modo') {
+      const nm = rasc ? rasc.n : '';
+      D.innerHTML = topo('Como você joga?', 'Falta só isso' + (nm ? ', ' + es(nm) : '')) + '<p>Cada jeito de jogar tem o seu ranking. Assim, a disputa fica justa.</p><div class="rcap-m"><button data-mo="c"><em>🚶</em><b>Canela</b><small>Jogo andando de verdade</small></button><button data-mo="f"><em>✈️</em><b>Fly</b><small>Jogo mudando a localização</small></button></div><p class="rcap-n">A escolha vale para o mês inteiro a partir do print de abertura. No mês seguinte, você pode trocar.</p><p class="rcap-e" role="alert"></p>' + (rasc ? '<button class="ln" data-vai="cad">Voltar</button>' : '') + '</div>';
+    } else if (tela === 'print') {
+      const ab = !!P, np = P ? P.q : 0, nm = ab ? (np + 1) + 'º print do mês' : 'Print de abertura';
+      if (!foto) D.innerHTML = topo(nm, 'Da sua medalha Colecionador') + '<ol class="rcap-o"><li>No Pokémon GO, toque na sua foto, no canto de baixo.</li><li>Desça até as medalhas e toque em <b>Colecionador</b> (a da Poké Bola com estrelas).</li><li>Espere o brilho sair de cima do número e tire o print da tela inteira.</li></ol><label class="ok rcap-u2">📷 Escolher o print<input type="file" accept="image/*" hidden></label><button class="ln" data-vai="rank">Voltar ao ranking</button><p class="rcap-n">O número é lido no seu aparelho. Para conferência, fica guardado só um recorte pequeno da medalha.</p></div>';
+      else {
+        const r = lido || {}, B = ab ? P.b : r.n, ult = ab ? P.v : 0, dd = ab ? Math.max(1, dia(Date.now()) - dia(P.t)) : 0;
+        const er = r.esp ? '' : r.n == null ? 'Não achei o número neste print. Abra a medalha Colecionador no nível que você já alcançou (o que mostra o número embaixo da Poké Bola) e mande o print da tela inteira.' : r.motivo === 'medalha' ? 'Este print não parece ser da medalha Colecionador. Abra a medalha da Poké Bola com estrelas e tire outro.' : !r.ok ? 'Uma estrelinha de brilho do jogo passou bem em cima do número. Ela some sozinha: espere um instante e tire outro print.' : ab && r.n < ult ? 'O número lido (' + f(r.n) + ') é menor que o do print anterior (' + f(ult) + '). Confira se a medalha é da mesma conta.' : ab && r.n === ult ? 'O número é igual ao do print anterior. Capture mais alguns Pokémon e mande outro.' : ab && r.n - ult > 5000 * dd ? 'O número subiu demais desde o último print (' + f(r.n - ult) + ' em ' + dd + (dd > 1 ? ' dias' : ' dia') + '). Confira se a medalha é da mesma conta.' : '';
+        D.innerHTML = topo(r.esp ? 'Lendo a medalha…' : er ? 'Não deu para usar este print' : 'Confira o número', nm) + '<img class="rcap-i" src="' + foto + '" alt="Print escolhido">' + (r.esp ? '<p class="rcap-n">Só um instante.</p>' : er ? '<p class="rcap-e" role="alert">' + er + '</p>' : '<div class="rcap-nu"><small>Número na medalha</small><strong>' + f(r.n) + '</strong></div><ul>' + (ab ? '<li class="l">Na abertura do mês <b>' + f(B) + '</b></li><li class="l">Vai para o ranking <b>' + f(r.n - B) + ' capturados</b></li>' : '<li class="l">Vai para o ranking <b>0 (a contagem começa aqui)</b></li>') + '</ul><p class="rcap-e" role="alert"></p><button class="ok" data-env>O número está certo: enviar</button>') + (r.esp ? '' : '<button class="' + (er ? 'ok' : 'ln') + '" data-troca>Escolher outro print</button><button class="ln" data-vai="rank">Voltar ao ranking</button>') + '</div>';
+      }
+      const I = q('input[type=file]'); if (I) I.onchange = () => { if (I.files[0]) leFoto(I.files[0]) };
+    } else if (tela[0] === '@') {
+      const n = tela.slice(1), k = G.c.some(x => x.n === n) ? 'c' : 'f', L2 = G[k].sort((a, b) => b.g - a.g || a.t - b.t), x = L2.find(y => y.n === n) || (eu && eu.n === n ? meu() : null);
+      if (!x) { tela = 'rank'; return desenha() }
+      const p = L2.indexOf(x) + 1, ws = (x.ws || []).slice().reverse();
+      D.innerHTML = topo('Perfil', p ? 'Ranking ' + NG[k] : 'Ranking do mês') + '<div class="rcap-u"><img src="' + im(x.a) + '" alt=""><div><h3>' + es(x.n) + '</h3><p>' + (p ? (k === 'c' ? '🚶 Canela' : '✈️ Fly') + '<br>' + p + 'º lugar em ' + MESN + ', com ' + f(x.g) + ' capturados' : 'Ainda sem print de abertura em ' + MESN) + '</p></div></div><div class="rcap-tr' + (x.w ? '' : ' z') + '"><em>🏆</em><div><strong>' + (x.w || 0) + '</strong>' + (x.w === 1 ? 'vez em 1º lugar' : x.w ? 'vezes em 1º lugar' : x.eu ? 'Feche um mês em 1º lugar e ganhe o seu primeiro troféu.' : 'Ainda sem troféu') + '</div></div>' + (ws.length ? '<ul>' + ws.map(m => '<li class="l">🏆 1º lugar <b>' + nomeMes(m) + '</b></li>').join('') + '</ul>' : '') + '<button class="ln" data-vai="rank">Voltar ao ranking</button>' + (x.eu ? '<button class="ln" data-sai>Sair desta conta</button>' : '') + '</div>';
+    }
+  }
+  /* cadastro novo: conta no Auth, depois reserva do nome e cadastro juntos */
+  async function cria(m) {
+    const er = t => { const e = q('.rcap-e'); if (e) e.textContent = t };
+    D.querySelectorAll('[data-mo]').forEach(b => b.disabled = true);
+    try {
+      await abre();
+      if (rasc && rasc.s && !auth.currentUser) await fa.createUserWithEmailAndPassword(auth, await email(rasc.n), rasc.s);
+      const u = auth.currentUser.uid, n = rasc ? rasc.n : eu.n, b = fs.writeBatch(db);
+      if (eu && !eu.falta) b.update(fs.doc(db, 'rkc', u), { m, at: fs.serverTimestamp() });
+      else { b.set(fs.doc(db, 'rkcn', n.toLowerCase()), { u }); b.set(fs.doc(db, 'rkc', u), { n, nl: n.toLowerCase(), m, a: 1 + Math.floor(Math.random() * 70), at: fs.serverTimestamp() }) }
+      await b.commit(); const novo = !!(rasc && rasc.s); rasc = null; await lerEu(); await lerResumo(); g = m; tela = 'rank';
+      fr = novo ? 'Tudo certo, <b>' + es(eu.n) + '</b>! Você entrou no ranking ' + NG[m] + '. Agora mande o print de abertura.' : 'Pronto: você está no ranking ' + NG[m] + '.'; desenha();
+    } catch (x) {
+      D.querySelectorAll('[data-mo]').forEach(b => b.disabled = false);
+      if (x.code === 'auth/email-already-in-use') { tela = 'cad'; desenha(); q('.rcap-e').textContent = 'Esse nome já está em uso. Escolha outro, ou toque em "Já tenho cadastro".'; return }
+      if (x.code === 'permission-denied' && auth && auth.currentUser) { er('Esse nome já está em uso. Saia e escolha outro nome.'); return }
+      er(/network|unavailable/.test(x.code || '') ? 'Sem conexão agora. Confira a internet e tente de novo.' : 'Não deu para criar o cadastro agora. Tente de novo em instantes.');
+    }
+  }
+  async function envia(bt) {
+    const er = t => q('.rcap-e').textContent = t, n = lido.n, u = auth.currentUser.uid, img = recorte(), abre1 = !P;
+    bt.disabled = true; bt.textContent = 'Enviando…';
+    try {
+      const b = fs.writeBatch(db), ref = fs.doc(db, 'rkcm', MES, 'p', u), qn = abre1 ? 0 : P.q + 1;
+      if (abre1) b.set(ref, { n: eu.n, m: eu.m, a: eu.a, b: n, v: n, q: 0, g: 0, t: fs.serverTimestamp() });
+      else b.update(ref, { v: n, q: qn, g: n - P.b, t: fs.serverTimestamp() });
+      if (img) b.set(fs.doc(db, 'rkcm', MES, 'i', u + '_' + qn), { u, q: qn, v: n, img, t: fs.serverTimestamp() });
+      await b.commit();
+      const ant = P ? P.g : 0; await lerEu(); await lerResumo(); foto = ''; lido = null; CAN = null; tela = 'rank'; g = P.m;
+      if (abre1) fr = 'Print de abertura recebido! A sua contagem de ' + MESN + ' começa agora.';
+      else { const L = G[g], p = L.findIndex(x => x.eu) + 1; up = eu.n; fr = '🔥 <b>Você</b> capturou mais ' + f(P.g - ant) + ' e está em <b>' + p + 'º lugar</b>!' }
+      desenha();
+    } catch (x) {
+      bt.disabled = false; bt.textContent = 'O número está certo: enviar';
+      er(x.code === 'permission-denied' ? 'O ranking não aceitou este print. Pode ser a espera de 2 dias, o mês que virou ou um número fora do esperado. Volte ao ranking e confira.' : 'Sem conexão agora. Confira a internet e tente de novo.');
+    }
+  }
+  let RT = 0;
+  window.abreRank = () => {
+    if (!D) {
+      D = document.createElement('dialog'); D.className = 'rcap'; D.setAttribute('aria-label', 'Ranking do mês'); document.body.append(D);
+      D.addEventListener('close', () => { clearInterval(RT); RT = 0 });
+      D.onclick = async e => {
+        if (e.target === D) return D.close();
+        const b = e.target.closest('button'); if (!b || b.type === 'submit' && b.closest('form')) return; const s = b.dataset;
+        if ('x' in s) D.close();
+        else if (s.g) { g = s.g; desenha() }
+        else if (s.vai) { tela = s.vai; foto = ''; lido = null; desenha() }
+        else if (s.p) { tela = '@' + s.p; desenha() }
+        else if (s.mo) cria(s.mo);
+        else if ('trocaModo' in s) cria(eu.m === 'c' ? 'f' : 'c');
+        else if ('troca' in s) { foto = ''; lido = null; desenha() }
+        else if ('env' in s) envia(b);
+        else if ('recarrega' in s) { await carrega(); desenha() }
+        else if ('sai' in s) { await fa.signOut(auth); eu = P = null; await lerResumo().catch(() => { }); tela = 'rank'; fr = 'Você saiu da conta. Para voltar, toque em "Já tenho cadastro".'; desenha() }
+        e.stopPropagation();
+      };
+    }
+    tela = 'rank'; desenha(); if (!D.open) D.showModal(); D.scrollTop = 0;
+    carrega().then(() => { if (tela === 'rank') desenha() });
+    clearInterval(RT); RT = setInterval(async () => { if (!D.open || document.hidden || tela !== 'rank' || !carregou) return; try { await lerResumo(); desenha() } catch (e) { } }, 60000);
+  };
+  if (location.hash === '#ranking') abreRank();
+})();
