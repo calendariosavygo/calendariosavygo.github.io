@@ -1,0 +1,28 @@
+name: Brilhantes
+on:
+  schedule:
+    - cron: '41 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: [gerar-brilhantes.js, .github/workflows/brilhantes.yml]
+permissions:
+  contents: write
+concurrency: brilhantes
+jobs:
+  atualiza:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: node gerar-brilhantes.js
+      - run: |
+          git add brilhantes.json
+          if git diff --cached --quiet; then exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Brilhantes aumentados atualizados (PoryPro)"
+          git pull --rebase
+          git push
