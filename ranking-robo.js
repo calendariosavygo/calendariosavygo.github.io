@@ -23,12 +23,16 @@ const enc = v => typeof v === 'string' ? { stringValue: v } : typeof v === 'bool
 const obj = d => Object.fromEntries(Object.entries(d.fields || {}).map(([k, v]) => [k, val(v)]));
 const le = async p => { const r = await api(FS + DB + '/' + p); if (r.status === 404) return null; if (!r.ok) throw new Error(p + ': ' + JSON.stringify(r.j)); return obj(r.j) };
 const grava = async (p, o) => { const q = Object.keys(o).map(k => 'updateMask.fieldPaths=' + k).join('&'); const r = await api(FS + DB + '/' + p + '?' + q, { method: 'PATCH', body: JSON.stringify({ fields: enc(o).mapValue.fields }) }); if (!r.ok) throw new Error(p + ': ' + JSON.stringify(r.j)) };
-/* prints do mês mudados depois de "desde" (ms) */
+/* prints do mês mudados depois de "desde" (ms): print novo (t) ou avatar trocado (ta) */
 async function mudados(mes, desde) {
-  const w = desde ? { where: { fieldFilter: { field: { fieldPath: 't' }, op: 'GREATER_THAN', value: { timestampValue: new Date(desde).toISOString() } } } } : {};
-  const r = await api(FS + DB + '/rkcm/' + mes + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'p' }], ...w } }) });
-  if (!r.ok) throw new Error('consulta ' + mes + ': ' + JSON.stringify(r.j));
-  return r.j.filter(x => x.document).map(x => ({ u: x.document.name.split('/').pop(), ...obj(x.document) }));
+  const um = async c => {
+    const w = desde ? { where: { fieldFilter: { field: { fieldPath: c }, op: 'GREATER_THAN', value: { timestampValue: new Date(desde).toISOString() } } } } : {};
+    const r = await api(FS + DB + '/rkcm/' + mes + ':runQuery', { method: 'POST', body: JSON.stringify({ structuredQuery: { from: [{ collectionId: 'p' }], ...w } }) });
+    if (!r.ok) throw new Error('consulta ' + mes + ': ' + JSON.stringify(r.j));
+    return r.j.filter(x => x.document).map(x => ({ u: x.document.name.split('/').pop(), ...obj(x.document) }));
+  };
+  if (!desde) return um('t');
+  const m = new Map(); for (const x of [...await um('t'), ...await um('ta')]) m.set(x.u, x); return [...m.values()];
 }
 const mesDe = t => { const d = new Date(t - 3 * 36e5); return d.getUTCFullYear() + '-' + String(d.getUTCMonth() + 1).padStart(2, '0') };
 /* resumo: { nome: [treinador, modo, capturados, último print (ms), troféus, [meses]] } */
