@@ -41,7 +41,19 @@
   let RKL = null, AVN = 0; const rkl = async () => RKL || (RKL = await (await fetch('img/rk/lista.json?v=1')).json());
   const ha = x => { if (!x.g) return 'ainda sem print'; const m = Math.floor((Date.now() - x.t) / 6e4); return m < 1 ? 'agora' : m < 60 ? 'há ' + m + ' min' : m < 1440 ? 'há ' + Math.floor(m / 60) + ' h' : 'há ' + Math.floor(m / 1440) + (m < 2880 ? ' dia' : ' dias') };
   const tf = x => x.w ? '🏆 ' + x.w : '';
-  const trava = () => { if (!P) return ''; const d = dia(P.t) + 3; if (dia(Date.now()) >= d) return ''; return new Date(d * 864e5 + 108e5 + 12 * 36e5).toLocaleDateString('pt-BR', { weekday: 'long', day: 'numeric', month: 'numeric', timeZone: 'America/Sao_Paulo' }) };
+  /* janelas dos prints (dias do mês, horário de Brasília): abertura 1 a 3, parcial 14 a 16, final do dia 28 ao último dia.
+     Perdeu a parcial: ainda manda a final. Perdeu a abertura: entra no mês seguinte. As regras do Firestore conferem o mesmo */
+  const JN = ['Abertura', 'Parcial', 'Final'], hoje = () => br(Date.now()).getUTCDate(), mm = () => MES.slice(5) + '';
+  const ultimo = () => { const [y, m] = MES.split('-').map(Number); return new Date(Date.UTC(y, m, 0)).getUTCDate() };
+  const jtx = k => k === 0 ? '1 a 3/' + mm() : k === 1 ? '14 a 16/' + mm() : '28 a ' + ultimo() + '/' + mm();
+  /* próximo print: k (0, 1 ou 2), se a janela está aberta e o texto do cadeado */
+  const prox = () => { const d = hoje();
+    if (!P) return d <= 3 ? { k: 0, ok: 1 } : { k: 0, ok: 0, tx: 'A abertura de ' + MESN + ' já passou. Volte no dia 1º do mês que vem' };
+    if (P.q >= 2) return null;
+    if (P.q === 0 && d >= 14 && d <= 16) return { k: 1, ok: 1 };
+    if (d >= 28) return { k: 2, ok: 1 };
+    return P.q === 0 && d < 14 ? { k: 1, ok: 0, tx: 'Print parcial: ' + jtx(1) } : { k: 2, ok: 0, tx: 'Print final: ' + jtx(2) } };
+  const nomeP = k => k === 0 ? 'Print de abertura' : k === 1 ? 'Print parcial' : 'Print final';
   const meu = () => eu && { n: eu.n, a: eu.a, g: P ? P.g : 0, t: P ? P.t : 0, w: eu.w || 0, ws: eu.ws || [], eu: 1 };
 
   async function lerResumo() {
@@ -94,14 +106,14 @@
   /* exemplo desenhado da tela da medalha Colecionador (ilustração própria, número de mentira) */
   const est = (x, y, r) => '<polygon points="' + Array.from({ length: 10 }, (_, i) => { const a = Math.PI / 5 * i - Math.PI / 2, k = i % 2 ? r * .45 : r; return (x + k * Math.cos(a)).toFixed(1) + ',' + (y + k * Math.sin(a)).toFixed(1) }).join(' ') + '" fill="#fff6c9" stroke="#f0b429" stroke-width="1.2"/>';
   const EXEMPLO = '<svg class="rcap-x" viewBox="0 0 180 330" role="img" aria-label="Exemplo de print certo: a medalha Colecionador aberta, com o número embaixo da Poké Bola"><rect x="3" y="3" width="174" height="324" rx="20" fill="#eef8ec" stroke="#5d6b78" stroke-width="3"/><text x="90" y="44" text-anchor="middle" font-family="\'Baloo 2\',sans-serif" font-weight="800" font-size="19" fill="#3d5a5e">Colecionador</text><text x="90" y="60" text-anchor="middle" font-family="sans-serif" font-size="9" fill="#4d6266">Pegar 2.000 Pokémon.</text><circle cx="90" cy="125" r="50" fill="#fff" stroke="#f2b70f" stroke-width="9"/><circle cx="90" cy="125" r="42" fill="none" stroke="#ffd96b" stroke-width="2"/><path d="M68 125a22 22 0 0 1 44 0z" fill="#e3262c"/><path d="M68 125a22 22 0 0 0 44 0z" fill="#ffd23f"/><rect x="68" y="122" width="44" height="6" fill="#f59e0b"/><circle cx="90" cy="125" r="7" fill="#ffd23f" stroke="#f59e0b" stroke-width="3"/>' + est(84, 104, 10) + est(108, 110, 7) + est(67, 112, 5) + est(106, 142, 6) + '<rect x="56" y="166" width="68" height="21" rx="6" fill="#e5bd3f"/><text x="90" y="182" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="14" fill="#fff">12.345</text><rect x="49" y="161" width="82" height="31" rx="9" fill="none" stroke="#16a34a" stroke-width="2.5" stroke-dasharray="5 3"/><text x="90" y="206" text-anchor="middle" font-family="sans-serif" font-weight="800" font-size="10" fill="#15803d">é este número</text>' + [['#f1c3ad', '#e8a487'], ['#cfe2f2', '#9cc0de'], ['#ffe08a', '#f2b70f'], ['#d9dee4', '#98a3af']].map((c, i) => '<circle cx="' + (36 + i * 36) + '" cy="236" r="12" fill="#fff" stroke="' + c[1] + '" stroke-width="4"/><circle cx="' + (36 + i * 36) + '" cy="236" r="5" fill="' + c[0] + '"/>').join('') + '<circle cx="90" cy="298" r="15" fill="#1f8a8a"/><path d="M84 292l12 12M96 292l-12 12" stroke="#fff" stroke-width="2.5"/></svg>';
-  const CSSX = '.rcap-av{position:relative;flex:none;padding:0;border:0;background:none;cursor:pointer;border-radius:16px}.rcap-av i{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:#ffd23f;color:#10243a;font:800 11px/1.4 inherit;font-style:normal;white-space:nowrap}.rcap-avq{width:100%;min-height:46px;margin:0 0 10px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:600 16px inherit}.rcap-avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-bottom:12px}.rcap-avg .rcap-n{grid-column:1/-1}.rcap-avg button{position:relative}.rcap-avg small{position:absolute;right:5px;bottom:2px;font-size:10px;font-weight:700;color:var(--soft)}.rcap-avg button.oc{opacity:.28;filter:grayscale(1);cursor:not-allowed}.rcap-avg button{aspect-ratio:1;min-height:64px;padding:4px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer}.rcap-avg button[aria-pressed=true]{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f55}.rcap-avg img{width:100%;height:100%;object-fit:contain}.rcap-r img,.rcap-p img,.rcap-u img{object-fit:contain}.rcap-ex{display:flex;gap:14px;align-items:center;margin:4px 0 10px;padding:12px;border-radius:14px;background:var(--card);border:2px solid var(--line)}.rcap-x{flex:0 0 132px;width:132px;height:auto}.rcap-ex p{margin:0;line-height:1.4}.rcap-ex p+p{margin-top:8px}.rcap-d{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.rcap-d div{padding:9px 10px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:13px;line-height:1.35}.rcap-d b{display:block;margin-bottom:4px}.rcap-d ul{margin:0;padding-left:18px;list-style:disc}.rcap-d li{display:list-item;list-style:disc;margin:3px 0;padding:0;border:0;background:none;min-height:0}@media(max-width:380px){.rcap-ex{flex-direction:column;text-align:center}.rcap-x{flex-basis:auto;width:170px}.rcap-d{grid-template-columns:1fr}}';
+  const CSSX = '.rcap-c span small{display:block;font-size:11px;font-weight:600;opacity:.8}.rcap-como li{margin-bottom:8px;line-height:1.45}dialog.rcap h3.rcap-ch{margin:16px 0 6px;font:800 17px/1.25 "Baloo 2",sans-serif}.rcap-av{position:relative;flex:none;padding:0;border:0;background:none;cursor:pointer;border-radius:16px}.rcap-av i{position:absolute;left:50%;bottom:-6px;transform:translateX(-50%);padding:2px 8px;border-radius:999px;background:#ffd23f;color:#10243a;font:800 11px/1.4 inherit;font-style:normal;white-space:nowrap}.rcap-avq{width:100%;min-height:46px;margin:0 0 10px;padding:0 14px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:inherit;font:600 16px inherit}.rcap-avg{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:8px;margin-bottom:12px}.rcap-avg .rcap-n{grid-column:1/-1}.rcap-avg button{position:relative}.rcap-avg small{position:absolute;right:5px;bottom:2px;font-size:10px;font-weight:700;color:var(--soft)}.rcap-avg button.oc{opacity:.28;filter:grayscale(1);cursor:not-allowed}.rcap-avg button{aspect-ratio:1;min-height:64px;padding:4px;border-radius:14px;border:2px solid var(--line);background:var(--card);cursor:pointer}.rcap-avg button[aria-pressed=true]{border-color:#ffd23f;box-shadow:0 0 0 2px #ffd23f55}.rcap-avg img{width:100%;height:100%;object-fit:contain}.rcap-r img,.rcap-p img,.rcap-u img{object-fit:contain}.rcap-ex{display:flex;gap:14px;align-items:center;margin:4px 0 10px;padding:12px;border-radius:14px;background:var(--card);border:2px solid var(--line)}.rcap-x{flex:0 0 132px;width:132px;height:auto}.rcap-ex p{margin:0;line-height:1.4}.rcap-ex p+p{margin-top:8px}.rcap-d{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}.rcap-d div{padding:9px 10px;border-radius:12px;background:var(--card);border:2px solid var(--line);font-size:13px;line-height:1.35}.rcap-d b{display:block;margin-bottom:4px}.rcap-d ul{margin:0;padding-left:18px;list-style:disc}.rcap-d li{display:list-item;list-style:disc;margin:3px 0;padding:0;border:0;background:none;min-height:0}@media(max-width:380px){.rcap-ex{flex-direction:column;text-align:center}.rcap-x{flex-basis:auto;width:170px}.rcap-d{grid-template-columns:1fr}}';
   let novoCad = '';
-  const regras = '<p class="rcap-n">No começo do mês, mande o print da medalha Colecionador: a contagem parte desse número. Durante o mês, mande mais 2 prints da mesma medalha para subir no ranking, com dois dias de espera entre um e outro: quem manda na segunda pode mandar de novo na quinta. No ranking, aparece só o que você capturou no mês, nunca o total da conta. Quem fecha o mês em 1º lugar ganha um troféu no perfil.</p>';
+  const regras = () => '<p class="rcap-n">Prints do mês: abertura de ' + jtx(0) + ', parcial de ' + jtx(1) + ' e final de ' + jtx(2) + '. Conta só o que você capturou no mês.</p><button class="ln" data-vai="como">📖 Como participar e regras</button>';
   function desenha() {
     const y = D.scrollTop, L = G[g].sort((a, b) => b.g - a.g || a.t - b.t);
     if (tela === 'rank') {
       novoCad = ''; const velho = new Map([...D.querySelectorAll('.rcap-r li')].map(x => [x.dataset.n, x.getBoundingClientRect().top])), M = ['🥇', '🥈', '🥉'], C = ['#ffd23f', '#cfd8e3', '#e2a06a'], H = [176, 154, 142];
-      const tv = trava(), np = P ? P.q : 0, ab = !!P;
+      const pr = prox(), np = P ? P.q : -1;
       D.innerHTML = topo('🏆 Ranking de ' + MESN, '<span class="rcap-l"></span>Quem capturou mais Pokémon no mês') +
         '<div class="rcap-g">' + ['c', 'f'].map(k => '<button data-g="' + k + '" aria-pressed="' + (k === g) + '">' + (k === 'c' ? '🚶 ' : '✈️ ') + NG[k] + '</button>').join('') + '</div>' +
         (!carregou ? '<p class="rcap-n">' + (erroRede ? '<span class="rcap-e" role="alert">' + erroRede + '</span>' : 'Carregando o ranking…') + '</p>' + (erroRede ? '<button class="ok" data-recarrega>Tentar de novo</button>' : '') :
@@ -111,10 +123,10 @@
             '<p class="rcap-f"><span>' + fr + '</span></p>')) +
         (!carregou ? '' : !eu ? '<button class="ok" data-vai="cad">Participar do ranking</button><button class="ln" data-vai="ent">Já tenho cadastro</button>' :
           eu.falta ? '<p class="rcap-f"><span>Falta terminar o seu cadastro: entre de novo com o nome e a senha.</span></p><button class="ok" data-vai="ent">Terminar o cadastro</button>' :
-            '<div class="rcap-c"><b>Seus prints de ' + MESN + '</b><div>' + ['Abertura', '1º print', '2º print'].map((x, i) => { const n = ab ? np + 1 : 0, ok = i < n; return '<span class="' + (ok ? 'ok' : i === n ? 'vez' : '') + '"><em>' + (ok ? '✅' : i === n ? '📷' : '⬜') + '</em>' + x + '</span>' }).join('') + '</div></div>' +
-            '<button class="ok" data-vai="print"' + (tv || np > 1 ? ' disabled' : '') + '>' + (np > 1 ? '✅ Você já mandou os 2 prints deste mês' : tv ? '🔒 Próximo print: ' + tv : ab ? '📷 Mandar o ' + (np + 1) + 'º print do mês' : '📷 Mandar o print de abertura') + '</button>' +
-            (!ab ? '<button class="ln" data-troca-modo>Trocar para o ranking ' + NG[eu.m === 'c' ? 'f' : 'c'] + '</button>' : '') +
-            '<button class="ln" data-p="' + es(eu.n) + '">Meu perfil</button>') + regras + '</div>';
+            '<div class="rcap-c"><b>Seus prints de ' + MESN + '</b><div>' + JN.map((x, i) => { const ok = i <= np, vz = pr && pr.k === i; return '<span class="' + (ok ? 'ok' : vz ? 'vez' : '') + '"><em>' + (ok ? '✅' : vz ? '📷' : '⬜') + '</em>' + x + '<small>' + jtx(i) + '</small></span>' }).join('') + '</div></div>' +
+            '<button class="ok" data-vai="print"' + (!pr || !pr.ok ? ' disabled' : '') + '>' + (!pr ? '✅ Você já mandou o print final de ' + MESN : !pr.ok ? '🔒 ' + pr.tx : '📷 Mandar o ' + nomeP(pr.k).toLowerCase()) + '</button>' +
+            (!P ? '<button class="ln" data-troca-modo>Trocar para o ranking ' + NG[eu.m === 'c' ? 'f' : 'c'] + '</button>' : '') +
+            '<button class="ln" data-p="' + es(eu.n) + '">Meu perfil</button>') + regras() + '</div>';
       if (!RM) D.querySelectorAll('.rcap-r li').forEach(x => { const a = velho.get(x.dataset.n); if (a == null) return; const d = a - x.getBoundingClientRect().top; if (d) x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 500, easing: 'ease' }) });
       D.scrollTop = y; up = ''; return;
     }
@@ -135,7 +147,7 @@
       const nm = rasc ? rasc.n : '';
       D.innerHTML = topo('Como você joga?', 'Falta só isso' + (nm ? ', ' + es(nm) : '')) + '<p>Cada jeito de jogar tem o seu ranking. Assim, a disputa fica justa.</p><div class="rcap-m"><button data-mo="c"><em>🚶</em><b>Canela</b><small>Jogo andando de verdade</small></button><button data-mo="f"><em>✈️</em><b>Fly</b><small>Jogo mudando a localização</small></button></div><p class="rcap-n">A escolha vale para o mês inteiro a partir do print de abertura. No mês seguinte, você pode trocar.</p><p class="rcap-e" role="alert"></p>' + (rasc ? '<button class="ln" data-vai="cad">Voltar</button>' : '') + '</div>';
     } else if (tela === 'print') {
-      const ab = !!P, np = P ? P.q : 0, nm = ab ? (np + 1) + 'º print do mês' : 'Print de abertura';
+      const pr = prox(); if (!pr || !pr.ok) { tela = 'rank'; return desenha() } const nm = nomeP(pr.k); const ab = !!P;
       if (!foto) D.innerHTML = topo(nm, 'Da sua medalha Colecionador') + (novoCad ? '<p class="rcap-f"><span>' + novoCad + '</span></p>' : '') + '<div class="rcap-ex">' + EXEMPLO + '<div><p>A medalha é a <b>Colecionador</b>: a da Poké Bola com estrelas.</p><p>O número embaixo dela é quantos Pokémon você já capturou. É ele que o site lê.</p></div></div><b>Como tirar o print</b><ol class="rcap-o"><li>No Pokémon GO, toque na sua foto, no canto de baixo.</li><li>Desça até as medalhas e toque em <b>Colecionador</b> (a da Poké Bola com estrelas).</li><li>Espere o brilho sair de cima do número e tire o print da tela inteira.</li></ol><div class="rcap-d"><div><b>✅ Assim dá certo</b><ul><li>Print do próprio celular</li><li>Tela inteira, sem cortar</li><li>Número aparecendo inteiro</li></ul></div><div><b>❌ Assim não dá</b><ul><li>Foto da tela tirada com outro aparelho</li><li>Print cortado ou com zoom</li><li>Brilho em cima do número</li><li>Lista de medalhas sem abrir a Colecionador</li></ul></div></div><label class="ok rcap-u2">📷 Escolher o print<input type="file" accept="image/*" hidden></label><button class="ln" data-vai="rank">Voltar ao ranking</button><p class="rcap-n">O número é lido no seu aparelho. Para conferência, fica guardado só um recorte pequeno da medalha.</p></div>';
       else {
         const r = lido || {}, B = ab ? P.b : r.n, ult = ab ? P.v : 0, dd = ab ? Math.max(1, dia(Date.now()) - dia(P.t)) : 0;
@@ -143,6 +155,32 @@
         D.innerHTML = topo(r.esp ? 'Lendo a medalha…' : er ? 'Não deu para usar este print' : 'Confira o número', nm) + '<img class="rcap-i" src="' + foto + '" alt="Print escolhido">' + (r.esp ? '<p class="rcap-n">Só um instante.</p>' : er ? '<p class="rcap-e" role="alert">' + er + '</p>' : '<div class="rcap-nu"><small>Número na medalha</small><strong>' + f(r.n) + '</strong></div><ul>' + (ab ? '<li class="l">Na abertura do mês <b>' + f(B) + '</b></li><li class="l">Vai para o ranking <b>' + f(r.n - B) + ' capturados</b></li>' : '<li class="l">Vai para o ranking <b>0 (a contagem começa aqui)</b></li>') + '</ul><p class="rcap-e" role="alert"></p><button class="ok" data-env>O número está certo: enviar</button>') + (r.esp ? '' : '<button class="' + (er ? 'ok' : 'ln') + '" data-troca>Escolher outro print</button><button class="ln" data-vai="rank">Voltar ao ranking</button>') + '</div>';
       }
       const I = q('input[type=file]'); if (I) I.onchange = () => { if (I.files[0]) leFoto(I.files[0]) };
+    } else if (tela === 'como') {
+      const li = l => '<ol class="rcap-o rcap-como">' + l.map(x => '<li>' + x + '</li>').join('') + '</ol>', h = t => '<h3 class="rcap-ch">' + t + '</h3>';
+      D.innerHTML = topo('📖 Como participar', 'Ranking do mês do Calendário SavyGO') +
+        '<p>Todo mês, quem captura mais Pokémon no Pokémon GO ganha o ranking. O número sai da medalha <b>Colecionador</b>, pelos prints que você manda aqui.</p>' +
+        h('Como participar') + li([
+          'Toque em <b>Participar do ranking</b> e crie o cadastro só com nome e senha. Guarde a senha: o site não tem como recuperá-la.',
+          'Escolha como você joga: <b>🚶 Canela</b> (andando de verdade) ou <b>✈️ Fly</b> (mudando a localização). Cada um tem o seu ranking.',
+          'Em <b>Meu perfil</b>, escolha o seu avatar: um Pokémon brilhante só seu.',
+          'Mande os prints da medalha Colecionador nas datas abaixo.']) +
+        h('Datas dos prints de ' + MESN) + li([
+          '<b>Abertura: ' + jtx(0) + '.</b> A sua contagem do mês começa nesse número.',
+          '<b>Parcial: ' + jtx(1) + '.</b> O ranking mostra quem está na frente no meio do mês.',
+          '<b>Final: ' + jtx(2) + ', até 23h59.</b> O último print decide o ranking.']) +
+        '<p class="rcap-n">As datas são as mesmas todo mês: abertura do dia 1 ao 3, parcial do 14 ao 16 e final do dia 28 ao último dia, no horário de Brasília.</p>' +
+        h('Regras') + li([
+          'Conta só o que você capturou no mês (print final menos a abertura), nunca o total da conta.',
+          'Perdeu a parcial? Ainda dá para mandar a final. Perdeu a abertura? Você entra no ranking do mês seguinte, a partir do dia 1º.',
+          'O número de um print nunca pode ser menor que o do anterior. Números fora do normal, como mais de 5.000 capturas por dia, não são aceitos.',
+          'O print tem que ser da tela inteira, com o número da medalha Colecionador bem visível. O site lê o número e você confere antes de enviar.',
+          'Canela e Fly não se misturam: a escolha vale para o mês inteiro, e dá para trocar no mês seguinte.',
+          'Avatar: cada Pokémon é de uma pessoa só (quem escolhe primeiro fica com ele), e dá para trocar 1 vez por mês.',
+          'O ranking se atualiza sozinho a cada poucos minutos.']) +
+        h('Prêmio') + li([
+          'Quem fecha o mês em 1º lugar no seu ranking (Canela ou Fly) ganha um troféu 🏆 no perfil, que fica para sempre.',
+          'Empate: ganha quem mandou o print primeiro.']) +
+        '<button class="ln" data-vai="rank">Voltar ao ranking</button></div>';
     } else if (tela === 'av') {
       if (!eu || eu.falta) { tela = 'rank'; return desenha() }
       if (!avPode()) { tela = '@' + eu.n; return desenha() }
@@ -199,18 +237,18 @@
     const er = t => q('.rcap-e').textContent = t, n = lido.n, u = auth.currentUser.uid, img = recorte(), abre1 = !P;
     bt.disabled = true; bt.textContent = 'Enviando…';
     try {
-      const b = fs.writeBatch(db), ref = fs.doc(db, 'rkcm', MES, 'p', u), qn = abre1 ? 0 : P.q + 1;
+      const b = fs.writeBatch(db), ref = fs.doc(db, 'rkcm', MES, 'p', u), pr = prox(), qn = abre1 ? 0 : pr && pr.k;
       if (abre1) b.set(ref, { n: eu.n, m: eu.m, a: eu.a, b: n, v: n, q: 0, g: 0, t: fs.serverTimestamp() });
       else b.update(ref, { v: n, q: qn, g: n - P.b, t: fs.serverTimestamp() });
       if (img) b.set(fs.doc(db, 'rkcm', MES, 'i', u + '_' + qn), { u, q: qn, v: n, img, t: fs.serverTimestamp() });
       await b.commit();
       const ant = P ? P.g : 0; await lerEu(); await lerResumo(); foto = ''; lido = null; CAN = null; tela = 'rank'; g = P.m;
-      if (abre1) fr = 'Print de abertura recebido! A sua contagem de ' + MESN + ' começa agora.';
+      if (abre1) fr = 'Print de abertura recebido! A sua contagem de ' + MESN + ' começa agora. Próximo: parcial de ' + jtx(1) + '.';
       else { const L = G[g], p = L.findIndex(x => x.eu) + 1; up = eu.n; fr = '🔥 <b>Você</b> capturou mais ' + f(P.g - ant) + ' e está em <b>' + p + 'º lugar</b>!' }
       desenha();
     } catch (x) {
       bt.disabled = false; bt.textContent = 'O número está certo: enviar';
-      er(x.code === 'permission-denied' ? 'O ranking não aceitou este print. Pode ser a espera de 2 dias, o mês que virou ou um número fora do esperado. Volte ao ranking e confira.' : 'Sem conexão agora. Confira a internet e tente de novo.');
+      er(x.code === 'permission-denied' ? 'O ranking não aceitou este print. Pode ser a data fora da janela (abertura de ' + jtx(0) + ', parcial de ' + jtx(1) + ', final de ' + jtx(2) + '), o mês que virou ou um número fora do esperado. Volte ao ranking e confira.' : 'Sem conexão agora. Confira a internet e tente de novo.');
     }
   }
   let RT = 0;
