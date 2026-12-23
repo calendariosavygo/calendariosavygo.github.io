@@ -36,7 +36,8 @@
   const regPoe = k => { reg = k; try { k ? sessionStorage.setItem('rkreg', k) : sessionStorage.removeItem('rkreg') } catch (e) { } };
 
   /* estado: G = ranking por modo; eu = cadastro; P = meus prints do mês */
-  let G = { c: [], f: [] }, eu = null, P = null, g = 'c', tela = 'rank', rasc = null, foto = '', lido = null, tela2 = null, carregou = 0, erroRede = '', fr = 'O ranking se atualiza sozinho a cada poucos minutos.', up = '', ult0 = {};
+  const FR0 = 'O ranking se atualiza sozinho a cada poucos minutos.';
+  let G = { c: [], f: [] }, eu = null, P = null, g = 'c', tela = 'rank', rasc = null, foto = '', lido = null, tela2 = null, carregou = 0, erroRede = '', fr = FR0, up = '', ult0 = {};
   /* avatar: Pokémon brilhante do Pokémon GO (img/rk/{nº da Pokédex}.png, imagens só do Calendário; lista em img/rk/lista.json, ordem da Pokédex, carregada ao abrir a escolha).
      a = 1000 + nº da Pokédex. Cada Pokémon é de uma conta só (reserva em rkca/{nº}): quem escolhe primeiro fica com ele. Sem escolha (a = 0, ou cadastro antigo de 1 a 70): Poké Bola.
      Uma escolha por mês (rkc/{conta}.am = mês da última troca): troca de novo só a partir do dia 1º do mês seguinte */
@@ -117,25 +118,36 @@
   let novoCad = '';
   /* faixa = a faixa da próxima abertura está no topo e já tem o botão das regras: não repete embaixo */
   const regras = faixa => '<p class="rcap-n">Prints do mês: abertura de ' + jtx(0) + ', parcial de ' + jtx(1) + ' e final de ' + jtx(2) + '. Conta só o que você capturou no mês.</p>' + (faixa ? '' : '<button class="ln" data-vai="como">📖 Como participar e regras</button>');
+  /* primeira página enquanto a disputa não tem ninguém com capturas no mês (sem pódio pela metade): cena com brilhantes, datas, os dois rankings e o prêmio */
+  const CENA = [[149, 1], [384, 0], [6, 0], [25, 0], [94, 0], [130, 1]];
+  const abertura = faixa => {
+    const id = faixa ? proxMes() : MES, m = nomeMes(id).replace(/ de \d+$/, ''), [y, mo] = id.split('-').map(Number), fim = new Date(Date.UTC(y, mo, 0)).getUTCDate(), falta = ultimo() - hoje() + 1, nd = G.c.length + G.f.length;
+    return '<div class="rcap-ce" aria-hidden="true">' + CENA.map(([d, l], i) => (i === 3 ? '<em>🏆</em>' : '') + '<img src="img/rk/' + d + '.png" alt=""' + (l ? ' class="l"' : '') + '>').join('') + '</div>' +
+      '<div class="rcap-ti"><h3>Disputa de ' + m + '</h3><b>' + (faixa ? (falta === 1 ? 'Começa amanhã' : 'Começa em ' + falta + ' dias') : hoje() <= 3 ? 'Abertura até o dia 3' : 'Em andamento') + '</b></div>' +
+      '<p>O número sai da sua medalha <b>Colecionador</b>, pelos prints que você manda aqui. Vence quem mais capturar no mês.</p>' +
+      '<dl class="rcap-da"><dt>Abertura</dt><dd>1 a 3 de ' + m + '</dd><dt>Parcial</dt><dd>14 a 16 de ' + m + '</dd><dt>Final</dt><dd>28 a ' + fim + ' de ' + m + '</dd><dt>Prêmio</dt><dd>🏆 Troféu no perfil do 1º lugar de cada ranking</dd></dl>' +
+      '<div class="rcap-do"><div class="c"><em>🚶</em><b>Canela</b><small>Joga andando de verdade</small></div><div class="f"><em>✈️</em><b>Fly</b><small>Joga mudando a localização</small></div></div>' +
+      (nd >= 5 ? '<p class="rcap-n">' + (faixa ? MESN[0].toUpperCase() + MESN.slice(1) + ' em andamento: ' : '') + nd + ' treinadores já estão na disputa' + (faixa ? '' : ' de ' + m) + '.</p>' : '') +
+      (fr !== FR0 ? '<p class="rcap-f"><span>' + fr + '</span></p>' : '') };
   function desenha() {
     const y = (D.querySelector('.rcap-b') || D).scrollTop, L = G[g].sort((a, b) => b.g - a.g || a.t - b.t);
     if (tela === 'rank') {
       novoCad = ''; const velho = new Map([...D.querySelectorAll('.rcap-r li')].map(x => [x.dataset.n, x.getBoundingClientRect().top])), M = ['🥇', '🥈', '🥉'], C = ['#ffd23f', '#cfd8e3', '#e2a06a'], H = [176, 154, 142];
-      const pr = prox(), np = P ? P.q : -1, faixa = carregou && !P && !pr.ok;
-      D.innerHTML = topo('🏆 Ranking de ' + MESN, '<span class="rcap-l"></span>Quem capturou mais Pokémon no mês') +
+      const pr = prox(), np = P ? P.q : -1, faixa = carregou && !P && !pr.ok, ini = carregou && !G.c.concat(G.f).some(x => x.g > 0);
+      D.innerHTML = topo(ini || !carregou ? '🏆 Ranking do mês' : '🏆 Ranking de ' + MESN, (ini || !carregou ? '' : '<span class="rcap-l"></span>') + (ini || !carregou ? 'Quem captura mais Pokémon no mês?' : 'Quem capturou mais Pokémon no mês')) + (ini ? abertura(faixa) :
         (faixa ? '<div class="rcap-av2"><b>🗓️ Próxima abertura: 1 a 3 de ' + nomeMes(proxMes()).replace(/ de \d+$/, '') + '</b><span>Já dá para ' + (eu ? 'escolher o seu avatar' : 'se cadastrar, escolher o avatar') + ' e ler as regras. No dia 1º, mande o print de abertura e comece a disputa.</span><button class="ln" data-vai="como">📖 Como participar e regras</button></div>' : '') +
         '<div class="rcap-g">' + ['c', 'f'].map(k => '<button data-g="' + k + '" aria-pressed="' + (k === g) + '">' + (k === 'c' ? '🚶 ' : '✈️ ') + NG[k] + '</button>').join('') + '</div>' +
         (!carregou ? '<p class="rcap-n">' + (erroRede ? '<span class="rcap-e" role="alert">' + erroRede + '</span>' : 'Carregando o ranking…') + '</p>' + (erroRede ? '<button class="ok" data-recarrega>Tentar de novo</button>' : '') :
           (!L.length ? '<p class="rcap-n">Ninguém do ranking ' + NG[g] + ' mandou print em ' + MESN + ' ainda. Seja o primeiro!</p><p class="rcap-f"><span>' + fr + '</span></p>' :
-            '<div class="rcap-p">' + [1, 0, 2].map(i => { const x = L[i]; if (!x) return '<span></span>'; return '<button data-p="' + es(x.n) + '"' + (up === x.n ? ' class="rcap-up"' : '') + ' style="--pc:' + C[i] + ';--ph:' + H[i] + 'px"><em>' + M[i] + '</em><img src="' + im(x.a) + '" alt=""><b>' + es(x.n) + (x.eu ? ' (você)' : '') + '</b><strong>' + f(x.g) + '</strong><small>' + (tf(x) || '&nbsp;') + '</small></button>' }).join('') + '</div>' +
+            '<div class="rcap-p">' + [1, 0, 2].map(i => { const x = L[i]; if (!x) return '<span class="vago" style="--ph:' + H[i] + 'px"><em>' + M[i] + '</em>Lugar livre</span>'; return '<button data-p="' + es(x.n) + '"' + (up === x.n ? ' class="rcap-up"' : '') + ' style="--pc:' + C[i] + ';--ph:' + H[i] + 'px"><em>' + M[i] + '</em><img src="' + im(x.a) + '" alt=""><b>' + es(x.n) + (x.eu ? ' (você)' : '') + '</b><strong>' + f(x.g) + '</strong><small>' + (tf(x) || '&nbsp;') + '</small></button>' }).join('') + '</div>' +
             '<ol class="rcap-r">' + L.slice(3).map((x, k) => '<li data-n="' + es(x.n) + '" class="' + (x.eu ? 'eu' : '') + '"><button data-p="' + es(x.n) + '"' + (up === x.n ? ' class="rcap-up"' : '') + '><u>' + (k + 4) + 'º</u><img src="' + im(x.a) + '" alt=""><span><b>' + es(x.n) + (x.eu ? ' (você)' : '') + ' ' + tf(x) + '</b><small>+' + f(L[k + 2].g - x.g + 1) + ' para o ' + (k + 3) + 'º · ' + ha(x) + '</small></span><strong>' + f(x.g) + '</strong></button></li>').join('') + '</ol>' +
-            '<p class="rcap-f"><span>' + fr + '</span></p>')) +
+            '<p class="rcap-f"><span>' + fr + '</span></p>'))) +
         (!carregou ? '' : !eu ? '<button class="ok" data-vai="cad">Participar do ranking</button><button class="ln" data-vai="ent">Já tenho cadastro</button>' :
           eu.falta ? '<p class="rcap-f"><span>Falta terminar o seu cadastro: entre de novo com o nome e a senha.</span></p><button class="ok" data-vai="ent">Terminar o cadastro</button>' :
-            '<div class="rcap-c"><b>Seus prints de ' + MESN + '</b><div>' + JN.map((x, i) => { const ok = i <= np, vz = pr && pr.k === i; return '<span class="' + (ok ? 'ok' : vz ? 'vez' : '') + '"><em>' + (ok ? '✅' : vz ? '📷' : '⬜') + '</em>' + x + '<small>' + jtx(i) + '</small></span>' }).join('') + '</div></div>' +
+            (ini && !P ? '' : '<div class="rcap-c"><b>Seus prints de ' + MESN + '</b><div>' + JN.map((x, i) => { const ok = i <= np, vz = pr && pr.k === i; return '<span class="' + (ok ? 'ok' : vz ? 'vez' : '') + '"><em>' + (ok ? '✅' : vz ? '📷' : '⬜') + '</em>' + x + '<small>' + jtx(i) + '</small></span>' }).join('') + '</div></div>') +
             '<button class="ok" data-vai="print"' + (!pr || !pr.ok ? ' disabled' : '') + '>' + (!pr ? '✅ Você já mandou o print final de ' + MESN : !pr.ok ? '🔒 ' + pr.tx : '📷 Mandar o ' + nomeP(pr.k).toLowerCase()) + '</button>' +
             (!P ? '<button class="ln" data-troca-modo>Trocar para o ranking ' + NG[eu.m === 'c' ? 'f' : 'c'] + '</button>' : '') +
-            '<button class="ln" data-p="' + es(eu.n) + '">Meu perfil</button>') + regras(faixa) + '</div>';
+            '<button class="ln" data-p="' + es(eu.n) + '">Meu perfil</button>') + (ini ? '<button class="ln" data-vai="como">📖 Como participar e regras</button>' : regras(faixa)) + '</div>';
       if (!RM) D.querySelectorAll('.rcap-r li').forEach(x => { const a = velho.get(x.dataset.n); if (a == null) return; const d = a - x.getBoundingClientRect().top; if (d) x.animate([{ transform: 'translateY(' + d + 'px)' }, { transform: 'none' }], { duration: 500, easing: 'ease' }) });
       (D.querySelector('.rcap-b') || D).scrollTop = y; up = ''; return;
     }
