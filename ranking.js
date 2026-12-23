@@ -28,6 +28,13 @@
   /* e-mail interno a partir do nome (ninguém vê; serve só para entrar com nome e senha) */
   const email = async n => { const h = [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(n.toLowerCase())))].map(x => x.toString(16).padStart(2, '0')).join(''); return 'r' + h.slice(0, 40) + '@ranking.calendariosavygo.invalid' };
 
+  /* senha de registro (só para membros do grupo): o site guarda e manda só o hash dela. Vale se existir rkcv/{hash}; as regras exigem o mesmo hash (campo k) na reserva do nome.
+     Maiúsculas e espaços não importam. Quem já tem cadastro entra sem ela. Para trocar: senha-registro.js, fora do repositório (ver CLAUDE.md) */
+  const regHash = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rk-registro:' + s.normalize('NFC').toLowerCase().replace(/\s+/g, ''))))].map(x => x.toString(16).padStart(2, '0')).join('');
+  const regVale = async k => (await fs.getDoc(fs.doc(db, 'rkcv', k))).exists();
+  let reg = '', regDe = 'cad'; try { reg = sessionStorage.getItem('rkreg') || '' } catch (e) { }
+  const regPoe = k => { reg = k; try { k ? sessionStorage.setItem('rkreg', k) : sessionStorage.removeItem('rkreg') } catch (e) { } };
+
   /* estado: G = ranking por modo; eu = cadastro; P = meus prints do mês */
   let G = { c: [], f: [] }, eu = null, P = null, g = 'c', tela = 'rank', rasc = null, foto = '', lido = null, tela2 = null, carregou = 0, erroRede = '', fr = 'O ranking se atualiza sozinho a cada poucos minutos.', up = '', ult0 = {};
   /* avatar: Pokémon brilhante do Pokémon GO (img/rk/{nº da Pokédex}.png, imagens só do Calendário; lista em img/rk/lista.json, ordem da Pokédex, carregada ao abrir a escolha).
@@ -132,7 +139,19 @@
       (D.querySelector('.rcap-b') || D).scrollTop = y; up = ''; return;
     }
     D.scrollTop = 0;
-    if (tela === 'cad' || tela === 'ent') {
+    /* cadastro novo só depois da senha de registro */
+    if (!reg && (tela === 'cad' || tela === 'modo' && (!eu || eu.falta))) { regDe = tela; tela = 'reg' }
+    if (tela === 'reg') {
+      D.innerHTML = topo('🔑 Senha de registro', 'Só para membros do grupo SavyGO') + '<p>O ranking é só para quem é do nosso grupo. Digite a senha de registro para liberar o cadastro.</p><form novalidate><label>Senha de registro<input name="r" type="text" maxlength="40" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="A senha do grupo"></label><p class="rcap-n">Não tem a senha? Peça ao administrador do grupo. Ela é pedida só uma vez, para criar o cadastro.</p><p class="rcap-e" role="alert"></p><button class="ok" type="submit">Liberar o cadastro</button></form><button class="ln" data-vai="ent">Já tenho cadastro</button><button class="ln" data-vai="rank">Voltar ao ranking</button></div>';
+      q('form').onsubmit = async e => {
+        e.preventDefault(); const v = e.target.r.value, er = t => { const x = q('.rcap-e'); if (x) x.textContent = t }, bt = q('form .ok');
+        if (!v.trim()) return er('Digite a senha de registro.');
+        bt.disabled = true; bt.textContent = 'Conferindo…'; er('');
+        try { await abre(); const k = await regHash(v); if (await regVale(k)) { regPoe(k); if (tela === 'reg') { tela = regDe; desenha() } return } er('Senha de registro errada. Confira com o administrador do grupo.') }
+        catch (x) { er('Não deu para conferir a senha agora. Confira a internet e tente de novo.') }
+        bt.disabled = false; bt.textContent = 'Liberar o cadastro';
+      };
+    } else if (tela === 'cad' || tela === 'ent') {
       const n = tela === 'cad';
       D.innerHTML = topo(n ? 'Criar cadastro' : 'Entrar', 'Só nome e senha') + '<form novalidate><label>Nome<input name="n" maxlength="16" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="Como você quer aparecer"></label><label>Senha<input name="s" type="password" maxlength="40" autocomplete="' + (n ? 'new-password' : 'current-password') + '" placeholder="Pelo menos 6 caracteres"></label>' + (n ? '<p class="rcap-n">Guarde bem a senha: o cadastro não pede e-mail, então o site não tem como recuperá-la. Se esquecer, fale com o administrador do grupo.</p>' : '') + '<p class="rcap-e" role="alert"></p><button class="ok" type="submit">' + (n ? 'Continuar' : 'Entrar') + '</button></form><button class="ln" data-vai="' + (n ? 'ent' : 'cad') + '">' + (n ? 'Já tenho cadastro' : 'Criar cadastro') + '</button><button class="ln" data-vai="rank">Voltar ao ranking</button></div>';
       q('form').onsubmit = async e => {
@@ -161,7 +180,8 @@
       D.innerHTML = topo('📖 Como participar', 'Ranking do mês do Calendário SavyGO') +
         '<p>Todo mês, quem captura mais Pokémon no Pokémon GO ganha o ranking. O número sai da medalha <b>Colecionador</b>, pelos prints que você manda aqui.</p>' +
         h('Como participar') + li([
-          'Toque em <b>Participar do ranking</b> e crie o cadastro só com nome e senha. Guarde bem a senha; se esquecer, fale com o administrador do grupo.',
+          'Toque em <b>Participar do ranking</b> e digite a <b>senha de registro</b>. O ranking é só para membros do grupo SavyGO; quem não tem a senha pede ao administrador.',
+          'Crie o seu cadastro com nome e uma senha só sua. Guarde bem essa senha; se esquecer, fale com o administrador do grupo.',
           'Escolha como você joga: <b>🚶 Canela</b> (andando de verdade) ou <b>✈️ Fly</b> (mudando a localização). Cada um tem o seu ranking.',
           'Em <b>Meu perfil</b>, escolha o seu avatar: um Pokémon brilhante só seu.',
           'Mande os prints da medalha Colecionador nas datas abaixo.']) +
@@ -224,12 +244,14 @@
       if (rasc && rasc.s && !auth.currentUser) await fa.createUserWithEmailAndPassword(auth, await email(rasc.n), rasc.s);
       const u = auth.currentUser.uid, n = rasc ? rasc.n : eu.n, b = fs.writeBatch(db);
       if (eu && !eu.falta) b.update(fs.doc(db, 'rkc', u), { m, at: fs.serverTimestamp() });
-      else { b.set(fs.doc(db, 'rkcn', n.toLowerCase()), { u }); b.set(fs.doc(db, 'rkc', u), { n, nl: n.toLowerCase(), m, a: 0, at: fs.serverTimestamp() }) }
-      await b.commit(); const novo = !!(rasc && rasc.s); rasc = null; await lerEu(); await lerResumo(); g = m; tela = novo && !P ? 'print' : 'rank';
+      else { b.set(fs.doc(db, 'rkcn', n.toLowerCase()), { u, k: reg }); b.set(fs.doc(db, 'rkc', u), { n, nl: n.toLowerCase(), m, a: 0, at: fs.serverTimestamp() }) }
+      await b.commit(); const novo = !!(rasc && rasc.s); rasc = null; regPoe(''); /* a senha de registro vale para um perfil: outro cadastro pede de novo */ await lerEu(); await lerResumo(); g = m; tela = novo && !P ? 'print' : 'rank';
       fr = novo ? 'Tudo certo, <b>' + es(eu.n) + '</b>! Você entrou no ranking ' + NG[m] + '. ' + (prox().ok ? 'Agora mande o print de abertura.' : 'O print de abertura é de 1 a 3/' + proxMes().slice(5) + '. Até lá, escolha o seu avatar em Meu perfil.') : 'Pronto: você está no ranking ' + NG[m] + '.'; novoCad = novo ? 'Tudo certo, <b>' + es(eu.n) + '</b>! Você entrou no ranking ' + NG[m] + '. Agora falta só o print de abertura.' : ''; desenha();
     } catch (x) {
       D.querySelectorAll('[data-mo]').forEach(b => b.disabled = false);
       if (x.code === 'auth/email-already-in-use') { tela = 'cad'; desenha(); q('.rcap-e').textContent = 'Esse nome já está em uso. Escolha outro, ou toque em "Já tenho cadastro".'; return }
+      /* a senha de registro mudou no meio do cadastro: pede a nova */
+      if (x.code === 'permission-denied' && reg && !(await regVale(reg).catch(() => true))) { regPoe(''); regDe = 'modo'; tela = 'reg'; desenha(); q('.rcap-e').textContent = 'A senha de registro mudou. Digite a nova para terminar o cadastro.'; return }
       if (x.code === 'permission-denied' && auth && auth.currentUser) { er('Esse nome já está em uso. Saia e escolha outro nome.'); return }
       er(/network|unavailable/.test(x.code || '') ? 'Sem conexão agora. Confira a internet e tente de novo.' : 'Não deu para criar o cadastro agora. Tente de novo em instantes.');
     }
