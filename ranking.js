@@ -36,7 +36,7 @@
   const regPoe = k => { reg = k; try { k ? sessionStorage.setItem('rkreg', k) : sessionStorage.removeItem('rkreg') } catch (e) { } };
 
   /* estado: G = ranking por modo; eu = cadastro; P = meus prints do mês */
-  const FR0 = 'O ranking se atualiza sozinho a cada poucos minutos.';
+  const FR0 = 'O ranking se atualiza sozinho ao longo do dia.';
   let G = { c: [], f: [] }, eu = null, P = null, g = 'c', tela = 'rank', rasc = null, foto = '', lido = null, tela2 = null, carregou = 0, erroRede = '', fr = FR0, up = '', ult0 = {};
   /* avatar: Pokémon brilhante do Pokémon GO (img/rk/{nº da Pokédex}.png, imagens só do Calendário; lista em img/rk/lista.json, ordem da Pokédex, carregada ao abrir a escolha).
      a = 1000 + nº da Pokédex. Cada Pokémon é de uma conta só (reserva em rkca/{nº}): quem escolhe primeiro fica com ele. Sem escolha (a = 0, ou cadastro antigo de 1 a 70): Poké Bola.
@@ -215,7 +215,7 @@
           'O print tem que ser da tela inteira, com o número da medalha Colecionador bem visível. O site lê o número e você confere antes de enviar.',
           'Canela e Fly não se misturam: a escolha vale para o mês inteiro, e dá para trocar no mês seguinte.',
           'Avatar: cada Pokémon é de uma pessoa só (quem escolhe primeiro fica com ele), e dá para trocar 1 vez por mês.',
-          'O ranking se atualiza sozinho a cada poucos minutos.']) +
+          'O ranking se atualiza sozinho ao longo do dia.']) +
         h('Prêmio') + li([
           'Quem fecha o mês em 1º lugar no seu ranking (Canela ou Fly) ganha um troféu 🏆 no perfil, que fica para sempre.',
           'Empate: ganha quem mandou o print primeiro.']) +

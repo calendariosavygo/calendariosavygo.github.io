@@ -38,7 +38,7 @@ const REG = { ALOLA: 'de Alola', GALARIAN: 'de Galar', HISUIAN: 'de Hisui', PALD
       const slots = p.split('<div class="slot').slice(1).map(s => ({ cap: s.startsWith(" encounter"), p: s.split('<span class="shadow-pokemon"').slice(1).map(poke) }));
       return { nome, tit, fala, slots };
     }).filter(p => p.nome && p.slots.length);
-    const nomePt = n => n.replace(/-type/i, '').replace(/(Male|Female)\s*Grunt/i, (m, g) => g === 'Male' ? 'Recruta (homem)' : 'Recruta (mulher)').replace(/Grunt/i, 'Recruta');
+    const nomePt = n => n.replace(/-type/i, '').replace(/(Male|Female)\s*Grunt/i, (m, g) => g === 'Male' ? 'Recruta (homem)' : 'Recruta (mulher)').replace(/Grunt/i, 'Recruta').replace(/Decoy\s*Recruta/i, 'Recruta isca');
     const lider = perfis.filter(p => /Giovanni|Cliff|Arlo|Sierra/.test(p.nome));
     const rec = perfis.filter(p => !/Giovanni|Cliff|Arlo|Sierra/.test(p.nome)).map(p => { const t = (/^(\w+)-type/i.exec(p.nome) || [])[1]; return { ...p, nome: t ? 'Tipo ' + (TIPO[t.toLowerCase()] || t) + (/Female/i.test(p.nome) ? ' (mulher)' : /Male/i.test(p.nome) ? ' (homem)' : '') : nomePt(p.nome) } });
     if (lider.length < 4 || lider.some(l => l.slots.length !== 3)) throw new Error('página mudou: ' + lider.map(l => l.nome + ':' + l.slots.length).join(','));
