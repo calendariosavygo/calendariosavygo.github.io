@@ -1,7 +1,7 @@
-Último check-up: 24/12/2026, 13h54 (Brasília)
-Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 164 telas em cada tamanho e 1.093 toques.
-Erros confirmados no site: 1.
-Corrigido: na página Aves de Galar, o botão "Instalar app" (no celular, o ícone) era branco sobre amarelo e quase não aparecia; agora é escuro, como o título.
-Alarmes por bloqueio de rede do ambiente (não são defeito): ranking sem conexão, capa do vídeo do YouTube e links de alguns sites.
-Não testado: ranking com dados, links externos bloqueados (incluindo notícias do site oficial) e o site no ar.
+Último check-up: 25/12/2026, 07h08 (Brasília)
+Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 161 telas em cada tamanho e 1.084 toques.
+Erros confirmados no site: 0. Nada precisou ser corrigido.
+Alarmes por bloqueio de rede do ambiente (não são defeito): ranking sem conexão (e os botões dessa tela), capa do vídeo do YouTube, links de alguns sites e situação dos robôs dentro do teste.
+Teste no site no ar (GitHub, 24/12, 13h56): 0 erros. A rodada automática de hoje (prevista para 4h37) ainda não tinha acontecido.
+Não testado aqui: ranking com dados, links bloqueados e o site no ar.
 Robôs: últimas rodadas com sucesso. O do Ranking continua rodando com intervalo de horas (programado: 10 minutos).
