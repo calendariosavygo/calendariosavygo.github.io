@@ -1,6 +1,6 @@
-Última conferência: 19/12/2026, 06h10 (Brasília)
+Última conferência: 26/12/2026, 06h10 (Brasília)
 Fontes abertas: site oficial do Pokémon GO (pt_BR/news e notícias de cada evento), LeekDuck (events.json do ScrapedDuck e páginas dos eventos).
-Mudou: Fui Pescar (19 a 25/1) ganhou os detalhes oficiais (estreia de Wishiwashi em Jogo em Grupo, Tatsugiri Brilhante, bônus do Passe GO, Módulos Atrair Chuvosos, Reides e pesquisa de campo) e saiu de "em breve". Imagens novas: Wishiwashi, Tatsugiri, Pyukumuku, Dondozo e banner.
-Sem mudança: demais eventos de dezembro/2026 a fevereiro/2027 conferem com a página (Liga de Batalha, Reides, Hora em Destaque, Segunda Max).
-Sem detalhes divulgados ainda (mantidos como "em breve"): Dia de Batalhas Max (23/1), Dia de Super Megarreides (30/1), Dia Comunitário de fevereiro (6/2), Dia de Reides (13/2).
-Observação: o LeekDuck lista a reposição do Dia de Batalhas Max com Inteleon Gigamax em 17/1 (14h–17h), mas só para fusos GMT+8 a GMT+14 (Ásia-Pacífico); não vale para o Brasil e não foi incluída.
+Mudou: nenhum evento. Só a data de conferência do rodapé.
+Sem mudança: eventos de dezembro/2026 a fevereiro/2027 (festas de fim de ano, Ano Novo, Treecko, Charcadet, Fui Pescar, Froslass, Reides, Hora em Destaque, Segunda Max, Liga de Batalha, GO Tour: Alola) conferem com as fontes.
+Sem detalhes oficiais ainda (mantidos como "em breve"): Dia de Batalhas Max (23/1), Dia de Super Megarreides (30/1), Dia Comunitário de fevereiro (6/2), Dia de Reides (13/2).
+Observação: o LeekDuck já chama o Dia de Batalhas Max de 23/1 de "Gigantamax Toxtricity", mas o site oficial ainda não publicou o anúncio; por isso não foi incluído.
