@@ -1,7 +1,8 @@
-Último check-up: 25/12/2026, 07h08 (Brasília)
+Último check-up: 26/12/2026, 07h06 (Brasília)
 Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 161 telas em cada tamanho e 1.084 toques.
 Erros confirmados no site: 0. Nada precisou ser corrigido.
 Alarmes por bloqueio de rede do ambiente (não são defeito): ranking sem conexão (e os botões dessa tela), capa do vídeo do YouTube, links de alguns sites e situação dos robôs dentro do teste.
-Teste no site no ar (GitHub, 24/12, 13h56): 0 erros. A rodada automática de hoje (prevista para 4h37) ainda não tinha acontecido.
+Teste no site no ar (GitHub, 25/12, 12h03, há menos de 24 horas): 0 erros e 5 avisos (App Check 403, um link que respondeu 403 e o robô do Ranking atrasado). A rodada automática de hoje ainda não tinha acontecido.
 Não testado aqui: ranking com dados, links bloqueados e o site no ar.
 Robôs: últimas rodadas com sucesso. O do Ranking continua rodando com intervalo de horas (programado: 10 minutos).
+A acompanhar: em 1/1 a aba Março aparece e hoje só tem a continuação da Liga de Batalha; falta cadastrar os eventos de março quando forem anunciados.
