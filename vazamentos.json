@@ -1,159 +1,84 @@
 {
  "noticias": [
   {
-   "titulo": "Vazamento de Pokémon GO revela qual Pokémon Lendário viveria mais próximo de você",
-   "resumo": "Um vazamento de Pokémon GO combina 53 Pokémon Lendários e Ultra Beasts com lugares reais, de Mewtwo na Times Square a Kyurem na Antártica.",
-   "link": "https://www.dexerto.com/pokemon/pokemon-go-leak-reveals-which-legendary-pokemon-would-live-closest-to-you-3429142/",
-   "pt": "https://www-dexerto-com.translate.goog/pokemon/pokemon-go-leak-reveals-which-legendary-pokemon-would-live-closest-to-you-3429142/?_x_tr_sl=en&_x_tr_tl=pt&_x_tr_hl=pt-BR",
-   "data": "2026-11-17T21:36:11.000Z",
-   "fonte": "Dexerto",
-   "img": "https://www.dexerto.com/cdn-image/wp-content/uploads/2026/11/17/pokemon-go-legendary-real-world-locations.jpg?width=1080&quality=75&format=auto",
+   "titulo": "Status de Tipo Nulo e Silvally e custo para trocar de tipo",
+   "resumo": "Tipo Nulo: 184 de ataque, 184 de defesa e 216 de PS. No nível 50, chega a 3.012 CP. Silvally: 198 de ataque, 198 de defesa e 216 de PS. No nível 50, chega a 3.336 CP. Trocar o tipo do Silvally custa 3.000 Fragmentos de Memória do tipo escolhido…",
+   "link": "https://x.com/thepokemodgroup",
+   "data": "2026-12-22T15:00:00.000Z",
+   "fonte": "The Pokemod Group",
+   "pk": "773",
    "txt": [
-    "Um vazamento de Pokémon GO combina 53 Pokémon Lendários e Ultra Beasts com lugares reais, de Mewtwo na Times Square a Kyurem na Antártica."
-   ]
+    "Tipo Nulo: 184 de ataque, 184 de defesa e 216 de PS. No nível 50, chega a 3.012 CP.",
+    "Silvally: 198 de ataque, 198 de defesa e 216 de PS. No nível 50, chega a 3.336 CP.",
+    "Trocar o tipo do Silvally custa 3.000 Fragmentos de Memória do tipo escolhido. Para voltar ao tipo Normal, não aparece nenhum custo.",
+    "O ataque Multiataque também muda de tipo junto com ele."
+   ],
+   "ok": "O site oficial já confirmou os dois Pokémon para o GO Tour: Alola, em fevereiro de 2027, e a troca de tipo com Fragmentos de Memória. Os números ainda não foram anunciados.",
+   "selo": "Confirmado em parte",
+   "x": 1
+  },
+  {
+   "titulo": "Fragmentos de Memória entram no código do jogo",
+   "resumo": "O item Fragmento de Memória foi adicionado aos arquivos do jogo, para todos os tipos. Ele não ocupa espaço na bolsa e não aparece na lista de itens. O limite é de 50.000 de cada.",
+   "link": "https://x.com/thepokemodgroup",
+   "data": "2026-12-10T15:00:00.000Z",
+   "fonte": "The Pokemod Group",
+   "pk": "772",
+   "txt": [
+    "O item Fragmento de Memória foi adicionado aos arquivos do jogo, para todos os tipos.",
+    "Ele não ocupa espaço na bolsa e não aparece na lista de itens. O limite é de 50.000 de cada."
+   ],
+   "ok": "O site oficial já confirmou o item: ele serve para trocar o tipo do Silvally. O limite de 50.000 ainda não foi anunciado.",
+   "selo": "Confirmado em parte",
+   "x": 1
+  },
+  {
+   "titulo": "Dia Comunitário de Charcadet em 16 de janeiro de 2027",
+   "resumo": "A data apareceu nos arquivos do jogo, com os ataques em destaque das evoluções. Armarouge: Canhão de Armadura. Ceruledge: Lâmina Cruel. Os dois são ataques carregados.",
+   "link": "https://x.com/thepokemodgroup/status/2123419945669210428",
+   "data": "2026-11-19T15:00:00.000Z",
+   "fonte": "The Pokemod Group",
+   "pk": "935",
+   "txt": [
+    "A data apareceu nos arquivos do jogo, com os ataques em destaque das evoluções.",
+    "Armarouge: Canhão de Armadura. Ceruledge: Lâmina Cruel. Os dois são ataques carregados."
+   ],
+   "ok": "O evento já foi anunciado e está no nosso calendário.",
+   "selo": "Confirmado",
+   "x": 2
+  },
+  {
+   "titulo": "Lista liga Pokémon Lendários a lugares do mundo real",
+   "resumo": "Os arquivos do jogo têm uma lista de Pokémon e lugares, e cada Pokémon parece estar em um lugar que combina com a história ou as características dele. Um exemplo é Mewtwo na Times Square, em Nova York. O grupo ainda não sabe para que a lista serve…",
+   "link": "https://x.com/thepokemodgroup/status/2122526499693638056",
+   "data": "2026-11-17T15:00:00.000Z",
+   "fonte": "The Pokemod Group",
+   "pk": "150",
+   "txt": [
+    "Os arquivos do jogo têm uma lista de Pokémon e lugares, e cada Pokémon parece estar em um lugar que combina com a história ou as características dele. Um exemplo é Mewtwo na Times Square, em Nova York.",
+    "O grupo ainda não sabe para que a lista serve. Os palpites são Reides mundiais ou Poképaradas mundiais."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Silvally e Tipo Nulo vão poder mudar de forma",
+   "resumo": "Os arquivos do jogo indicam que será possível mudar a forma de Silvally e de Tipo Nulo.",
+   "link": "https://x.com/thepokemodgroup/status/2122438898047389728",
+   "data": "2026-11-16T15:00:00.000Z",
+   "fonte": "The Pokemod Group",
+   "pk": "773",
+   "txt": [
+    "Os arquivos do jogo indicam que será possível mudar a forma de Silvally e de Tipo Nulo."
+   ],
+   "ok": "O site oficial já confirmou a troca de tipo do Silvally.",
+   "selo": "Confirmado",
+   "x": 2
   }
  ],
- "arquivos": [
-  {
-   "dex": 25,
-   "forma": "aniversário 2026 Tailândia",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm25.fANNIVERSARY_2026_THAILAND_01.g2.icon.png",
-   "data": "2026-10-27T22:45:34Z"
-  },
-  {
-   "dex": 169,
-   "forma": "Halloween 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm169.fHALLOWEEN_2026_01.icon.png",
-   "data": "2026-10-20T14:25:32Z"
-  },
-  {
-   "dex": 41,
-   "forma": "Halloween 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm41.fHALLOWEEN_2026_01.g2.icon.png",
-   "data": "2026-10-20T14:25:32Z"
-  },
-  {
-   "dex": 42,
-   "forma": "Halloween 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm42.fHALLOWEEN_2026_01.g2.icon.png",
-   "data": "2026-10-20T14:25:32Z"
-  },
-  {
-   "dex": 25,
-   "forma": "Halloween 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm25.fHALLOWEEN_2026.g2.icon.png",
-   "data": "2026-10-08T20:41:10Z"
-  },
-  {
-   "dex": 854,
-   "forma": "Halloween 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm854.fA_HALLOWEEN_2026_01.icon.png",
-   "data": "2026-10-08T20:41:10Z"
-  },
-  {
-   "dex": 855,
-   "forma": "Halloween 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm855.fA_HALLOWEEN_2026_01.icon.png",
-   "data": "2026-10-08T20:41:10Z"
-  },
-  {
-   "dex": 884,
-   "forma": "Gigantamax",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm884.fGIGANTAMAX.icon.png",
-   "data": "2026-10-08T20:41:10Z"
-  },
-  {
-   "dex": 774,
-   "forma": "azul",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm774.fBLUE.icon.png",
-   "data": "2026-10-02T22:44:25Z"
-  },
-  {
-   "dex": 774,
-   "forma": "verde",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm774.fGREEN.icon.png",
-   "data": "2026-10-02T22:44:25Z"
-  },
-  {
-   "dex": 68,
-   "forma": "Área Selvagem 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm68.fWILDAREA_2026_01.icon.png",
-   "data": "2026-09-25T21:56:43Z"
-  },
-  {
-   "dex": 946,
-   "forma": "",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm946.icon.png",
-   "data": "2026-09-25T21:56:43Z"
-  },
-  {
-   "dex": 947,
-   "forma": "",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm947.icon.png",
-   "data": "2026-09-25T21:56:43Z"
-  },
-  {
-   "dex": 4,
-   "forma": "óculos 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm4.fGOGGLES_2026.icon.png",
-   "data": "2026-09-03T18:54:27Z"
-  },
-  {
-   "dex": 5,
-   "forma": "óculos 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm5.fGOGGLES_2026.icon.png",
-   "data": "2026-09-03T18:54:27Z"
-  },
-  {
-   "dex": 6,
-   "forma": "óculos 2026",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm6.fGOGGLES_2026.icon.png",
-   "data": "2026-09-03T18:54:27Z"
-  },
-  {
-   "dex": 398,
-   "forma": "Mega",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm398.fMEGA.icon.png",
-   "data": "2026-08-27T11:25:13Z"
-  },
-  {
-   "dex": 609,
-   "forma": "Mega",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm609.fMEGA.icon.png",
-   "data": "2026-08-27T11:25:13Z"
-  },
-  {
-   "dex": 942,
-   "forma": "",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm942.icon.png",
-   "data": "2026-08-27T11:25:13Z"
-  },
-  {
-   "dex": 943,
-   "forma": "",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm943.icon.png",
-   "data": "2026-08-27T11:25:13Z"
-  },
-  {
-   "dex": 652,
-   "forma": "Mega",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm652.fMEGA.icon.png",
-   "data": "2026-08-05T06:00:29Z"
-  },
-  {
-   "dex": 655,
-   "forma": "Mega",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm655.fMEGA.icon.png",
-   "data": "2026-08-05T06:00:29Z"
-  },
-  {
-   "dex": 658,
-   "forma": "Mega",
-   "img": "https://raw.githubusercontent.com/PokeMiners/pogo_assets/master/Images/Pokemon%20-%20256x256/Addressable%20Assets/pm658.fMEGA.icon.png",
-   "data": "2026-08-05T06:00:29Z"
-  }
- ],
- "atualizado": "2026-12-19T16:34:27.356Z",
+ "arquivos": [],
+ "atualizado": "2026-12-27T17:02:43.559Z",
  "importantes": [
   {
    "titulo": "Tipo Nulo e Silvally chegam ao Pokémon GO durante o Pokémon GO Tour: Alola.",

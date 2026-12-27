@@ -1,0 +1,61 @@
+[
+ {
+  "id": "",
+  "data": "2026-12-22T12:00:00-03:00",
+  "pk": "773",
+  "titulo": "Status de Tipo Nulo e Silvally e custo para trocar de tipo",
+  "txt": [
+   "Tipo Nulo: 184 de ataque, 184 de defesa e 216 de PS. No nível 50, chega a 3.012 CP.",
+   "Silvally: 198 de ataque, 198 de defesa e 216 de PS. No nível 50, chega a 3.336 CP.",
+   "Trocar o tipo do Silvally custa 3.000 Fragmentos de Memória do tipo escolhido. Para voltar ao tipo Normal, não aparece nenhum custo.",
+   "O ataque Multiataque também muda de tipo junto com ele."
+  ],
+  "ok": "O site oficial já confirmou os dois Pokémon para o GO Tour: Alola, em fevereiro de 2027, e a troca de tipo com Fragmentos de Memória. Os números ainda não foram anunciados.",
+  "selo": "Confirmado em parte"
+ },
+ {
+  "id": "",
+  "data": "2026-12-10T12:00:00-03:00",
+  "pk": "772",
+  "titulo": "Fragmentos de Memória entram no código do jogo",
+  "txt": [
+   "O item Fragmento de Memória foi adicionado aos arquivos do jogo, para todos os tipos.",
+   "Ele não ocupa espaço na bolsa e não aparece na lista de itens. O limite é de 50.000 de cada."
+  ],
+  "ok": "O site oficial já confirmou o item: ele serve para trocar o tipo do Silvally. O limite de 50.000 ainda não foi anunciado.",
+  "selo": "Confirmado em parte"
+ },
+ {
+  "id": "2123419945669210428",
+  "data": "2026-11-19T12:00:00-03:00",
+  "pk": "935",
+  "titulo": "Dia Comunitário de Charcadet em 16 de janeiro de 2027",
+  "txt": [
+   "A data apareceu nos arquivos do jogo, com os ataques em destaque das evoluções.",
+   "Armarouge: Canhão de Armadura. Ceruledge: Lâmina Cruel. Os dois são ataques carregados."
+  ],
+  "ok": "O evento já foi anunciado e está no nosso calendário.",
+  "selo": "Confirmado"
+ },
+ {
+  "id": "2122526499693638056",
+  "data": "2026-11-17T12:00:00-03:00",
+  "pk": "150",
+  "titulo": "Lista liga Pokémon Lendários a lugares do mundo real",
+  "txt": [
+   "Os arquivos do jogo têm uma lista de Pokémon e lugares, e cada Pokémon parece estar em um lugar que combina com a história ou as características dele. Um exemplo é Mewtwo na Times Square, em Nova York.",
+   "O grupo ainda não sabe para que a lista serve. Os palpites são Reides mundiais ou Poképaradas mundiais."
+  ]
+ },
+ {
+  "id": "2122438898047389728",
+  "data": "2026-11-16T12:00:00-03:00",
+  "pk": "773",
+  "titulo": "Silvally e Tipo Nulo vão poder mudar de forma",
+  "txt": [
+   "Os arquivos do jogo indicam que será possível mudar a forma de Silvally e de Tipo Nulo."
+  ],
+  "ok": "O site oficial já confirmou a troca de tipo do Silvally.",
+  "selo": "Confirmado"
+ }
+]
