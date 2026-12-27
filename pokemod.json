@@ -1,7 +1,7 @@
 [
  {
-  "id": "",
-  "data": "2026-12-22T12:00:00-03:00",
+  "id": "2135526854391959851",
+  "data": "2026-12-23T00:04:12.914Z",
   "pk": "773",
   "titulo": "Status de Tipo Nulo e Silvally e custo para trocar de tipo",
   "txt": [
@@ -14,8 +14,13 @@
   "selo": "Confirmado em parte"
  },
  {
-  "id": "",
-  "data": "2026-12-10T12:00:00-03:00",
+  "id": "2132878767160787073",
+  "data": "2026-12-15T16:41:39.719Z",
+  "fora": 1
+ },
+ {
+  "id": "2131097443953471935",
+  "data": "2026-12-10T18:43:19.171Z",
   "pk": "772",
   "titulo": "Fragmentos de Memória entram no código do jogo",
   "txt": [
@@ -24,6 +29,101 @@
   ],
   "ok": "O site oficial já confirmou o item: ele serve para trocar o tipo do Silvally. O limite de 50.000 ainda não foi anunciado.",
   "selo": "Confirmado em parte"
+ },
+ {
+  "id": "2128965855950119128",
+  "data": "2026-12-04T21:33:08.988Z",
+  "fora": 1
+ },
+ {
+  "id": "2128965416017932607",
+  "data": "2026-12-04T21:31:24.100Z",
+  "pk": "",
+  "titulo": "Carnaval do Brasil entre os fundos de localidade de 2027",
+  "txt": [
+   "Seis fundos de localidade novos apareceram no código do jogo.",
+   "São eles: Carnaval do Brasil, Carnaval da França, Tapati Rapa Nui (Chile), um evento de carimbos em Londres e o GO Tour de Los Angeles e de Kaohsiung.",
+   "Fundo de localidade é aquele que só sai para quem captura no lugar do evento."
+  ]
+ },
+ {
+  "id": "2128964929159880893",
+  "data": "2026-12-04T21:29:28.024Z",
+  "pk": "773",
+  "titulo": "Medalha e tutoriais do Silvally",
+  "txt": [
+   "O código do jogo ganhou uma medalha nova, chamada BadgeSilvallyCollector.",
+   "Também entraram tutoriais sobre os Fragmentos de Memória, um para cada um dos 17 tipos."
+  ]
+ },
+ {
+  "id": "2128964348177695228",
+  "data": "2026-12-04T21:27:09.507Z",
+  "pk": "",
+  "titulo": "Arenas com três níveis de dificuldade",
+  "txt": [
+   "As Arenas, que ainda não existem no jogo, ganharam três dificuldades no código: fácil, média e difícil."
+  ]
+ },
+ {
+  "id": "2128963897302594019",
+  "data": "2026-12-04T21:25:22.010Z",
+  "pk": "763",
+  "titulo": "Bounsweet, Steenee e Tsareena com traje em fevereiro",
+  "txt": [
+   "A versão 441.0 trouxe três Pokémon com traje novo: Bounsweet, Steenee e Tsareena.",
+   "O nome deles no código indica fevereiro de 2027."
+  ]
+ },
+ {
+  "id": "2125779087335567532",
+  "data": "2026-11-26T02:30:04.143Z",
+  "fora": 1
+ },
+ {
+  "id": "2125778849300672953",
+  "data": "2026-11-26T02:29:07.391Z",
+  "fora": 1
+ },
+ {
+  "id": "2125778221954458052",
+  "data": "2026-11-26T02:26:37.820Z",
+  "fora": 1
+ },
+ {
+  "id": "2125294792624005615",
+  "data": "2026-11-24T18:25:39.286Z",
+  "fora": 1
+ },
+ {
+  "id": "2123545874639016372",
+  "data": "2026-11-19T22:36:04.745Z",
+  "fora": 1
+ },
+ {
+  "id": "2123501093883613473",
+  "data": "2026-11-19T19:38:08.181Z",
+  "pk": "",
+  "titulo": "Mapa visto de cima",
+  "txt": [
+   "A Scopely está trabalhando em uma visão do mapa por cima, que aparece quando você afasta a câmera do personagem."
+  ]
+ },
+ {
+  "id": "2123479119799419256",
+  "data": "2026-11-19T18:10:49.151Z",
+  "fora": 1
+ },
+ {
+  "id": "2123478726289612946",
+  "data": "2026-11-19T18:09:15.331Z",
+  "pk": "773",
+  "titulo": "Multiataque como Efeito de Aventura",
+  "txt": [
+   "A versão 439.0 trouxe um Efeito de Aventura novo, chamado Multiataque, com uma versão do ataque para cada um dos 18 tipos."
+  ],
+  "ok": "O site oficial já confirmou: é o ataque do Silvally, e o efeito muda conforme o tipo dele.",
+  "selo": "Confirmado"
  },
  {
   "id": "2123419945669210428",
@@ -38,6 +138,18 @@
   "selo": "Confirmado"
  },
  {
+  "id": "2123426029507170521",
+  "data": "2026-11-19T14:39:51.439Z",
+  "pk": "803",
+  "titulo": "Poipole Brilhante no GO Tour: Alola",
+  "txt": [
+   "Poipole Brilhante apareceu como prêmio da Pesquisa magistral do GO Tour de 2027.",
+   "O jogador também escolhe entre Sol e Lua."
+  ],
+  "ok": "O site oficial já confirmou: a pesquisa é para quem comprar o ingresso do GO Tour: Alola – Global, em 27 e 28 de fevereiro.",
+  "selo": "Confirmado"
+ },
+ {
   "id": "2122526499693638056",
   "data": "2026-11-17T12:00:00-03:00",
   "pk": "150",
@@ -45,6 +157,41 @@
   "txt": [
    "Os arquivos do jogo têm uma lista de Pokémon e lugares, e cada Pokémon parece estar em um lugar que combina com a história ou as características dele. Um exemplo é Mewtwo na Times Square, em Nova York.",
    "O grupo ainda não sabe para que a lista serve. Os palpites são Reides mundiais ou Poképaradas mundiais."
+  ]
+ },
+ {
+  "id": "2122434994731987179",
+  "data": "2026-11-16T21:01:50.336Z",
+  "fora": 1
+ },
+ {
+  "id": "2122434237152247930",
+  "data": "2026-11-16T20:58:49.715Z",
+  "pk": "",
+  "titulo": "Arena: possível novo lugar no mapa",
+  "txt": [
+   "O código do jogo ganhou um tipo de lugar chamado Arena, ao lado de Poképarada, Ginásio e Estação.",
+   "Também existe um tipo de batalha com esse nome. Pode ser uma mudança nos Ginásios ou um lugar totalmente novo: ainda não dá para saber."
+  ]
+ },
+ {
+  "id": "2122429030771155437",
+  "data": "2026-11-16T20:38:08.417Z",
+  "pk": "",
+  "titulo": "Encontros mundiais com Pokémon errantes",
+  "txt": [
+   "Apareceu no código um tipo de encontro chamado Worldwide Roaming, algo como \"errante pelo mundo\".",
+   "No mesmo dia, o grupo achou o texto WorldwidePokestop, mas não sabe para que ele serve."
+  ]
+ },
+ {
+  "id": "2122428704102162835",
+  "data": "2026-11-16T20:36:50.533Z",
+  "pk": "",
+  "titulo": "Rio de Janeiro entre os fundos de localidade do verão de 2027",
+  "txt": [
+   "Quatro fundos de localidade de 2027 apareceram no código: Rio de Janeiro, Buenos Aires, Santiago e Melbourne, todos com a palavra \"verão\" no nome.",
+   "Também entrou um fundo do Dia dos Mortos de 2026."
   ]
  },
  {

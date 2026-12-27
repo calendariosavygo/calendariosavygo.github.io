@@ -3,8 +3,8 @@
   {
    "titulo": "Status de Tipo Nulo e Silvally e custo para trocar de tipo",
    "resumo": "Tipo Nulo: 184 de ataque, 184 de defesa e 216 de PS. No nível 50, chega a 3.012 CP. Silvally: 198 de ataque, 198 de defesa e 216 de PS. No nível 50, chega a 3.336 CP. Trocar o tipo do Silvally custa 3.000 Fragmentos de Memória do tipo escolhido…",
-   "link": "https://x.com/thepokemodgroup",
-   "data": "2026-12-22T15:00:00.000Z",
+   "link": "https://x.com/thepokemodgroup/status/2135526854391959851",
+   "data": "2026-12-23T00:04:12.914Z",
    "fonte": "The Pokemod Group",
    "pk": "773",
    "txt": [
@@ -15,13 +15,13 @@
    ],
    "ok": "O site oficial já confirmou os dois Pokémon para o GO Tour: Alola, em fevereiro de 2027, e a troca de tipo com Fragmentos de Memória. Os números ainda não foram anunciados.",
    "selo": "Confirmado em parte",
-   "x": 1
+   "x": 2
   },
   {
    "titulo": "Fragmentos de Memória entram no código do jogo",
    "resumo": "O item Fragmento de Memória foi adicionado aos arquivos do jogo, para todos os tipos. Ele não ocupa espaço na bolsa e não aparece na lista de itens. O limite é de 50.000 de cada.",
-   "link": "https://x.com/thepokemodgroup",
-   "data": "2026-12-10T15:00:00.000Z",
+   "link": "https://x.com/thepokemodgroup/status/2131097443953471935",
+   "data": "2026-12-10T18:43:19.171Z",
    "fonte": "The Pokemod Group",
    "pk": "772",
    "txt": [
@@ -30,7 +30,95 @@
    ],
    "ok": "O site oficial já confirmou o item: ele serve para trocar o tipo do Silvally. O limite de 50.000 ainda não foi anunciado.",
    "selo": "Confirmado em parte",
-   "x": 1
+   "x": 2
+  },
+  {
+   "titulo": "Carnaval do Brasil entre os fundos de localidade de 2027",
+   "resumo": "Seis fundos de localidade novos apareceram no código do jogo. São eles: Carnaval do Brasil, Carnaval da França, Tapati Rapa Nui (Chile), um evento de carimbos em Londres e o GO Tour de Los Angeles e de Kaohsiung. Fundo de localidade é aquele que só…",
+   "link": "https://x.com/thepokemodgroup/status/2128965416017932607",
+   "data": "2026-12-04T21:31:24.100Z",
+   "fonte": "The Pokemod Group",
+   "pk": "",
+   "txt": [
+    "Seis fundos de localidade novos apareceram no código do jogo.",
+    "São eles: Carnaval do Brasil, Carnaval da França, Tapati Rapa Nui (Chile), um evento de carimbos em Londres e o GO Tour de Los Angeles e de Kaohsiung.",
+    "Fundo de localidade é aquele que só sai para quem captura no lugar do evento."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Medalha e tutoriais do Silvally",
+   "resumo": "O código do jogo ganhou uma medalha nova, chamada BadgeSilvallyCollector. Também entraram tutoriais sobre os Fragmentos de Memória, um para cada um dos 17 tipos.",
+   "link": "https://x.com/thepokemodgroup/status/2128964929159880893",
+   "data": "2026-12-04T21:29:28.024Z",
+   "fonte": "The Pokemod Group",
+   "pk": "773",
+   "txt": [
+    "O código do jogo ganhou uma medalha nova, chamada BadgeSilvallyCollector.",
+    "Também entraram tutoriais sobre os Fragmentos de Memória, um para cada um dos 17 tipos."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Arenas com três níveis de dificuldade",
+   "resumo": "As Arenas, que ainda não existem no jogo, ganharam três dificuldades no código: fácil, média e difícil.",
+   "link": "https://x.com/thepokemodgroup/status/2128964348177695228",
+   "data": "2026-12-04T21:27:09.507Z",
+   "fonte": "The Pokemod Group",
+   "pk": "",
+   "txt": [
+    "As Arenas, que ainda não existem no jogo, ganharam três dificuldades no código: fácil, média e difícil."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Bounsweet, Steenee e Tsareena com traje em fevereiro",
+   "resumo": "A versão 441.0 trouxe três Pokémon com traje novo: Bounsweet, Steenee e Tsareena. O nome deles no código indica fevereiro de 2027.",
+   "link": "https://x.com/thepokemodgroup/status/2128963897302594019",
+   "data": "2026-12-04T21:25:22.010Z",
+   "fonte": "The Pokemod Group",
+   "pk": "763",
+   "txt": [
+    "A versão 441.0 trouxe três Pokémon com traje novo: Bounsweet, Steenee e Tsareena.",
+    "O nome deles no código indica fevereiro de 2027."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Mapa visto de cima",
+   "resumo": "A Scopely está trabalhando em uma visão do mapa por cima, que aparece quando você afasta a câmera do personagem.",
+   "link": "https://x.com/thepokemodgroup/status/2123501093883613473",
+   "data": "2026-11-19T19:38:08.181Z",
+   "fonte": "The Pokemod Group",
+   "pk": "",
+   "txt": [
+    "A Scopely está trabalhando em uma visão do mapa por cima, que aparece quando você afasta a câmera do personagem."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Multiataque como Efeito de Aventura",
+   "resumo": "A versão 439.0 trouxe um Efeito de Aventura novo, chamado Multiataque, com uma versão do ataque para cada um dos 18 tipos.",
+   "link": "https://x.com/thepokemodgroup/status/2123478726289612946",
+   "data": "2026-11-19T18:09:15.331Z",
+   "fonte": "The Pokemod Group",
+   "pk": "773",
+   "txt": [
+    "A versão 439.0 trouxe um Efeito de Aventura novo, chamado Multiataque, com uma versão do ataque para cada um dos 18 tipos."
+   ],
+   "ok": "O site oficial já confirmou: é o ataque do Silvally, e o efeito muda conforme o tipo dele.",
+   "selo": "Confirmado",
+   "x": 2
   },
   {
    "titulo": "Dia Comunitário de Charcadet em 16 de janeiro de 2027",
@@ -48,6 +136,21 @@
    "x": 2
   },
   {
+   "titulo": "Poipole Brilhante no GO Tour: Alola",
+   "resumo": "Poipole Brilhante apareceu como prêmio da Pesquisa magistral do GO Tour de 2027. O jogador também escolhe entre Sol e Lua.",
+   "link": "https://x.com/thepokemodgroup/status/2123426029507170521",
+   "data": "2026-11-19T14:39:51.439Z",
+   "fonte": "The Pokemod Group",
+   "pk": "803",
+   "txt": [
+    "Poipole Brilhante apareceu como prêmio da Pesquisa magistral do GO Tour de 2027.",
+    "O jogador também escolhe entre Sol e Lua."
+   ],
+   "ok": "O site oficial já confirmou: a pesquisa é para quem comprar o ingresso do GO Tour: Alola – Global, em 27 e 28 de fevereiro.",
+   "selo": "Confirmado",
+   "x": 2
+  },
+  {
    "titulo": "Lista liga Pokémon Lendários a lugares do mundo real",
    "resumo": "Os arquivos do jogo têm uma lista de Pokémon e lugares, e cada Pokémon parece estar em um lugar que combina com a história ou as características dele. Um exemplo é Mewtwo na Times Square, em Nova York. O grupo ainda não sabe para que a lista serve…",
    "link": "https://x.com/thepokemodgroup/status/2122526499693638056",
@@ -57,6 +160,51 @@
    "txt": [
     "Os arquivos do jogo têm uma lista de Pokémon e lugares, e cada Pokémon parece estar em um lugar que combina com a história ou as características dele. Um exemplo é Mewtwo na Times Square, em Nova York.",
     "O grupo ainda não sabe para que a lista serve. Os palpites são Reides mundiais ou Poképaradas mundiais."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Arena: possível novo lugar no mapa",
+   "resumo": "O código do jogo ganhou um tipo de lugar chamado Arena, ao lado de Poképarada, Ginásio e Estação. Também existe um tipo de batalha com esse nome. Pode ser uma mudança nos Ginásios ou um lugar totalmente novo: ainda não dá para saber.",
+   "link": "https://x.com/thepokemodgroup/status/2122434237152247930",
+   "data": "2026-11-16T20:58:49.715Z",
+   "fonte": "The Pokemod Group",
+   "pk": "",
+   "txt": [
+    "O código do jogo ganhou um tipo de lugar chamado Arena, ao lado de Poképarada, Ginásio e Estação.",
+    "Também existe um tipo de batalha com esse nome. Pode ser uma mudança nos Ginásios ou um lugar totalmente novo: ainda não dá para saber."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Encontros mundiais com Pokémon errantes",
+   "resumo": "Apareceu no código um tipo de encontro chamado Worldwide Roaming, algo como \"errante pelo mundo\". No mesmo dia, o grupo achou o texto WorldwidePokestop, mas não sabe para que ele serve.",
+   "link": "https://x.com/thepokemodgroup/status/2122429030771155437",
+   "data": "2026-11-16T20:38:08.417Z",
+   "fonte": "The Pokemod Group",
+   "pk": "",
+   "txt": [
+    "Apareceu no código um tipo de encontro chamado Worldwide Roaming, algo como \"errante pelo mundo\".",
+    "No mesmo dia, o grupo achou o texto WorldwidePokestop, mas não sabe para que ele serve."
+   ],
+   "ok": "",
+   "selo": "",
+   "x": 2
+  },
+  {
+   "titulo": "Rio de Janeiro entre os fundos de localidade do verão de 2027",
+   "resumo": "Quatro fundos de localidade de 2027 apareceram no código: Rio de Janeiro, Buenos Aires, Santiago e Melbourne, todos com a palavra \"verão\" no nome. Também entrou um fundo do Dia dos Mortos de 2026.",
+   "link": "https://x.com/thepokemodgroup/status/2122428704102162835",
+   "data": "2026-11-16T20:36:50.533Z",
+   "fonte": "The Pokemod Group",
+   "pk": "",
+   "txt": [
+    "Quatro fundos de localidade de 2027 apareceram no código: Rio de Janeiro, Buenos Aires, Santiago e Melbourne, todos com a palavra \"verão\" no nome.",
+    "Também entrou um fundo do Dia dos Mortos de 2026."
    ],
    "ok": "",
    "selo": "",
@@ -78,7 +226,7 @@
   }
  ],
  "arquivos": [],
- "atualizado": "2026-12-27T17:02:43.559Z",
+ "atualizado": "2026-12-27T17:32:38.939Z",
  "importantes": [
   {
    "titulo": "Tipo Nulo e Silvally chegam ao Pokémon GO durante o Pokémon GO Tour: Alola.",
