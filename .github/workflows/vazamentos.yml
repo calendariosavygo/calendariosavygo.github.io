@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths: [gerar-vazamentos.js, pokemod.json, .github/workflows/vazamentos.yml]
+    paths: [gerar-vazamentos.js, pokemod-discord.js, pokemod.json, .github/workflows/vazamentos.yml]
 permissions:
   contents: write
 concurrency: vazamentos
@@ -19,12 +19,15 @@ jobs:
           node-version: 22
       - run: node gerar-vazamentos.js
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
+          MOSTRA: '1'
       - run: |
-          git add vazamentos.json
+          git add vazamentos.json pokemod.json
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"
           git commit -m "Vazamentos atualizados"
           git pull --rebase
           git push
+      - name: Leitura do Discord
+        run: test ! -f discord-falhou
