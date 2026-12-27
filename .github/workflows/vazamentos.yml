@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: '17 */3 * * *'
   workflow_dispatch:
+    inputs:
+      ids:
+        description: Números das postagens do X, separados por espaço
+        required: false
   push:
     branches: [main]
     paths: [gerar-vazamentos.js, pokemod-discord.js, pokemod.json, .github/workflows/vazamentos.yml]
@@ -21,8 +25,10 @@ jobs:
         env:
           DISCORD_TOKEN: ${{ secrets.DISCORD_TOKEN }}
           MOSTRA: '1'
+          X_IDS: ${{ inputs.ids }}
       - run: |
           git add vazamentos.json pokemod.json
+          if [ -f pokemod-lido.json ]; then git add pokemod-lido.json; fi
           if git diff --cached --quiet; then exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898699+github-actions[bot]@users.noreply.github.com"

@@ -52,10 +52,7 @@ async function api(c) {
   }
 }
 module.exports = async function () {
-  if (!process.env.DISCORD_TOKEN) return console.log('Discord: sem DISCORD_TOKEN, nada a ler');
-  const canais = [];
-  for (const g of await api('/users/@me/guilds')) for (const c of await api('/guilds/' + g.id + '/channels')) if ((c.type === 0 || c.type === 5) && /vazamentos/i.test(c.name)) canais.push(c.id);
-  if (!canais.length) throw new Error('o robô não enxerga nenhum canal "vazamentos"');
+  if (!process.env.DISCORD_TOKEN && !process.env.X_IDS) return console.log('Discord: sem DISCORD_TOKEN, nada a ler');
   const lista = JSON.parse(fs.readFileSync(ARQ, 'utf8')), vistos = new Set(lista.map(p => p.dc).filter(Boolean)), ids = new Set(lista.map(p => p.id).filter(Boolean));
   let lidas = 0, segue = 0, outras = 0, prop = 0, novas = 0, links = 0, falhas = 0, mudou = false;
   const entra = async (bruto, o) => {
@@ -68,6 +65,26 @@ module.exports = async function () {
     if (!txt.length) txt = [pt[0]];
     lista.push({ ...o, auto: 1, em: new Date().toISOString(), pk: imagem(li.join('\n')), titulo, txt, en: li.join('\n') }); novas++;
   };
+  const umX = async (id, embeds) => {
+    links++; if (ids.has(id)) return; ids.add(id);
+    const sem = lista.find(p => !p.id && !p.dc && dia(p.data) === dia(dataX(id))); if (sem) { sem.id = id; mudou = true; return } // já estava no site, só faltava o link
+    try {
+      const t = await doX(id); if (t === null) { outras++; return }
+      const pre = (embeds || []).filter(e => String(e.url).includes(id)).map(e => e.description || '').sort((a, b) => b.length - a.length)[0] || '', n = novas; // a prévia do Discord às vezes traz mais texto
+      await entra(pre.length > t.length ? pre : t, { id, data: dataX(id) });
+      if (n === novas) { lista.push({ id, data: dataX(id), fora: 1 }); mudou = true } // propaganda ou só imagem: marca como vista
+    } catch (e) { falhas++; ids.delete(id); console.error('link do X:', e.message) }
+  };
+  const grava = () => { if (novas || mudou) { lista.sort((a, b) => Date.parse(b.data) - Date.parse(a.data)); fs.writeFileSync(ARQ, JSON.stringify(lista.slice(0, 120), null, 1) + '\n') } };
+  // Números de postagens lidos uma vez por dia no Chrome do administrador (entrada "ids" do workflow)
+  if (process.env.X_IDS) {
+    for (const id of (process.env.X_IDS.match(/\d{15,20}/g) || []).slice(0, 30)) if (Date.now() - Date.parse(dataX(id)) < 45 * 864e5) await umX(id);
+    fs.writeFileSync('pokemod-lido.json', JSON.stringify({ em: new Date().toISOString() }) + '\n'); grava();
+    console.log(`X: ${links} postagens recebidas, ${novas} novas, ${prop} propagandas`);
+  }
+  const canais = [];
+  for (const g of await api('/users/@me/guilds')) for (const c of await api('/guilds/' + g.id + '/channels')) if ((c.type === 0 || c.type === 5) && /vazamentos/i.test(c.name)) canais.push(c.id);
+  if (!canais.length) throw new Error('o robô não enxerga nenhum canal "vazamentos"');
   for (const c of canais) for (const m of (await api('/channels/' + c + '/messages?limit=50')).reverse()) {
     lidas++;
     if (m.type === 12) { segue++; if (process.env.MOSTRA) console.log('  aviso de canal seguido:', m.content); continue }
@@ -75,15 +92,7 @@ module.exports = async function () {
     if (!doPokemod) {
       const l = [...String(m.content || '').matchAll(/https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:thepokemodgroup|i(?:\/web)?)\/status\/(\d{15,20})/gi)].map(x => x[1]).slice(0, 10);
       if (!l.length) { outras++; continue }
-      for (const id of l) {
-        links++; if (ids.has(id)) continue; ids.add(id);
-        const sem = lista.find(p => !p.id && !p.dc && dia(p.data) === dia(dataX(id))); if (sem) { sem.id = id; mudou = true; continue } // já estava no site, só faltava o link
-        try {
-          const t = await doX(id); if (t === null) { outras++; continue }
-          const pre = (m.embeds || []).filter(e => String(e.url).includes(id)).map(e => e.description || '').sort((a, b) => b.length - a.length)[0] || ''; // a prévia do Discord às vezes traz mais texto
-          await entra(pre.length > t.length ? pre : t, { id, data: dataX(id) });
-        } catch (e) { falhas++; ids.delete(id); console.error('link do X:', e.message) }
-      }
+      for (const id of l) await umX(id, m.embeds);
       continue;
     }
     const dc = m.message_reference.message_id || m.id; if (vistos.has(dc)) continue; vistos.add(dc);
@@ -92,7 +101,7 @@ module.exports = async function () {
     if (id && ids.has(id)) continue;
     await entra(bruto, { id, dc, data: m.message_reference.message_id ? new Date(Number(BigInt(dc) >> 22n) + 1420070400000).toISOString() : m.timestamp }); if (id) ids.add(id);
   }
-  if (novas || mudou) { lista.sort((a, b) => Date.parse(b.data) - Date.parse(a.data)); fs.writeFileSync(ARQ, JSON.stringify(lista.slice(0, 80), null, 1) + '\n') }
+  grava();
   console.log(`Discord: ${canais.length} canal, ${lidas} mensagens lidas, ${segue} aviso de canal seguido, ${novas} novas, ${prop} propagandas, ${links} links do X, ${outras} que não são do Pokemod`);
   if (falhas) throw new Error(falhas + " link(s) do X não abriram");
 };
