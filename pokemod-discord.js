@@ -1,6 +1,7 @@
 // Vazamentos automáticos: o canal Datamining do Discord do Pokemod é "seguido" por um canal chamado "vazamentos" num servidor nosso.
 // O robô "Leitor SavyGO" (segredo DISCORD_TOKEN, só ver canais e ler histórico) lê esse canal, faz um rascunho em português e guarda em pokemod.json com "auto": 1. O rascunho NÃO aparece no site: o check-up diário lê "en" (o original), escreve o texto certo e tira "auto". Sem revisão, só aparece depois de 36 horas (gerar-vazamentos.js).
-// Só entra mensagem copiada do servidor do Pokemod: conversa de outra pessoa no canal é ignorada. Propaganda do aplicativo deles não entra.
+// O Discord deles está quase parado (última em 17/09/2026); o X é mais atual. Por isso, link de postagem do X colado no canal também entra: o texto vem do recurso oficial de incorporar (publish.x.com/oembed).
+// Só entra mensagem copiada do servidor do Pokemod ou link de postagem do @thepokemodgroup (o autor é conferido no X): qualquer outra conversa no canal é ignorada. Propaganda do aplicativo deles não entra.
 // O log é público: nunca escreva nele nome de servidor, de pessoa, link do canal ou o token.
 const fs = require('fs');
 const POKEMOD = '603592836046389259', API = process.env.DISCORD_API || 'https://discord.com/api/v10', ARQ = 'pokemod.json';
@@ -13,7 +14,7 @@ const PRE = [[/Type:?\s*Null/gi, 'Tipo Nulo'], [/Memory Shards/gi, 'Fragmentos d
 const POS = [[/\bPCs?\b/g, 'CP'], [/\bshiny\b/gi, 'Brilhante'], [/(^|\s)às academias\b/gi, "$1aos Ginásios"], [/\bas academias\b/gi, 'os Ginásios'], [/academias\b/gi, 'Ginásios'], [/academia\b/gi, 'Ginásio'], [/\bIncursões\b/gi, 'Reides'], [/\bIncursão\b/gi, 'Reide'], [/\bNiantic\b/g, 'Scopely'], [/\bdatamine\b/gi, 'análise dos arquivos'], [/\s+([.,;:!?])/g, '$1']];
 const troca = (s, l) => l.reduce((a, [r, v]) => a.replace(r, v), s);
 
-const PROPAGANDA = /rootless|bootloader|\bultimate\b|patreon|subscri|giveaway|discount|\bcoupon|\bsale\b|% off|premium|licen[cs]e|changelog|bug ?fix|spoof|joystick|\bbanned?\b|pokemod (v?\d|app|pro|lite|update|is )|(our|the) (app|mod)\b|download (it|now|here|the)|https?:\/\/\S*\.apk/i;
+const PROPAGANDA = /rootless|bootloader|patreon|giveaway|discount|\bcoupon|licen[cs]e key|changelog|spoof|joystick|pokemod (v?\d|app|pro|lite|ultimate|update)|our (app|mod)\b|https?:\/\/\S*\.apk/i; // só o óbvio: o resto a revisão diária separa
 const limpa = s => s.replace(/<a?:\w+:\d+>/g, '').replace(/<[@#][!&]?\d+>/g, '').replace(/@(everyone|here)/g, '').replace(/\[([^\]]+)\]\(<?https?:[^)]+\)/g, '$1').replace(/<?https?:\/\/\S+>?/g, '').replace(/\bpokemod\.dev\S*/gi, '')
   .replace(/^[ \t]*(#{1,3}|>|-#)[ \t]+/gm, '').replace(/#Pok[eé]monGO\b/gi, 'Pokémon GO').replace(/#[A-Za-z]\w+/g, '').replace(/\*\*|__|~~|\|\||`+/g, '').replace(/[ \t]+/g, ' ');
 
@@ -32,6 +33,16 @@ function imagem(t) {
   if (!m && /Tipo: Nulo/.test(s)) return '772';
   return m ? m.id : '';
 }
+// Postagem do X pelo link: texto, só se o autor for o Pokemod
+const ent = s => s.replace(/<br\s*\/?>/gi, '\n').replace(/<a [^>]*>(https?:|pic\.)[^<]*<\/a>/g, '').replace(/<[^>]+>/g, '').replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&');
+async function doX(id) {
+  const r = await fetch((process.env.OEMBED || 'https://publish.x.com/oembed') + '?omit_script=1&dnt=1&url=' + encodeURIComponent('https://x.com/thepokemodgroup/status/' + id), { signal: AbortSignal.timeout(20000) });
+  if (!r.ok) throw new Error('X respondeu ' + r.status);
+  const j = await r.json(); if (!/^https:\/\/(x|twitter)\.com\/thepokemodgroup\/?$/i.test(j.author_url || '')) return null;
+  return ent((/<p[^>]*>([\s\S]*?)<\/p>/.exec(j.html || '') || [])[1] || '');
+}
+const dataX = id => new Date(Number(BigInt(id) >> 22n) + 1288834974657).toISOString();
+const dia = d => new Date(d).toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' });
 async function api(c) {
   for (let i = 0; ; i++) {
     const r = await fetch(API + c, { headers: { authorization: 'Bot ' + process.env.DISCORD_TOKEN, 'user-agent': 'DiscordBot (https://calendariosavygo.github.io, 1.0)' }, signal: AbortSignal.timeout(20000) });
@@ -46,25 +57,42 @@ module.exports = async function () {
   for (const g of await api('/users/@me/guilds')) for (const c of await api('/guilds/' + g.id + '/channels')) if ((c.type === 0 || c.type === 5) && /vazamentos/i.test(c.name)) canais.push(c.id);
   if (!canais.length) throw new Error('o robô não enxerga nenhum canal "vazamentos"');
   const lista = JSON.parse(fs.readFileSync(ARQ, 'utf8')), vistos = new Set(lista.map(p => p.dc).filter(Boolean)), ids = new Set(lista.map(p => p.id).filter(Boolean));
-  let lidas = 0, segue = 0, outras = 0, prop = 0, novas = 0;
-  for (const c of canais) for (const m of (await api('/channels/' + c + '/messages?limit=50')).reverse()) {
-    lidas++;
-    if (m.type === 12) { segue++; if (process.env.MOSTRA) console.log('  aviso de canal seguido:', m.content); continue }
-    if (!m.message_reference || m.message_reference.guild_id !== POKEMOD || !m.webhook_id) { outras++; continue }
-    const dc = m.message_reference.message_id || m.id; if (vistos.has(dc)) continue; vistos.add(dc);
-    const bruto = [m.content, ...(m.embeds || []).flatMap(e => [e.title, e.description, ...(e.fields || []).map(f => f.name + ': ' + f.value)])].filter(Boolean).join('\n');
-    const id = (/(?:x|twitter|fxtwitter|vxtwitter|fixupx)\.com\/thepokemodgroup\/status\/(\d+)/i.exec(m.content + ' ' + (m.embeds || []).map(e => e.url).join(' ')) || [])[1] || '';
-    if (id && ids.has(id)) continue;
-    if (PROPAGANDA.test(bruto)) { prop++; continue }
+  let lidas = 0, segue = 0, outras = 0, prop = 0, novas = 0, links = 0, falhas = 0, mudou = false;
+  const entra = async (bruto, o) => {
+    if (PROPAGANDA.test(bruto)) { prop++; return }
     const li = limpa(bruto).split('\n').map(s => s.trim()).filter(s => /[\p{L}\d]{2}/u.test(s) && s !== 'Pokémon GO').slice(0, 14);
-    if (li.join(' ').length < 15) continue;
+    if (li.join(' ').length < 15) return;
     const pt = []; for (const l of li) pt.push(await traduz(l));
     let titulo = pt[0].replace(/[.:]$/, ''), txt = pt.slice(1);
     if (titulo.length > 90) { titulo = titulo.slice(0, 90).replace(/\s+\S*$/, '').replace(/[.,;:]+$/, '') + '…'; txt = pt }
     if (!txt.length) txt = [pt[0]];
-    lista.push({ id, dc, auto: 1, data: m.message_reference.message_id ? new Date(Number(BigInt(dc) >> 22n) + 1420070400000).toISOString() : m.timestamp, pk: imagem(li.join('\n')), titulo, txt, en: li.join('\n') });
-    if (id) ids.add(id); novas++;
+    lista.push({ ...o, auto: 1, em: new Date().toISOString(), pk: imagem(li.join('\n')), titulo, txt, en: li.join('\n') }); novas++;
+  };
+  for (const c of canais) for (const m of (await api('/channels/' + c + '/messages?limit=50')).reverse()) {
+    lidas++;
+    if (m.type === 12) { segue++; if (process.env.MOSTRA) console.log('  aviso de canal seguido:', m.content); continue }
+    const doPokemod = m.message_reference && m.message_reference.guild_id === POKEMOD && m.webhook_id;
+    if (!doPokemod) {
+      const l = [...String(m.content || '').matchAll(/https?:\/\/(?:www\.|mobile\.)?(?:x|twitter)\.com\/(?:thepokemodgroup|i(?:\/web)?)\/status\/(\d{15,20})/gi)].map(x => x[1]).slice(0, 10);
+      if (!l.length) { outras++; continue }
+      for (const id of l) {
+        links++; if (ids.has(id)) continue; ids.add(id);
+        const sem = lista.find(p => !p.id && !p.dc && dia(p.data) === dia(dataX(id))); if (sem) { sem.id = id; mudou = true; continue } // já estava no site, só faltava o link
+        try {
+          const t = await doX(id); if (t === null) { outras++; continue }
+          const pre = (m.embeds || []).filter(e => String(e.url).includes(id)).map(e => e.description || '').sort((a, b) => b.length - a.length)[0] || ''; // a prévia do Discord às vezes traz mais texto
+          await entra(pre.length > t.length ? pre : t, { id, data: dataX(id) });
+        } catch (e) { falhas++; ids.delete(id); console.error('link do X:', e.message) }
+      }
+      continue;
+    }
+    const dc = m.message_reference.message_id || m.id; if (vistos.has(dc)) continue; vistos.add(dc);
+    const bruto = [m.content, ...(m.embeds || []).flatMap(e => [e.title, e.description, ...(e.fields || []).map(f => f.name + ': ' + f.value)])].filter(Boolean).join('\n');
+    const id = (/(?:x|twitter|fxtwitter|vxtwitter|fixupx)\.com\/thepokemodgroup\/status\/(\d+)/i.exec(m.content + ' ' + (m.embeds || []).map(e => e.url).join(' ')) || [])[1] || '';
+    if (id && ids.has(id)) continue;
+    await entra(bruto, { id, dc, data: m.message_reference.message_id ? new Date(Number(BigInt(dc) >> 22n) + 1420070400000).toISOString() : m.timestamp }); if (id) ids.add(id);
   }
-  if (novas) { lista.sort((a, b) => Date.parse(b.data) - Date.parse(a.data)); fs.writeFileSync(ARQ, JSON.stringify(lista.slice(0, 80), null, 1) + '\n') }
-  console.log(`Discord: ${canais.length} canal, ${lidas} mensagens lidas, ${segue} aviso de canal seguido, ${novas} novas, ${prop} propagandas, ${outras} que não são do Pokemod`);
+  if (novas || mudou) { lista.sort((a, b) => Date.parse(b.data) - Date.parse(a.data)); fs.writeFileSync(ARQ, JSON.stringify(lista.slice(0, 80), null, 1) + '\n') }
+  console.log(`Discord: ${canais.length} canal, ${lidas} mensagens lidas, ${segue} aviso de canal seguido, ${novas} novas, ${prop} propagandas, ${links} links do X, ${outras} que não são do Pokemod`);
+  if (falhas) throw new Error(falhas + " link(s) do X não abriram");
 };

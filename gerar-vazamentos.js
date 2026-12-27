@@ -15,7 +15,7 @@ const corta = s => s.length < 250 ? s : s.slice(0, 250).replace(/\s+\S*$/, '').r
 const X = 'https://x.com/thepokemodgroup';
 function pokemod() {
   // auto = rascunho do robô, à espera da revisão do check-up diário; passadas 36 horas, aparece mesmo assim
-  return JSON.parse(fs.readFileSync('pokemod.json', 'utf8')).filter(p => !p.fora && (!p.auto || Date.now() - Date.parse(p.data) > 36 * 36e5)).map(p => {
+  return JSON.parse(fs.readFileSync('pokemod.json', 'utf8')).filter(p => !p.fora && (!p.auto || Date.now() - Date.parse(p.em || p.data) > 36 * 36e5)).map(p => {
     if (!p.titulo || !p.txt || !p.txt.length || isNaN(Date.parse(p.data)) || !/^\d*$/.test(p.id || '')) throw new Error('pokemod.json: ' + (p.titulo || 'postagem sem título'));
     return { titulo: p.titulo, resumo: corta(p.txt.join(' ')), link: p.id ? X + '/status/' + p.id : X, data: new Date(p.data).toISOString(), fonte: 'The Pokemod Group', pk: p.pk || '', txt: p.txt, ok: p.ok || '', selo: p.ok ? p.selo || 'Confirmado' : '', x: p.id ? 2 : 1 };
   }).sort((a, b) => b.data.localeCompare(a.data));
