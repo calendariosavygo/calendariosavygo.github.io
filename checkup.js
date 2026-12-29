@@ -47,9 +47,11 @@ const DENTRO = () => {
       return P },
     foto() { const D = topo(); return [location.hash, scrollY, document.querySelectorAll('dialog[open]').length, D && D.id, (D || document.body).innerHTML.length, [...document.querySelectorAll('[aria-selected=true],[aria-pressed=true],details[open],.on')].length, CK.abertas.length, document.activeElement && document.activeElement.id].join('|') },
     async toca(i) {
-      const L = CK.lista(), e = L[i]; if (!e) return { sumiu: 1 };
+      const L = CK.lista(); let e = L[i]; if (!e) return { sumiu: 1 };
       const o = { n: nome(e), href: e.tagName === 'A' ? e.href : '', dis: !!e.disabled }; if (o.dis) return o;
       e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }); await new Promise(r => setTimeout(r, 60));
+      /* a tela pode se redesenhar nessa espera (o ranking redesenha quando os dados chegam): o toque vai no botão novo, não no que já saiu da página */
+      if (!e.isConnected) { e = CK.lista().find(x => nome(x) === o.n); if (!e) return { sumiu: 1 }; e.scrollIntoView({ block: 'center', inline: 'center', behavior: 'instant' }) }
       const r = e.getBoundingClientRect(), q = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
       if (q && !e.contains(q) && !q.contains(e) && r.top >= 0 && r.bottom <= innerHeight) o.coberto = nome(q);
       let mud = 0; const ob = new MutationObserver(x => mud += x.filter(y => !(y.target.closest || (() => 1)).call(y.target, '#cd')).length); ob.observe(document.body, { childList: true, subtree: true, attributes: true, characterData: true });

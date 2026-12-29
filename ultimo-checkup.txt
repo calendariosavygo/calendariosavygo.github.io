@@ -1,9 +1,10 @@
-Último check-up: 28/12/2026, 07h08 (Brasília)
-Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 171 telas em cada tamanho e 1.105 toques.
-Erros confirmados no site: 0. Nada precisou ser corrigido.
+Último check-up: 29/12/2026, 07h18 (Brasília)
+Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 166 telas em cada tamanho e 1.054 toques. Fotos das telas conferidas em 390 e 1280.
+Erros confirmados no site: 0.
+Corrigido no teste (checkup.js): o "Já tenho cadastro não faz nada" que deixou o teste do site no ar vermelho era falha do próprio teste, que tocava no botão antigo quando o ranking se redesenhava. Reproduzido e resolvido; o site não mudou.
 Vazamentos novos para revisar: nenhum.
 Alarmes por bloqueio de rede do ambiente (não são defeito): ranking sem conexão (e as telas dele), capa do vídeo do YouTube, links de alguns sites e situação dos robôs dentro do teste.
-Teste no site no ar (GitHub, 27/12, 11h44, há menos de 24 horas): terminou com erro. Imagem quebrada nos Vazamentos: a página foi refeita depois e a imagem não aparece mais. "Já tenho cadastro" sem resposta só no computador, em uma das três telas: provável falha do próprio teste (a janela do ranking redesenha enquanto carrega); conferir na próxima rodada. Avisos de sempre: App Check 403, três links com 403 e o robô do Ranking atrasado.
+Teste no site no ar (GitHub, 28/12, 15h04, há menos de 24 horas): 2 erros, os dois o alarme falso acima. Avisos: App Check 403, um link com 403 e o robô do Ranking atrasado. A próxima rodada deve confirmar a correção.
 Não testado aqui: ranking com dados, links bloqueados e o site no ar.
 Robôs: últimas rodadas com sucesso. O do Ranking continua rodando com intervalo de horas (programado: 10 minutos).
 A acompanhar: em 1/1 a aba Março aparece e hoje só tem a continuação da Liga de Batalha; falta cadastrar os eventos de março quando forem anunciados.
