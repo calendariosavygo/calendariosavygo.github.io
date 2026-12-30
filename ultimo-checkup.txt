@@ -1,10 +1,9 @@
-Último check-up: 29/12/2026, 07h18 (Brasília)
-Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 166 telas em cada tamanho e 1.054 toques. Fotos das telas conferidas em 390 e 1280.
-Erros confirmados no site: 0.
-Corrigido no teste (checkup.js): o "Já tenho cadastro não faz nada" que deixou o teste do site no ar vermelho era falha do próprio teste, que tocava no botão antigo quando o ranking se redesenhava. Reproduzido e resolvido; o site não mudou.
+Último check-up: 30/12/2026, 07h10 (Brasília)
+Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 157 telas em cada tamanho e 1.027 toques. Fotos das telas conferidas em 390 e 1280.
+Erros confirmados no site: 0. Nada precisou ser corrigido.
 Vazamentos novos para revisar: nenhum.
 Alarmes por bloqueio de rede do ambiente (não são defeito): ranking sem conexão (e as telas dele), capa do vídeo do YouTube, links de alguns sites e situação dos robôs dentro do teste.
-Teste no site no ar (GitHub, 28/12, 15h04, há menos de 24 horas): 2 erros, os dois o alarme falso acima. Avisos: App Check 403, um link com 403 e o robô do Ranking atrasado. A próxima rodada deve confirmar a correção.
+Teste no site no ar (GitHub, 29/12, 12h55, há menos de 24 horas): 0 erros e 5 avisos (App Check 403, um link com 403 e o robô do Ranking atrasado).
 Não testado aqui: ranking com dados, links bloqueados e o site no ar.
 Robôs: últimas rodadas com sucesso. O do Ranking continua rodando com intervalo de horas (programado: 10 minutos).
-A acompanhar: em 1/1 a aba Março aparece e hoje só tem a continuação da Liga de Batalha; falta cadastrar os eventos de março quando forem anunciados.
+A acompanhar: em 1/1 a aba Março aparece só com a continuação da Liga de Batalha. O site oficial e o LeekDuck ainda não anunciaram eventos de março (conferido em 30/12); cadastrar quando saírem.
