@@ -1,9 +1,9 @@
-Último check-up: 31/12/2026, 07h10 (Brasília)
-Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 155 telas em cada tamanho e 1.021 toques. Fotos das telas conferidas. Tela "Como participar" do Ranking e link direto de evento conferidos à parte nos três tamanhos.
-Erros confirmados no site: 0. Nada precisou ser corrigido.
+Último check-up: 01/01/2027, 07h15 (Brasília)
+Testado nos arquivos do repositório (o ambiente não abre o site no ar), em 360x640, 390x760 e 1280x800: 181 telas em cada tamanho e cerca de 1.090 toques. Fotos das telas conferidas. Tela "Como participar" do Ranking conferida à parte nos três tamanhos.
+Erros confirmados no site: 1, corrigido. Na aba Aves de Galar, o topo e o rodapé ficavam com letra escura sobre o azul do mês (difícil de ler); voltaram a ficar amarelos.
 Vazamentos novos para revisar: nenhum.
 Alarmes por bloqueio de rede do ambiente (não são defeito): ranking sem conexão (e a parada do teste nas telas dele), capa do vídeo do YouTube, links de alguns sites e situação dos robôs dentro do teste.
-Teste no site no ar (GitHub, 30/12, 12h31, há menos de 24 horas): 0 erros e 5 avisos (entre eles App Check 403, um link com 403 e o robô do Ranking atrasado).
+Teste no site no ar (GitHub, 31/12, 12h38, há menos de 24 horas): 0 erros e 5 avisos (App Check 403, um link com 403 e o robô do Ranking atrasado).
 Não testado aqui: telas de cadastro e de entrada do Ranking, ranking com dados, links bloqueados e o site no ar.
-Robôs: últimas rodadas com sucesso. A faixa de brilhantes aumentados está sem itens desde o fim do evento de festas (28/12), por isso não aparece.
-A acompanhar: o perfil do Pokemod no X não é lido desde 28/12 (tarefa do computador do administrador). Em 1/1 entra a aba Março, ainda sem eventos oficiais além dos já cadastrados.
+Robôs: últimas rodadas com sucesso.
+A acompanhar: o perfil do Pokemod no X não é lido desde 28/12 (tarefa do computador do administrador). A aba Março tem só 1 evento e não há nada cadastrado para abril, que vira aba em 1/2.
