@@ -26,6 +26,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 body[data-m="2027-01"]{--main:#0a5c8f;--sky1:#0b5c96;--sky2:#2b93c9;--near:#8fd66c}
 body[data-m="2027-02"]{--main:#8c2858;--sky1:#7a2157;--sky2:#d95a4e;--near:#f3cf86}
+body[data-m="2027-03"]{--main:#1f6b4a;--sky1:#1b5e57;--sky2:#4bb08a;--near:#f3df8a}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3,p,ul{margin:0}
@@ -336,7 +337,7 @@ footer a{color:#fff;font-weight:800}
 <section id="vaz" class="off"></section>
 <section id="not" class="off"></section>
 </main>
-<footer><div class="in"><p>Informações conferidas em 26 de dezembro de 2026 no <a href="https://pokemongo.com/pt_BR/news" target="_blank" rel="noopener">site oficial do Pokémon GO</a> (Scopely) e no <a href="https://leekduck.com/events/" target="_blank" rel="noopener">LeekDuck</a>. Os eventos podem mudar sem aviso. CP de 100% calculado com os atributos base publicados pelo PvPoke.</p><p>Página feita por fãs para o grupo, sem fins comerciais e sem vínculo com Scopely, Nintendo ou The Pokémon Company. Pokémon e imagens pertencem a seus donos. Horários no fuso do seu aparelho.</p><p><a href="#" data-instlink>📲 Instalar o app SavyGO no celular</a></p></div></footer>
+<footer><div class="in"><p>Informações conferidas em 2 de janeiro de 2027 no <a href="https://pokemongo.com/pt_BR/news" target="_blank" rel="noopener">site oficial do Pokémon GO</a> (Scopely) e no <a href="https://leekduck.com/events/" target="_blank" rel="noopener">LeekDuck</a>. Os eventos podem mudar sem aviso. CP de 100% calculado com os atributos base publicados pelo PvPoke.</p><p>Página feita por fãs para o grupo, sem fins comerciais e sem vínculo com Scopely, Nintendo ou The Pokémon Company. Pokémon e imagens pertencem a seus donos. Horários no fuso do seu aparelho.</p><p><a href="#" data-instlink>📲 Instalar o app SavyGO no celular</a></p></div></footer>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 
 <dialog id="menu" aria-label="Menu de eventos"></dialog>
@@ -469,7 +470,7 @@ function list(){
     let p='';nx.forEach(e=>{const k=full(e.a);if(k!==p)out+=`<h3 class="g">${cap(k)}</h3>`;p=k;out+=card(e)});
     if(old.length)out+=`<details class="old"><summary>Já encerrados (${old.length})</summary>${old.map(card).join('')}</details>`;
   }
-  $('list').innerHTML=(month==='2027-02'?'<p class="note">Fevereiro ainda está sendo divulgado. Estas são as primeiras datas.</p>':'')+(out||'<p class="note">Nenhum evento com esse filtro. Limpe o filtro para ver o mês todo.</p>');
+  $('list').innerHTML=(month==='2027-02'?'<p class="note">Fevereiro ainda está sendo divulgado. Estas são as primeiras datas.</p>':month==='2027-03'?'<p class="note">Março ainda não foi divulgado. Os eventos entram aqui assim que saírem no site oficial.</p>':'')+(out||'<p class="note">Nenhum evento com esse filtro. Limpe o filtro para ver o mês todo.</p>');
   $('clear').hidden=!(cat||day);
 }
 function cal(){
